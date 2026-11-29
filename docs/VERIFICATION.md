@@ -14,7 +14,7 @@ done when the gate is clean.
 
 ## The layers
 
-1. **Compile-time diagnostics.** 86 codes, registered in
+1. **Compile-time diagnostics.** 87 codes, registered in
    `DIAGNOSTIC_CODES` in the compiler and listed in the catalog.
    They cover template structure, unknown elements and icons,
    unknown props on known elements (`GEN_UNKNOWN_PROP`), event
@@ -31,7 +31,11 @@ done when the gate is clean.
    (`GEN_LIST_CONTRACT_CLASH`, `GEN_LIST_DUPLICATE`): scroll
    contracts a screen can lend to only one list each; and the
    undeclared navigation pattern (`GEN_NAV_UNDECLARED`): a
-   literal navigate target no route declares. `GEN_UNKNOWN_PROP`
+   literal navigate target no route declares. The router outlet
+   round added `GEN_ROUTER_NO_OUTLET` (error): a routed root
+   component whose template carries a `<screen>` but no
+   `<router-outlet>`, whose generated screen would read a route
+   value only the outlet creates and throw at startup. `GEN_UNKNOWN_PROP`
    now covers child components through their @Input fields, and
    `GEN_FIELD_REREAD` reaches one level into a helper a method
    calls. Codes are a stable contract: a code, once shipped, is

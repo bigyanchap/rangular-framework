@@ -469,6 +469,8 @@ class Generator {
    * router emitted and the outlet and links wired to them.
    */
   private routingActive = false;
+  /** GEN_ROUTER_NO_OUTLET fires once per compilation, not per screen. */
+  private routerNoOutletReported = false;
   /**
    * True when any component in the compilation injects SnackBar
    * (Stage 10): only then is the module-level snackbar service
@@ -3223,6 +3225,30 @@ class Generator {
       // by their own keys.
       if (el.tag.toLowerCase() === 'screen' && opts.entry && this.routingActive) {
         props.unshift('scrollKey={__route.path}');
+        // The scroll key reads __route, and only the entry unit's
+        // outlet state defines it: generateUnit creates the
+        // [__route, __setRoute] state only when the entry template
+        // hosts a <router-outlet>. A routed root screen with no
+        // outlet therefore reads a name that is never defined and
+        // the app throws at startup (guardrail test finding,
+        // 2026-11-29: a root component that injects Router, carries
+        // a screen and declares routes, but hosts no outlet,
+        // passed rg verify and crashed with a ReferenceError in
+        // the web export). Name the shape here, at the read site,
+        // once per compilation. Child units never reach this
+        // branch (opts.entry is false), so a routed page component
+        // with its own screen and no outlet, the tutorial shape,
+        // stays silent, as do a root screen with routing off and a
+        // routed root template with no screen (no read is emitted).
+        if (!opts.hasOutlet && !this.routerNoOutletReported) {
+          this.routerNoOutletReported = true;
+          diagnostics.push(error(
+            'GEN_ROUTER_NO_OUTLET',
+            'The root component carries a <screen> and routing is on, but its template has no <router-outlet>; the generated screen reads the current route for its scroll key, and only the outlet creates that route value, so the app throws at startup and shows a blank page',
+            el.pos.line, el.pos.column,
+            'Add <router-outlet></router-outlet> inside the root component template, where the routed pages should render; if the app does not use routing, remove the Router or ActivatedRoute injection and any routerLink uses instead',
+          ));
+        }
       }
       const open = `${indent}<${componentName}${props.length ? ' ' + props.join(' ') : ''}`;
       const childLines: string[] = [];

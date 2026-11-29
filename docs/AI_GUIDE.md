@@ -1951,8 +1951,13 @@ first render's value forever; keep timers in a service),
 `GEN_DEEP_MUTATION` (warning) for an assignment into a field's
 insides, which no setter sees, `GEN_LIST_CONTRACT_CLASH` and
 `GEN_LIST_DUPLICATE` (warnings) for list scroll contracts a
-screen can lend to only one list each, and `GEN_NAV_UNDECLARED`
-(warning) for a literal navigate target no route declares. The working loop is:
+screen can lend to only one list each, `GEN_NAV_UNDECLARED`
+(warning) for a literal navigate target no route declares, and
+`GEN_ROUTER_NO_OUTLET` (error) for a routed root component whose
+template carries a `<screen>` but no `<router-outlet>`: the
+generated screen reads the current route for its scroll key and
+only the outlet creates that value, so the app would throw at
+startup; add the outlet inside the root template. The working loop is:
 write, run `rg verify`, apply the named fixes (or `rg fix` for the
 mechanical ones), run `rg verify` again, and call the work done
 only on a clean run. The full contract is docs/VERIFICATION.md.

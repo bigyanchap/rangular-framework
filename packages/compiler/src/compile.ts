@@ -170,6 +170,7 @@ function isTemplateDriven(code: string): boolean {
     || code === 'GEN_FORM_ARRAY'
     || code === 'GEN_FORMGROUP_TYPE'
     || code === 'GEN_ROUTE_UNSUPPORTED'
+    || code === 'GEN_ROUTER_NO_OUTLET'
     || code === 'GEN_PICKER_MODE'
     || code === 'GEN_PICKER_PRESENTATION'
     || code === 'GEN_BUTTON_COLOR'

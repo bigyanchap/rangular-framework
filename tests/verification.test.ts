@@ -409,6 +409,84 @@ test('GEN_NAV_UNDECLARED: literal navigate targets are checked against the route
   assert.equal(dynamic.diagnostics.some((d) => d.code === 'GEN_NAV_UNDECLARED'), false, JSON.stringify(dynamic.diagnostics));
 });
 
+test('GEN_ROUTER_NO_OUTLET: a routed root screen with no outlet is a compile error (the __route startup crash)', () => {
+  const page = [
+    `import { Component } from '@angular/core';`,
+    `@Component({ selector: 'app-page', template: \`<p>page</p>\` })`,
+    `export class PageComponent {}`,
+  ].join('\n');
+  const routes = `import { Routes } from '@angular/router';\nimport { PageComponent } from './page.component';\nexport const routes: Routes = [{ path: 'board', component: PageComponent }];`;
+  const resolve = (rel: string) => (rel.includes('app.routes') ? routes : rel.includes('page.component') ? page : undefined);
+  const host = (tpl: string, ctor = 'constructor(private router: Router) {}', body = `go() { this.router.navigate(['/board']); }`) => [
+    `import { Component } from '@angular/core';`,
+    `import { Router } from '@angular/router';`,
+    `@Component({ selector: 'app-host', template: \`${tpl}\` })`,
+    `export class HostComponent { ${ctor} ${body} }`,
+  ].join('\n');
+  // The crash shape: the root screen is generated with scrollKey
+  // reading __route.path, but no outlet ever defines __route.
+  const crash = compileComponent({ tsSource: host('<screen><p>x</p></screen>'), resolveFile: resolve });
+  assert.match(crash.code, /scrollKey=\{__route\.path\}/);
+  assert.equal(crash.code.includes('const [__route'), false);
+  const diag = crash.diagnostics.find((d) => d.code === 'GEN_ROUTER_NO_OUTLET');
+  assert.ok(diag, JSON.stringify(crash.diagnostics));
+  assert.equal(diag.severity, 'error');
+  assert.match(diag.message, /no <router-outlet>/);
+  assert.match(diag.message, /blank page/);
+  assert.match(diag.fix ?? '', /<router-outlet><\/router-outlet>/);
+  // Exactly once, even when the root template carries two screens.
+  const two = compileComponent({ tsSource: host('<screen><p>x</p></screen><screen><p>y</p></screen>'), resolveFile: resolve });
+  assert.equal(two.diagnostics.filter((d) => d.code === 'GEN_ROUTER_NO_OUTLET').length, 1, JSON.stringify(two.diagnostics));
+  // Routing switched on by a routerLink alone crashes the same way.
+  const linkOnly = compileComponent({ tsSource: host('<screen><button routerLink="/board">Go</button></screen>', '', ''), resolveFile: resolve });
+  assert.equal(linkOnly.diagnostics.some((d) => d.code === 'GEN_ROUTER_NO_OUTLET'), true, JSON.stringify(linkOnly.diagnostics));
+});
+
+test('GEN_ROUTER_NO_OUTLET: the working shapes stay silent', () => {
+  const page = [
+    `import { Component } from '@angular/core';`,
+    `@Component({ selector: 'app-page', template: \`<p>page</p>\` })`,
+    `export class PageComponent {}`,
+  ].join('\n');
+  const routes = `import { Routes } from '@angular/router';\nimport { PageComponent } from './page.component';\nexport const routes: Routes = [{ path: 'board', component: PageComponent }];`;
+  const resolve = (rel: string) => (rel.includes('app.routes') ? routes : rel.includes('page.component') ? page : undefined);
+  const host = (tpl: string, ctor = 'constructor(private router: Router) {}', body = `go() { this.router.navigate(['/board']); }`) => [
+    `import { Component } from '@angular/core';`,
+    `import { Router } from '@angular/router';`,
+    `@Component({ selector: 'app-host', template: \`${tpl}\` })`,
+    `export class HostComponent { ${ctor} ${body} }`,
+  ].join('\n');
+  const silent: [string, string, ((rel: string) => string | undefined)?][] = [
+    // The same root screen WITH an outlet: __route is defined.
+    ['<screen><p>x</p><router-outlet></router-outlet></screen>', 'ctor-router', undefined],
+    // No screen in the root template: no scrollKey read is emitted.
+    ['<p>x</p>', 'ctor-router', undefined],
+    // A root screen with no routing anywhere: routing stays off.
+    ['<screen><p>x</p></screen>', 'ctor-none', () => undefined],
+  ];
+  for (const [tpl, kind, res] of silent) {
+    const ctor = kind === 'ctor-router' ? 'constructor(private router: Router) {}' : '';
+    const body = kind === 'ctor-router' ? `go() { this.router.navigate(['/board']); }` : '';
+    const r = compileComponent({ tsSource: host(tpl, ctor, body), resolveFile: res ?? resolve });
+    assert.equal(r.diagnostics.some((d) => d.code === 'GEN_ROUTER_NO_OUTLET'), false, `${tpl} -> ${JSON.stringify(r.diagnostics)}`);
+  }
+  // The tutorial shape: a routed page component injects Router and
+  // navigates, carries its own screen and no outlet; only the root
+  // hosts the outlet, and the child screen emits no scrollKey read.
+  const childPage = [
+    `import { Component } from '@angular/core';`,
+    `import { Router } from '@angular/router';`,
+    `@Component({ selector: 'app-page', template: \`<screen><p>child</p></screen>\` })`,
+    `export class PageComponent { constructor(private router: Router) {} go() { this.router.navigate(['/board']); } }`,
+  ].join('\n');
+  const childResolve = (rel: string) => (rel.includes('app.routes') ? routes : rel.includes('page.component') ? childPage : undefined);
+  const tutorial = compileComponent({
+    tsSource: host('<screen><p>x</p><router-outlet></router-outlet></screen>'),
+    resolveFile: childResolve,
+  });
+  assert.equal(tutorial.diagnostics.some((d) => d.code === 'GEN_ROUTER_NO_OUTLET'), false, JSON.stringify(tutorial.diagnostics));
+});
+
 test('GEN_FIELD_REREAD reaches one level into a helper the method calls', () => {
   const split = compile('<p>{{ n }}</p>', 'n = 0; go() { this.n = 1; this.bump(); } bump() { const m = this.n; this.n = m + 1; }');
   assert.equal(split.diagnostics.some((d) => d.code === 'GEN_FIELD_REREAD'), true, JSON.stringify(split.diagnostics));

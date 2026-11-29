@@ -93,6 +93,10 @@ state writes are exactly the ones the source shows.
   `GEN_UNKNOWN_PROP` error.
 - Navigate targets are checked against the route table; a
   literal target no route declares warns `GEN_NAV_UNDECLARED`.
+- A routed root component hosts the outlet; a root template
+  with a `<screen>` and routing on but no `<router-outlet>` is a
+  `GEN_ROUTER_NO_OUTLET` error, because the generated screen
+  reads a route value only the outlet creates.
 - Deliberate hex colours are declared with a `doctor: allow-hex`
   comment in the style text itself, so the doctor passes with zero
   findings and the exception stays visible in review.

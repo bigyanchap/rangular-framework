@@ -70,7 +70,7 @@ file every scaffolded app ships.
 
 Each of these is a coded diagnostic. The code is a stable
 contract: once shipped, a code is never renamed or reused for a
-different meaning. The full catalog holds 86 codes; these are
+different meaning. The full catalog holds 87 codes; these are
 the ones that stand between a vibe coder and a silent runtime
 failure.
 
@@ -166,6 +166,32 @@ class that holds it. Targets the code computes cannot be
 judged and stay silent, and an app that declares a `**` route
 handles every path by design, so the check stays silent there
 too.
+
+### Routing on with no outlet in the root: `GEN_ROUTER_NO_OUTLET` (error)
+
+The trap: the root component carries a `<screen>`, the app
+uses routing (a Router or ActivatedRoute injection, a
+routerLink, or an outlet in a child template), a routes file
+declares the pages, and the root template never hosts a
+`<router-outlet>`. The shape looks complete, and it compiled
+clean. It is not theory: the guardrail test on 2026-11-29
+built exactly this page, and it crashed on its first run.
+
+The guardrail: in a routed app the generated root screen
+reads the current route for its scroll key, and only the
+outlet creates that route value in the generated code. With
+no outlet in the root template the read has no value behind
+it, and the app throws at startup and shows a blank page.
+The compiler names the shape at the screen that carries the
+read, as an error, because the crash is certain, not a
+degradation. The fix: add `<router-outlet></router-outlet>`
+inside the root template, where the routed pages should
+render. The neighbours stay silent by design: a root screen
+with routing off emits no route read, a routed root template
+with no screen emits none either, and a routed page component
+with its own screen and no outlet is the normal shape, because
+only the root screen carries the read and only the root hosts
+the outlet.
 
 ### A screen inside a screen: `TPL_NESTED_SCREEN` (warning)
 
