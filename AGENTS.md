@@ -39,6 +39,7 @@ the playbook.
 | `catalog.json`, `catalog.md` | GENERATED from the code by `rangular catalog`, never hand-edit |
 | `llms.txt` | AI-readable index of the whole repo |
 | `GUARDRAILS_FOR_VIBECODING.md` | Every guardrail in one place: the compile-time codes and the runtime preventions, with the trap and the fix for each; the first read for an AI agent starting work |
+| `RANGULAR_SYSTEM_DESIGN.md` | The system design record, written for framework engineers: the transpiler pipeline, the render model, the three reactivity models, the screen and scroll architecture, the preview parity system, verification as a subsystem, and the decisions, trade-offs and known limits |
 
 ## Commands
 
