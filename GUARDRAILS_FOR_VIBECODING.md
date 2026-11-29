@@ -1,26 +1,53 @@
 # Guardrails for vibe coding
 
-Vibe coding moves fast because the writer does not stop to check
-every line. The mistakes that speed produces are not random. They
-are the same few shapes, again and again: a handler name with a
-typo, a prop that does not exist, a value read before it settles,
-a timer holding the first picture of the data, a list contract
-the screen cannot lend twice. In a plain stack those shapes
-compile clean and fail later, on a device, in front of a user.
+Rangular is built for rapid coding: a person describes what
+they want, an AI agent writes the code, and the app moves at
+the speed of generation. A software factory runs that loop
+all day, with many agents producing code in parallel. That
+speed is the point. It is also the risk.
+
+Rapid code is not reviewed the way hand-written code is
+reviewed. Nobody reads every line an agent writes, and at
+factory pace nobody can. So the mistakes rapid coding makes
+cannot be left to a reader's attention. They have to be
+caught by the machine, at the moment the code is built,
+every time, without exception.
+
+The good news is that the mistakes are not random. They are
+the same few shapes, again and again: a handler name with a
+typo, a prop that does not exist, a value read before it
+settles, a timer holding the first picture of the data, a
+list contract the screen cannot lend twice. In a plain stack
+those shapes compile clean and fail later, on a device, in
+front of a user, where they are expensive. A guardrail makes
+them cheap: named at build time, or made impossible at
+runtime, each one costs one fix instead of one incident.
+
+That is why the guardrails exist. They are the part of the
+framework that lets a software factory keep its speed: the
+agents write as fast as they can, and the compiler and the
+runtime carry the checking that human review cannot scale
+to.
 
 The Rangular framework puts a guardrail on each shape. A
 guardrail here means one of two things. Either the compiler
-names the shape at build time, with a code and a written fix, or
-the framework makes the shape impossible at runtime, so it
-cannot occur in any app built with it. Nothing on this page is a
-warning light that can be ignored in strict mode: a scaffolded
-app builds strict by default, so warnings fail the build, and
-one command, `rg verify`, runs the whole gate and answers with
-an exit code.
+names the shape at build time, with a code and a written fix,
+or the framework makes the shape impossible at runtime, so
+it cannot occur in any app built with it. Nothing on this
+page is a warning light that can be ignored in strict mode:
+a scaffolded app builds strict by default, so warnings fail
+the build, and one command, `rg verify`, runs the whole gate
+and answers with an exit code.
 
 This page is the full list. The contract behind it is
-[docs/VERIFICATION.md](docs/VERIFICATION.md); the measured proof
-is [docs/BENCHMARK.md](docs/BENCHMARK.md).
+[docs/VERIFICATION.md](docs/VERIFICATION.md); the measured
+proof is [docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+An AI agent starting work in a Rangular app should read this
+page first. It is referenced from the places an agent looks
+before writing code: the README, llms.txt, the AI guide
+(docs/AI_GUIDE.md), docs/VIBE_CODING.md, and the AGENTS.md
+file every scaffolded app ships.
 
 ## The gate
 

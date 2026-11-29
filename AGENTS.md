@@ -38,6 +38,7 @@ the playbook.
 | `docs/` | `PINPOINT_MAP.md` (design map), `LEARNING_LIST.md` (the 77 things), `BLOCK_DIAGRAM.md` (architecture), `UI_POLISH.md` (polish system), `AI_GUIDE.md` (AI-facing layer + delta tables), `THIRD_PARTY.md` (using third-party libraries that are not built in: template tags, wrapper components, services), `FAQs.md` (the public questions and answers), `VERIFICATION.md` (the verification contract), `BENCHMARK.md` (the two-toolchain comparison), `VIBE_CODING.md` (the loop for a person directing an AI), `FOR_TEAMS.md` (the adoption brief for companies), `BY_DESIGN.md` (what the framework does not do, by design, and what to do instead), `ROADMAP.md` (the approved Stages 6 to 12 plan), `PLAYBOOK.md` (how work gets done: the named playbooks, the tutorial app as integration test, phone mode verification), `PUBLISHING.md` (the npm release runbook) |
 | `catalog.json`, `catalog.md` | GENERATED from the code by `rangular catalog`, never hand-edit |
 | `llms.txt` | AI-readable index of the whole repo |
+| `GUARDRAILS_FOR_VIBECODING.md` | Every guardrail in one place: the compile-time codes and the runtime preventions, with the trap and the fix for each; the first read for an AI agent starting work |
 
 ## Commands
 

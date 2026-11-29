@@ -529,6 +529,12 @@ The verify loop:
 3. Run rg verify again. Only a clean run means the work is done.
 
 The full guide lives in the framework repo at docs/AI_GUIDE.md.
+
+Before writing code, read the guardrails in the framework repo
+at GUARDRAILS_FOR_VIBECODING.md:
+https://github.com/bigyanchap/rangular-framework/blob/main/GUARDRAILS_FOR_VIBECODING.md
+They name the mistakes rapid coding makes, and the code that
+catches each one.
 `);
   write('README.md', `# ${appName}
 

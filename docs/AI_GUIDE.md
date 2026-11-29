@@ -1956,6 +1956,9 @@ screen can lend to only one list each, and `GEN_NAV_UNDECLARED`
 write, run `rg verify`, apply the named fixes (or `rg fix` for the
 mechanical ones), run `rg verify` again, and call the work done
 only on a clean run. The full contract is docs/VERIFICATION.md.
+The guardrails in one place, with the trap and the fix for
+each, are in GUARDRAILS_FOR_VIBECODING.md at the repo root;
+read it before writing code.
 
 **Style snapshot goldens.** Each example carries a
 `styles.snapshot.json`: the preview's resolved key styles per element
