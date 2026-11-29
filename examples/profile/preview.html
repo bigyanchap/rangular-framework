@@ -3488,46 +3488,6 @@ function __buildCalendar(el, scope, path) {
   });
   head.appendChild(next);
   wrap.appendChild(head);
-  if (shown.jumping) {
-    var wheels = document.createElement('div');
-    wheels.className = 'wheels';
-    var mkWheel = function (values, current, pick) {
-      var col = document.createElement('div');
-      col.className = 'wheel';
-      values.forEach(function (v) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'wheel-value' + (v.value === current ? ' selected' : '');
-        b.textContent = v.label;
-        b.addEventListener('click', function () { pick(v.value); __render(); });
-        col.appendChild(b);
-      });
-      return col;
-    };
-    var years = [];
-    var yStart = Math.min(today.year - 150, shown.dYear);
-    var yEnd = Math.max(today.year + 150, shown.dYear);
-    for (var y = yStart; y <= yEnd; y++) years.push({ value: y, label: '' + y });
-    wheels.appendChild(mkWheel(years, shown.dYear, function (v) { shown.dYear = v; }));
-    var months = monthNames.map(function (label, i) { return { value: i + 1, label: label }; });
-    wheels.appendChild(mkWheel(months, shown.dMonth, function (v) { shown.dMonth = v; }));
-    wrap.appendChild(wheels);
-    var jrow = document.createElement('div');
-    jrow.className = 'calendar-jump-row';
-    var chk = document.createElement('button');
-    chk.type = 'button';
-    chk.className = 'calendar-check';
-    chk.appendChild(__icon('check', 20, 'onPrimary'));
-    chk.addEventListener('click', function () {
-      shown.year = shown.dYear;
-      shown.month = shown.dMonth;
-      shown.jumping = false;
-      __render();
-    });
-    jrow.appendChild(chk);
-    wrap.appendChild(jrow);
-    return wrap;
-  }
   var week = document.createElement('div');
   week.className = 'calendar-week';
   ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].forEach(function (d) {
@@ -3567,6 +3527,59 @@ function __buildCalendar(el, scope, path) {
     })(day);
   }
   wrap.appendChild(grid);
+  if (shown.jumping) {
+    // The jump panel as a dialog over the page (runtime
+    // prevention round, 2026-11-29, point 5), mirroring the app:
+    // the wheels open in an overlay, the grid stays under it, and
+    // a backdrop tap discards the draft.
+    var overlay = document.createElement('div');
+    overlay.className = 'overlay overlay-center';
+    var backdrop = document.createElement('div');
+    backdrop.className = 'overlay-backdrop';
+    backdrop.addEventListener('click', function () { shown.jumping = false; __render(); });
+    overlay.appendChild(backdrop);
+    var panel = document.createElement('section');
+    panel.className = 'dialog';
+    var wheels = document.createElement('div');
+    wheels.className = 'wheels';
+    var mkWheel = function (values, current, pick) {
+      var col = document.createElement('div');
+      col.className = 'wheel';
+      values.forEach(function (v) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'wheel-value' + (v.value === current ? ' selected' : '');
+        b.textContent = v.label;
+        b.addEventListener('click', function () { pick(v.value); __render(); });
+        col.appendChild(b);
+      });
+      return col;
+    };
+    var years = [];
+    var yStart = Math.min(today.year - 150, shown.dYear);
+    var yEnd = Math.max(today.year + 150, shown.dYear);
+    for (var y = yStart; y <= yEnd; y++) years.push({ value: y, label: '' + y });
+    wheels.appendChild(mkWheel(years, shown.dYear, function (v) { shown.dYear = v; }));
+    var months = monthNames.map(function (label, i) { return { value: i + 1, label: label }; });
+    wheels.appendChild(mkWheel(months, shown.dMonth, function (v) { shown.dMonth = v; }));
+    panel.appendChild(wheels);
+    var jrow = document.createElement('div');
+    jrow.className = 'calendar-jump-row';
+    var chk = document.createElement('button');
+    chk.type = 'button';
+    chk.className = 'calendar-check';
+    chk.appendChild(__icon('check', 20, 'onPrimary'));
+    chk.addEventListener('click', function () {
+      shown.year = shown.dYear;
+      shown.month = shown.dMonth;
+      shown.jumping = false;
+      __render();
+    });
+    jrow.appendChild(chk);
+    panel.appendChild(jrow);
+    overlay.appendChild(panel);
+    wrap.appendChild(overlay);
+  }
   return wrap;
 }
 function __avatarInitials(text) {
