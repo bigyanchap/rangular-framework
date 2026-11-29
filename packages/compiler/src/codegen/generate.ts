@@ -1350,6 +1350,12 @@ class Generator {
       directiveNames.add(attr);
       for (const inp of entry3.info.inputs) directiveNames.add(inp.name);
     }
+    // List scroll contracts in this template (runtime prevention
+    // round, 2026-11-29, points 3 and 4): a screen lends its
+    // refresh handling to one list and its end-reached handling to
+    // one list; the counters name the second list that declares
+    // the same contract in one template.
+    const listContractsSeen = { refresh: 0, endReached: 0 };
     const validateBindings = (nodes: TemplateNode[], screenDepth = 0): void => {
       for (const node of nodes) {
         if (node.type !== 'element') continue;
@@ -1381,6 +1387,41 @@ class Generator {
         }
         const tag = node.tag.toLowerCase();
         const mapping = TAG_MAP[tag];
+        if (tag === 'list') {
+          const events = new Set(node.eventBindings.map((e) => e.name));
+          const hasRefresh = events.has('refresh');
+          const hasEnd = events.has('endReached');
+          if (hasRefresh && hasEnd) {
+            diagnostics.push(warning(
+              'GEN_LIST_CONTRACT_CLASH',
+              `This <list> declares both (refresh) and (endReached); a list keeps only one scroll contract, so its pull-to-refresh never engages and only the end-reached handler runs`,
+              node.pos.line, node.pos.column,
+              `Split the work: one list with (refresh), or one list with (endReached), or move one contract to the <screen> element`,
+            ));
+          }
+          if (hasRefresh) {
+            listContractsSeen.refresh += 1;
+            if (listContractsSeen.refresh === 2) {
+              diagnostics.push(warning(
+                'GEN_LIST_DUPLICATE',
+                `A second <list> in this template declares (refresh); a screen lends its pull-to-refresh to one list, and the last list to register wins, so the first list's pull silently stops working`,
+                node.pos.line, node.pos.column,
+                `Keep one (refresh) list per page, or put the second list on its own page`,
+              ));
+            }
+          }
+          if (hasEnd) {
+            listContractsSeen.endReached += 1;
+            if (listContractsSeen.endReached === 2) {
+              diagnostics.push(warning(
+                'GEN_LIST_DUPLICATE',
+                `A second <list> in this template declares (endReached); a screen lends its end-reached handling to one list, and the last list to register wins, so the first list's paging silently stops working`,
+                node.pos.line, node.pos.column,
+                `Keep one (endReached) list per page, or put the second list on its own page`,
+              ));
+            }
+          }
+        }
         if (mapping?.fromUi && ELEMENT_PROPS[tag]) {
           const allowed = [...ELEMENT_PROPS[tag], ...(ELEMENT_EXTRA_PROPS[tag] ?? []), ...GLOBAL_ATTRS, ...CODEGEN_ATTRS];
           const allowedSet = new Set(allowed);
@@ -1397,6 +1438,34 @@ class Generator {
               node.pos.line, node.pos.column,
               near ? `Did you mean '${near}'?` : `See the catalog entry for <${tag}> for the props it accepts`,
             ));
+          }
+        }
+        if (!mapping) {
+          // A child component's props (runtime prevention round,
+          // 2026-11-29, point 8): the fortification checked the
+          // built-in elements only, so a misspelled or invented
+          // binding on a child component compiled clean and the
+          // child received nothing for it. The child's declared
+          // @Input fields are the allowed set, the same rule as
+          // the built-in elements, under the same code.
+          const childInfo = this.childBySelector.get(node.tag);
+          if (childInfo) {
+            const allowed = [...childInfo.fields.filter((f) => f.isInput).map((f) => f.name), ...GLOBAL_ATTRS, ...CODEGEN_ATTRS];
+            const allowedSet = new Set(allowed);
+            const names = [...Object.keys(node.attrs), ...node.booleanAttrs, ...node.propBindings.map((b) => b.name), ...node.twoWayBindings.map((b) => b.name)];
+            for (const name of names) {
+              if (name.startsWith('data-') || name.startsWith('aria-')) continue;
+              if (name.startsWith('class.')) continue;
+              if (directiveNames.has(name)) continue;
+              if (allowedSet.has(name)) continue;
+              const near = nearProp(name, allowed);
+              diagnostics.push(error(
+                'GEN_UNKNOWN_PROP',
+                `'${name}' is not an @Input of <${node.tag}> (${childInfo.className}); it would be passed through and ignored, and the child receives nothing for it`,
+                node.pos.line, node.pos.column,
+                near ? `Did you mean '${near}'?` : `See the @Input fields of ${childInfo.className} for the props it accepts`,
+              ));
+            }
           }
         }
         validateBindings(node.children, node.tag.toLowerCase() === 'screen' ? screenDepth + 1 : screenDepth);

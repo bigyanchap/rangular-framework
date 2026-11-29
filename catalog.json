@@ -2841,6 +2841,22 @@
       "meaning": "A timer created in ngOnInit or the constructor keeps the first render's field values; a callback that reads a component field reads the first value forever, so the display freezes or acts on stale state."
     },
     {
+      "code": "GEN_DEEP_MUTATION",
+      "meaning": "An assignment into a field's insides (an index or a property of the field) changes the data without the generated setter, so the view never re-renders; assign a new array or object to the field instead."
+    },
+    {
+      "code": "GEN_LIST_CONTRACT_CLASH",
+      "meaning": "A list that declares both (refresh) and (endReached) keeps only the end-reached contract; its pull-to-refresh never engages."
+    },
+    {
+      "code": "GEN_LIST_DUPLICATE",
+      "meaning": "Two lists in one template declare the same scroll contract; a screen lends its refresh and end-reached handling to one list each, and the last one registered wins in silence."
+    },
+    {
+      "code": "GEN_NAV_UNDECLARED",
+      "meaning": "A navigate call names a path no route declares; with no wildcard route the tap lands on a blank page."
+    },
+    {
       "code": "GEN_FIELD",
       "meaning": "A field has a non-literal initializer that cannot be emitted verbatim into the generated component (it references this, or the field is assigned in a method); it is declared as undefined there so the output still compiles. A never-assigned non-literal initializer without this (new Date(), Date.now(), an expression over literals) is emitted verbatim and does not warn."
     },

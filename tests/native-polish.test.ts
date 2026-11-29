@@ -392,3 +392,22 @@ test('a screen inside a screen renders embedded, with no scroller of its own', (
   assert.ok(!embeddedFn.includes('<RgScrollContext.Provider'), 'the embedded screen leaves the outer scroll control in place');
   assert.ok(embeddedFn.includes('RgThemeContext.Provider'), 'the embedded screen still provides its theme');
 });
+
+test('the slider reads local coordinates, never a window position (point 6)', () => {
+  const sliderFn = primitivesSrc.slice(
+    primitivesSrc.indexOf('export function RgSlider'),
+    primitivesSrc.indexOf('export function RgProgressBar'));
+  assert.ok(sliderFn.includes('e.nativeEvent.locationX'), 'the finger is read as locationX against the track');
+  assert.ok(sliderFn.includes('e.nativeEvent.layout.width'), 'the track width comes from onLayout');
+  assert.ok(!sliderFn.includes('measureInWindow?.('), 'the slider never measures a window origin');
+  assert.ok(!sliderFn.includes('e.nativeEvent.pageX'), 'the slider never reads a page coordinate');
+});
+
+test('the calendar jump opens through the overlay slot, not inline in the page (point 5)', () => {
+  const calFn = primitivesSrc.slice(
+    primitivesSrc.indexOf('export function RgCalendar'),
+    primitivesSrc.indexOf('function avatarInitials'));
+  assert.ok(calFn.includes('useRgOverlay(jumpTree, jumping)'), 'the jump panel registers with the screen overlay slot');
+  assert.ok(calFn.includes('overlayRootCenter'), 'the jump panel is a centred dialog over a backdrop');
+  assert.ok(calFn.includes('styles.calendarGrid') || calFn.includes('calendarGrid'), 'the day grid still renders under the panel');
+});

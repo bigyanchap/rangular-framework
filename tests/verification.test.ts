@@ -340,3 +340,78 @@ test('GEN_TIMER_STALE: a constant write is safe, and an event-handler timer is o
   const landing = compile('<p>{{ count }}</p>', 'count = 0; reload() { setTimeout(() => { this.land(); }, 900); } land() { this.count = this.count + 1; }');
   assert.equal(landing.diagnostics.some((d) => d.code === 'GEN_TIMER_STALE'), false, JSON.stringify(landing.diagnostics));
 });
+
+test('GEN_DEEP_MUTATION: writing into a field\'s insides is named; plain assignment stays silent', () => {
+  const idx = compile('<p>x</p>', "items = ['a', 'b']; go() { this.items[0] = 'z'; }");
+  const diag = idx.diagnostics.find((d) => d.code === 'GEN_DEEP_MUTATION');
+  assert.ok(diag, JSON.stringify(idx.diagnostics));
+  assert.equal(diag.severity, 'warning');
+  assert.match(diag.fix ?? '', /assign the field itself/);
+  const prop = compile('<p>x</p>', 'cfg = { loud: false }; go() { this.cfg.loud = true; }');
+  assert.equal(prop.diagnostics.some((d) => d.code === 'GEN_DEEP_MUTATION'), true, JSON.stringify(prop.diagnostics));
+  const plain = compile('<p>{{ items.length }}</p>', "items = ['a']; go() { this.items = [...this.items, 'b']; }");
+  assert.equal(plain.diagnostics.some((d) => d.code === 'GEN_DEEP_MUTATION'), false, JSON.stringify(plain.diagnostics));
+});
+
+test('GEN_LIST_CONTRACT_CLASH and GEN_LIST_DUPLICATE: list scroll contracts are named', () => {
+  const both = compile('<list (refresh)="load()" (endReached)="more()"></list>', 'load() {} more() {}');
+  assert.equal(both.diagnostics.some((d) => d.code === 'GEN_LIST_CONTRACT_CLASH'), true, JSON.stringify(both.diagnostics));
+  const dup = compile('<list (refresh)="load()"></list><list (refresh)="load()"></list>', 'load() {}');
+  assert.equal(dup.diagnostics.some((d) => d.code === 'GEN_LIST_DUPLICATE'), true, JSON.stringify(dup.diagnostics));
+  const split = compile('<list (refresh)="load()"></list><list (endReached)="more()"></list>', 'load() {} more() {}');
+  assert.equal(split.diagnostics.some((d) => d.code === 'GEN_LIST_DUPLICATE'), false, JSON.stringify(split.diagnostics));
+  assert.equal(split.diagnostics.some((d) => d.code === 'GEN_LIST_CONTRACT_CLASH'), false, JSON.stringify(split.diagnostics));
+});
+
+test('GEN_UNKNOWN_PROP covers child components through their @Input fields', () => {
+  const child = [
+    `import { Component, Input } from '@angular/core';`,
+    `@Component({ selector: 'app-key', template: \`<p>{{ label }}</p>\` })`,
+    `export class KeyComponent { @Input() label = ''; }`,
+  ].join('\n');
+  const host = (tpl: string) => [
+    `import { Component } from '@angular/core';`,
+    `import { KeyComponent } from './key.component';`,
+    `@Component({ selector: 'app-host', template: \`${tpl}\`, imports: [KeyComponent] })`,
+    `export class HostComponent { x = 'a'; }`,
+  ].join('\n');
+  const resolve = (rel: string) => (rel.includes('key.component') ? child : undefined);
+  const wrong = compileComponent({ tsSource: host('<app-key [lable]="x"></app-key>'), resolveFile: resolve });
+  const diag = wrong.diagnostics.find((d) => d.code === 'GEN_UNKNOWN_PROP');
+  assert.ok(diag, JSON.stringify(wrong.diagnostics));
+  assert.match(diag.message, /not an @Input of <app-key>/);
+  assert.match(diag.fix ?? '', /Did you mean 'label'\?/);
+  const right = compileComponent({ tsSource: host('<app-key [label]="x"></app-key>'), resolveFile: resolve });
+  assert.equal(right.diagnostics.some((d) => d.code === 'GEN_UNKNOWN_PROP'), false, JSON.stringify(right.diagnostics));
+});
+
+test('GEN_NAV_UNDECLARED: literal navigate targets are checked against the route table', () => {
+  const page = [
+    `import { Component } from '@angular/core';`,
+    `@Component({ selector: 'app-page', template: \`<p>page</p>\` })`,
+    `export class PageComponent {}`,
+  ].join('\n');
+  const routes = `import { Routes } from '@angular/router';\nimport { PageComponent } from './page.component';\nexport const routes: Routes = [{ path: 'home', component: PageComponent }, { path: 'lesson/:id', component: PageComponent }];`;
+  const host = (body: string) => [
+    `import { Component } from '@angular/core';`,
+    `import { Router } from '@angular/router';`,
+    `@Component({ selector: 'app-host', template: \`<router-outlet></router-outlet>\` })`,
+    `export class HostComponent { constructor(private router: Router) {} ${body} }`,
+  ].join('\n');
+  const resolve = (rel: string) => (rel.includes('app.routes') ? routes : rel.includes('page.component') ? page : undefined);
+  const bad = compileComponent({ tsSource: host(`go() { this.router.navigate(['/lessson', 3]); }`), resolveFile: resolve });
+  assert.equal(bad.diagnostics.some((d) => d.code === 'GEN_NAV_UNDECLARED'), true, JSON.stringify(bad.diagnostics));
+  const badUrl = compileComponent({ tsSource: host(`go() { this.router.navigateByUrl('/settings'); }`), resolveFile: resolve });
+  assert.equal(badUrl.diagnostics.some((d) => d.code === 'GEN_NAV_UNDECLARED'), true, JSON.stringify(badUrl.diagnostics));
+  const good = compileComponent({ tsSource: host(`go() { this.router.navigate(['/lesson', 3]); }`), resolveFile: resolve });
+  assert.equal(good.diagnostics.some((d) => d.code === 'GEN_NAV_UNDECLARED'), false, JSON.stringify(good.diagnostics));
+  const dynamic = compileComponent({ tsSource: host(`dest = ['/nowhere']; go() { this.router.navigate(this.dest); }`), resolveFile: resolve });
+  assert.equal(dynamic.diagnostics.some((d) => d.code === 'GEN_NAV_UNDECLARED'), false, JSON.stringify(dynamic.diagnostics));
+});
+
+test('GEN_FIELD_REREAD reaches one level into a helper the method calls', () => {
+  const split = compile('<p>{{ n }}</p>', 'n = 0; go() { this.n = 1; this.bump(); } bump() { const m = this.n; this.n = m + 1; }');
+  assert.equal(split.diagnostics.some((d) => d.code === 'GEN_FIELD_REREAD'), true, JSON.stringify(split.diagnostics));
+  const clean = compile('<p>{{ n }}</p>', 'n = 0; go() { this.bump(); this.n = 1; } bump() { const m = this.n; this.n = m + 1; }');
+  assert.equal(clean.diagnostics.some((d) => d.code === 'GEN_FIELD_REREAD'), false, JSON.stringify(clean.diagnostics));
+});

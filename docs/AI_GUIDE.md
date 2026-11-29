@@ -1279,7 +1279,10 @@ built, in three tour examples: `examples/feed/` (Tier 1),
   [value]="day" (change)="onDay($event)">` renders in the screen
   and carries the selected day as an ISO string. It is a
   different component from the wheel `<datetime-picker>` on
-  purpose: browsing days here, choosing a moment there.
+  purpose: browsing days here, choosing a moment there. The
+  title pill's month and year jump opens as a dialog over the
+  page, like every other picker, never as wheels inline in the
+  page flow.
 - **Timeline, avatars, empty state are display declarations.**
   `<timeline>` of `<timeline-item title time>` on a rail; `<avatar
   text="A B">` draws initials (first letters of two words) or a
@@ -1936,14 +1939,20 @@ quietly changing the page. `--strict` forces it for one run,
 that used to fail silently: `TPL_HANDLER` (error) when an event
 binding names a method the component does not have, `GEN_UNKNOWN_PROP`
 (error) when an attribute or binding on a known element is not one
-of its catalog props, and `GEN_FIELD_REREAD` (warning) when a
-component method assigns a field, reads it, and assigns it again,
-because the read sees the value from before the method ran; carry
-the value in a local const and assign once. A fourth guard,
-`GEN_TIMER_STALE` (warning), names a `setInterval` or `setTimeout`
-created in ngOnInit or the constructor whose callback reads a
-field: the callback reads the first render's value forever, so
-keep timers and the values they change in a service. The working loop is:
+of its catalog props (child components are checked the same way,
+against their declared @Input fields), and `GEN_FIELD_REREAD`
+(warning) when a component method assigns a field, reads it, and
+assigns it again, because the read sees the value from before the
+method ran; carry the value in a local const and assign once. The
+runtime prevention guards add: `GEN_TIMER_STALE` (warning) for a
+`setInterval` or `setTimeout` created in ngOnInit or the
+constructor whose callback reads a field (the callback reads the
+first render's value forever; keep timers in a service),
+`GEN_DEEP_MUTATION` (warning) for an assignment into a field's
+insides, which no setter sees, `GEN_LIST_CONTRACT_CLASH` and
+`GEN_LIST_DUPLICATE` (warnings) for list scroll contracts a
+screen can lend to only one list each, and `GEN_NAV_UNDECLARED`
+(warning) for a literal navigate target no route declares. The working loop is:
 write, run `rg verify`, apply the named fixes (or `rg fix` for the
 mechanical ones), run `rg verify` again, and call the work done
 only on a clean run. The full contract is docs/VERIFICATION.md.

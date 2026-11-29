@@ -3526,24 +3526,30 @@ export function RgSlider({ value, min, max, step, disabled, onChange, style }: a
   const [dragValue, setDragValue] = useState<number | null>(null);
   const shown = dragValue ?? base;
   const fraction = hi > lo ? Math.min(1, Math.max(0, (shown - lo) / (hi - lo))) : 0;
-  const trackBox = useRef({ x: 0, width: 0 });
-  const trackRef = useRef<any>(null);
+  const trackBox = useRef({ width: 0 });
   const live = useRef({ lo, hi, st, disabled, onChange });
   live.current = { lo, hi, st, disabled, onChange };
-  const fromPageX = (pageX: number): number => {
-    const { x, width } = trackBox.current;
+  // Local coordinates only (runtime prevention round, 2026-11-29,
+  // point 6): the finger is read as locationX against the track's
+  // own onLayout width, the colour picker's pattern. The old
+  // reading used pageX against a measureInWindow origin, which is
+  // exact on a plain page and wrong inside any surface that
+  // translates, such as a sliding sheet: the window origin moves
+  // with the sheet while the drag is in flight.
+  const fromLocalX = (locationX: number): number => {
+    const { width } = trackBox.current;
     const L = live.current;
     if (width <= 0) return L.lo;
-    const ratio = Math.min(1, Math.max(0, (pageX - x) / width));
+    const ratio = Math.min(1, Math.max(0, locationX / width));
     return sliderSnap(L.lo + ratio * (L.hi - L.lo), L.lo, L.hi, L.st);
   };
   const responder = useRef(PanResponder.create({
     onStartShouldSetPanResponder: () => !live.current.disabled,
     onMoveShouldSetPanResponder: () => !live.current.disabled,
-    onPanResponderGrant: (e) => { setDragValue(fromPageX(e.nativeEvent.pageX)); },
-    onPanResponderMove: (e) => { setDragValue(fromPageX(e.nativeEvent.pageX)); },
+    onPanResponderGrant: (e) => { setDragValue(fromLocalX(e.nativeEvent.locationX)); },
+    onPanResponderMove: (e) => { setDragValue(fromLocalX(e.nativeEvent.locationX)); },
     onPanResponderRelease: (e) => {
-      const next = fromPageX(e.nativeEvent.pageX);
+      const next = fromLocalX(e.nativeEvent.locationX);
       setDragValue(null);
       live.current.onChange?.(next);
     },
@@ -3552,12 +3558,9 @@ export function RgSlider({ value, min, max, step, disabled, onChange, style }: a
   return (
     <View style={[styles.slider, disabled && styles.sliderDisabled, style]}>
       <View
-        ref={trackRef}
         {...responder.panHandlers}
-        onLayout={() => {
-          trackRef.current?.measureInWindow?.((x: number, _y: number, w: number) => {
-            trackBox.current = { x, width: w };
-          });
+        onLayout={(e) => {
+          trackBox.current = { width: e.nativeEvent.layout.width };
         }}
         style={styles.sliderTrackArea}
         accessibilityRole="adjustable"
@@ -4513,10 +4516,11 @@ export function RgCalendar({ value, onChange, style }: any) {
       : s));
   }, [value]);
   // The month and year jump (his pick C, 2026-11-24): tapping
-  // the title pill swaps the day grid for the picker's own two
-  // wheels, year then month, and the check disc applies the
-  // jump. The draft lives apart from the shown month until
-  // the check lands.
+  // the title pill opens the picker's own two wheels, year then
+  // month, and the check disc applies the jump. The draft lives
+  // apart from the shown month until the check lands. Since the
+  // runtime prevention round (2026-11-29, point 5) the wheels
+  // open in a dialog over the page, not inline in it.
   const [jumping, setJumping] = useState(false);
   const [draft, setDraft] = useState({ year: seed.year, month: seed.month });
   const today = nowParts();
@@ -4542,6 +4546,55 @@ export function RgCalendar({ value, onChange, style }: any) {
     !!selected && selected.year === shown.year && selected.month === shown.month && selected.day === day;
   const isToday = (day: number): boolean =>
     today.year === shown.year && today.month === shown.month && today.day === day;
+  // The jump panel as a dialog (runtime prevention round,
+  // 2026-11-29, point 5): the wheels used to render inline, in
+  // the page flow, so each wheel's vertical ScrollView sat inside
+  // the page's own vertical ScrollView, the lesson 25 family of
+  // two same-direction scrollers. The panel now opens through
+  // the screen's overlay slot, over a backdrop, like every other
+  // picker in the framework; the day grid stays under it, and a
+  // backdrop tap discards the draft. Outside a screen the tree
+  // renders in place, the sheet and dialog fallback.
+  const jumpTree = (
+    <View style={styles.overlayRootCenter}>
+      <View style={[styles.overlayBackdrop, { opacity: 0.32 }]}>
+        <Pressable style={styles.overlayFill} onPress={() => setJumping(false)} accessibilityLabel="Close" />
+      </View>
+      <View style={styles.dialogPanel}>
+        <View style={styles.wheelsWrap}>
+          <View style={styles.wheelsRow}>
+            <RgWheel
+              options={pickerYears(draft.year, today.year).map((y) => ({ value: `${y}`, label: `${y}` }))}
+              value={`${draft.year}`}
+              wide={false}
+              onSelect={(v: string) => setDraft((d) => ({ ...d, year: Number(v) }))}
+            />
+            <RgWheel
+              options={MONTH_SHORT.map((label, i) => ({ value: `${i + 1}`, label }))}
+              value={`${draft.month}`}
+              wide={false}
+              onSelect={(v: string) => setDraft((d) => ({ ...d, month: Number(v) }))}
+            />
+          </View>
+          <View pointerEvents="none" style={[styles.pickerCenterLine, styles.pickerCenterLineTop]} />
+          <View pointerEvents="none" style={[styles.pickerCenterLine, styles.pickerCenterLineBottom]} />
+        </View>
+        <View style={styles.calendarJumpRow}>
+          <Pressable
+            onPress={() => {
+              setShown({ year: draft.year, month: draft.month });
+              setJumping(false);
+            }}
+            accessibilityRole="button"
+            style={styles.calendarCheck}
+          >
+            <RgIcon name="check" size={20} color="onPrimary" />
+          </Pressable>
+        </View>
+      </View>
+    </View>
+  );
+  const jumpSlotted = useRgOverlay(jumpTree, jumping);
   return (
     <View style={style}>
       <View style={styles.calendarHead}>
@@ -4565,41 +4618,6 @@ export function RgCalendar({ value, onChange, style }: any) {
         </Pressable>
         <RgIconButton name="chevron-right" size={24} onPress={() => move(1)} />
       </View>
-      {jumping ? (
-        <View>
-          <View style={styles.wheelsWrap}>
-            <View style={styles.wheelsRow}>
-              <RgWheel
-                options={pickerYears(draft.year, today.year).map((y) => ({ value: `${y}`, label: `${y}` }))}
-                value={`${draft.year}`}
-                wide={false}
-                onSelect={(v: string) => setDraft((d) => ({ ...d, year: Number(v) }))}
-              />
-              <RgWheel
-                options={MONTH_SHORT.map((label, i) => ({ value: `${i + 1}`, label }))}
-                value={`${draft.month}`}
-                wide={false}
-                onSelect={(v: string) => setDraft((d) => ({ ...d, month: Number(v) }))}
-              />
-            </View>
-            <View pointerEvents="none" style={[styles.pickerCenterLine, styles.pickerCenterLineTop]} />
-            <View pointerEvents="none" style={[styles.pickerCenterLine, styles.pickerCenterLineBottom]} />
-          </View>
-          <View style={styles.calendarJumpRow}>
-            <Pressable
-              onPress={() => {
-                setShown({ year: draft.year, month: draft.month });
-                setJumping(false);
-              }}
-              accessibilityRole="button"
-              style={styles.calendarCheck}
-            >
-              <RgIcon name="check" size={20} color="onPrimary" />
-            </Pressable>
-          </View>
-        </View>
-      ) : (
-        <>
       <View style={styles.calendarWeek}>
         {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
           <Text key={d} style={styles.calendarWeekCell}>{d}</Text>
@@ -4622,8 +4640,7 @@ export function RgCalendar({ value, onChange, style }: any) {
           );
         })}
       </View>
-        </>
-      )}
+      {jumping && !jumpSlotted ? jumpTree : null}
     </View>
   );
 }

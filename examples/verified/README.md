@@ -81,6 +81,18 @@ state writes are exactly the ones the source shows.
   `setTimeout` created in ngOnInit or the constructor whose
   callback reads a field warns `GEN_TIMER_STALE`, because the
   callback reads the first render's value forever.
+- List state changes by assignment; writing into a field's
+  insides, an index or a property of it, warns
+  `GEN_DEEP_MUTATION`, because no setter sees the change.
+- One list per scroll contract per page; a list with both
+  `(refresh)` and `(endReached)` warns `GEN_LIST_CONTRACT_CLASH`,
+  and a second list with the same contract warns
+  `GEN_LIST_DUPLICATE`.
+- Child components are checked like built-in elements; a binding
+  that is not one of the child's @Input fields is a
+  `GEN_UNKNOWN_PROP` error.
+- Navigate targets are checked against the route table; a
+  literal target no route declares warns `GEN_NAV_UNDECLARED`.
 - Deliberate hex colours are declared with a `doctor: allow-hex`
   comment in the style text itself, so the doctor passes with zero
   findings and the exception stays visible in review.
@@ -100,3 +112,7 @@ state writes are exactly the ones the source shows.
 - Starting a `setInterval` in `ngOnInit` that ticks a field: named
   by `GEN_TIMER_STALE`; the counter would freeze at its first tick.
   Keep the timer and its value in a service.
+- Writing `this.items[0] = 'x'`: named by `GEN_DEEP_MUTATION`;
+  build a new array and assign the field.
+- Putting `(refresh)` and `(endReached)` on one list: named by
+  `GEN_LIST_CONTRACT_CLASH`; the pull would never engage.

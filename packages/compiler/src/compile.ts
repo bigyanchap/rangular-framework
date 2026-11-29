@@ -16,6 +16,7 @@ import { Diagnostic, error, warning } from './diagnostics';
 import { parseCss, ParsedCss } from './style/css';
 import { TemplateNode, TemplateRoot } from './template/ast';
 import { parseTemplate } from './template/parser';
+import * as ts from 'typescript';
 
 export interface ResolvedSource {
   source: string;
@@ -754,6 +755,21 @@ export function compileComponent(options: CompileOptions): CompileResult {
       ? { sourceMap: { entryTsFile: entryKey, entryTemplateFile, contents: fileSources } }
       : {}),
   });
+  // --- Navigate targets (runtime prevention round, 2026-11-29,
+  // point 7a): a literal navigate or navigateByUrl target that no
+  // route declares lands on a blank page when the app has no
+  // wildcard route. Dynamic targets cannot be judged and stay
+  // silent; a '**' route handles every path by design and also
+  // stays silent. The same-path half of the point is runtime
+  // knowledge and is not claimed here.
+  if (routes && routes.length > 0 && !routes.some((r) => r.path === '**')) {
+    diagnostics.push(...navigateTargetDiagnostics(
+      [component, ...children.map((c) => c.info), ...services],
+      routes.map((r) => r.path),
+      entryKey,
+    ));
+  }
+
   // Per-file origins for codegen diagnostics (Stage 5): template-driven
   // codes belong to the entry template (child units share the entry
   // tagging in v1), style codes to the file holding the entry styles
@@ -774,4 +790,76 @@ export function compileComponent(options: CompileOptions): CompileResult {
 
 export function hasErrors(diagnostics: Diagnostic[]): boolean {
   return diagnostics.some((d) => d.severity === 'error');
+}
+
+/**
+ * Literal navigate targets vs the route table (point 7a above).
+ * A target segment is a string, or null for a segment the source
+ * computes (a number literal is concrete text; any other
+ * expression is unknowable and matches any route segment, so a
+ * partly dynamic target is judged only on its literal segments).
+ */
+function navigateTargetDiagnostics(
+  hosts: { className: string; constructorDeps?: { propertyName: string; typeName: string }[]; methodDetails: { name: string; params: { name: string }[]; body?: string }[] }[],
+  routePaths: string[],
+  file: string,
+): Diagnostic[] {
+  const routeSegs = routePaths.map((p) => (p === '' ? [] : p.split('/')));
+  const matches = (target: (string | null)[]): boolean => routeSegs.some((segs) =>
+    segs.length === target.length
+    && segs.every((seg, i) => seg.startsWith(':') || target[i] === null || seg === target[i]));
+  const splitLiteral = (text: string): string[] => text.replace(/^\//, '').split('/').filter((s) => s.length > 0);
+  const out: Diagnostic[] = [];
+  for (const host of hosts) {
+    const routerProps = new Set((host.constructorDeps ?? [])
+      .filter((d) => d.typeName === 'Router')
+      .map((d) => d.propertyName));
+    if (!routerProps.size) continue;
+    for (const method of host.methodDetails) {
+      if (!method.body) continue;
+      const params = method.params.map((p) => p.name).join(', ');
+      const sf = ts.createSourceFile('method.ts', `function __m(${params}) ${method.body}`, ts.ScriptTarget.Latest, true);
+      const visit = (node: ts.Node): void => {
+        if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)
+          && ts.isPropertyAccessExpression(node.expression.expression)
+          && node.expression.expression.expression.kind === ts.SyntaxKind.ThisKeyword
+          && routerProps.has(node.expression.expression.name.text)
+          && (node.expression.name.text === 'navigate' || node.expression.name.text === 'navigateByUrl')) {
+          const kind = node.expression.name.text;
+          const arg = node.arguments[0];
+          let target: (string | null)[] | undefined;
+          if (kind === 'navigate' && arg && ts.isArrayLiteralExpression(arg)) {
+            target = [];
+            for (const el of arg.elements) {
+              if (ts.isStringLiteral(el)) target.push(...splitLiteral(el.text));
+              else if (ts.isNumericLiteral(el)) target.push(el.text);
+              else target.push(null);
+            }
+          } else if (kind === 'navigateByUrl' && arg && ts.isStringLiteral(arg)) {
+            target = splitLiteral(arg.text);
+          } else if (kind === 'navigateByUrl' && arg && ts.isTemplateExpression(arg)) {
+            target = [...splitLiteral(arg.head.text)];
+            for (const span of arg.templateSpans) {
+              target.push(null, ...splitLiteral(span.literal.text));
+            }
+          }
+          if (target && !matches(target)) {
+            const shown = '/' + target.map((s) => s ?? ':param').join('/');
+            out.push({
+              ...warning(
+                'GEN_NAV_UNDECLARED',
+                `Method '${method.name}' in ${host.className} navigates to '${shown}', which no route declares; with no wildcard route the tap lands on a blank page`,
+                undefined, undefined,
+                `Check the path against the route table in app.routes.ts, fix the spelling, or add the route`,
+              ),
+              file,
+            });
+          }
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(sf);
+    }
+  }
+  return out;
 }

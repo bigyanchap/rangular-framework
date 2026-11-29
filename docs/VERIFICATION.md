@@ -14,7 +14,7 @@ done when the gate is clean.
 
 ## The layers
 
-1. **Compile-time diagnostics.** 82 codes, registered in
+1. **Compile-time diagnostics.** 86 codes, registered in
    `DIAGNOSTIC_CODES` in the compiler and listed in the catalog.
    They cover template structure, unknown elements and icons,
    unknown props on known elements (`GEN_UNKNOWN_PROP`), event
@@ -24,9 +24,18 @@ done when the gate is clean.
    method that assigns a field, reads it, and assigns it again,
    and the stale timer pattern (`GEN_TIMER_STALE`): a timer
    created in ngOnInit or the constructor whose callback reads a
-   field reads the first render's value forever. Codes are a
-   stable contract: a code, once shipped, is never renamed or
-   reused for a different meaning.
+   field reads the first render's value forever. The runtime
+   prevention round added the deep mutation pattern
+   (`GEN_DEEP_MUTATION`): an assignment into a field's insides
+   that no setter ever sees; the list contract patterns
+   (`GEN_LIST_CONTRACT_CLASH`, `GEN_LIST_DUPLICATE`): scroll
+   contracts a screen can lend to only one list each; and the
+   undeclared navigation pattern (`GEN_NAV_UNDECLARED`): a
+   literal navigate target no route declares. `GEN_UNKNOWN_PROP`
+   now covers child components through their @Input fields, and
+   `GEN_FIELD_REREAD` reaches one level into a helper a method
+   calls. Codes are a stable contract: a code, once shipped, is
+   never renamed or reused for a different meaning.
 
 2. **Strict mode.** `rg build --strict` turns every warning into a
    failure. A scaffolded app carries `rangular.json` with strict on,
@@ -66,7 +75,14 @@ done when the gate is clean.
    same embedded region, so what the author sees is what the phone
    runs. Prevention, not detection after the fact, is the point:
    anything known to cause trouble at runtime, or in rapid coding,
-   is stopped before it reaches a device.
+   is stopped before it reaches a device. Two more shapes joined
+   it in the same round: the calendar's month and year jump
+   wheels, which sat inline in the page as vertical scrollers
+   inside the page's own scroller, now open as a dialog over the
+   page like every other picker; and the slider, which read the
+   finger in window coordinates and would misread inside any
+   surface that moves, now reads local coordinates against its
+   own track, the colour picker's pattern.
 
 ## In a pipeline
 

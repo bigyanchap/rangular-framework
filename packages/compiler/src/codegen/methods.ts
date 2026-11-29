@@ -146,11 +146,21 @@ export function analyzeMutatedFields(component: MethodHost): Set<string> {
  * state reads see the render snapshot, not the pending assignment.
  * Flagged once per field per method as GEN_FIELD_REREAD. The scan
  * walks statements in order (if branches in sequence) and never into
- * arrow bodies, whose execution is deferred.
+ * arrow bodies, whose execution is deferred. A call to a method of
+ * the same component is expanded one level (runtime prevention
+ * round, 2026-11-29, point 9): the helper runs with the caller's
+ * render snapshot, so an assign in the caller, a read in the
+ * helper and an assign in the helper is the same trap split across
+ * the call. Deeper chains and recursion are not followed.
  */
 export function analyzeFieldRereads(component: MethodHost): Diagnostic[] {
   const fieldNames = new Set(component.fields.map((f) => f.name));
   const diagnostics: Diagnostic[] = [];
+  const bodiesByName = new Map<string, readonly ts.Statement[]>();
+  for (const m of component.methodDetails) {
+    const b = bodyStatements(m);
+    if (b) bodiesByName.set(m.name, b);
+  }
   for (const method of component.methodDetails) {
     const statements = bodyStatements(method);
     if (!statements) continue;
@@ -176,8 +186,20 @@ export function analyzeFieldRereads(component: MethodHost): Diagnostic[] {
       s.readSince = false;
       state.set(name, s);
     };
-    const walk = (node: ts.Node): void => {
+    const walk = (node: ts.Node, depth = 0): void => {
       if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) return;
+      if (depth === 0 && ts.isCallExpression(node)) {
+        // One level of helper expansion: a call to a method of the
+        // same component runs that method's statements here, in
+        // sequence, with this render's snapshot.
+        const callee = isThisProperty(node.expression);
+        const body = callee && callee.name !== method.name ? bodiesByName.get(callee.name) : undefined;
+        if (callee && body) {
+          for (const arg of node.arguments) walk(arg, depth);
+          for (const s of body) walk(s, depth + 1);
+          return;
+        }
+      }
       if (ts.isIfStatement(node)) {
         // Branches are alternatives, not a sequence: walk each from the
         // same entry state, then merge. A field counts as assigned when
@@ -185,12 +207,12 @@ export function analyzeFieldRereads(component: MethodHost): Diagnostic[] {
         // branch leaves one pending, so the if/else toggle shape (one
         // assignment per branch) stays silent while a read between two
         // writes on any single path still flags.
-        walk(node.expression);
+        walk(node.expression, depth);
         const entry = snapshot(state);
-        walk(node.thenStatement);
+        walk(node.thenStatement, depth);
         const afterThen = snapshot(state);
         state = entry;
-        if (node.elseStatement) walk(node.elseStatement);
+        if (node.elseStatement) walk(node.elseStatement, depth);
         const afterElse = snapshot(state);
         const merged = new Map<string, FieldState>();
         for (const name of new Set([...afterThen.keys(), ...afterElse.keys()])) {
@@ -208,7 +230,7 @@ export function analyzeFieldRereads(component: MethodHost): Diagnostic[] {
       if (ts.isBinaryExpression(node) && ASSIGN_OPS.has(node.operatorToken.kind)) {
         const target = isThisProperty(node.left);
         if (target && fieldNames.has(target.name)) {
-          walk(node.right);
+          walk(node.right, depth);
           onWrite(target.name);
           return;
         }
@@ -220,7 +242,7 @@ export function analyzeFieldRereads(component: MethodHost): Diagnostic[] {
       }
       const prop = isThisProperty(node);
       if (prop && fieldNames.has(prop.name)) onRead(prop.name);
-      ts.forEachChild(node, walk);
+      ts.forEachChild(node, (child) => walk(child, depth));
     };
     for (const s of statements) walk(s);
   }
@@ -339,6 +361,76 @@ export function analyzeTimers(component: MethodHost): Diagnostic[] {
           ));
         }
         return;
+      }
+      ts.forEachChild(node, walk);
+    };
+    for (const s of statements) walk(s);
+  }
+  return diagnostics;
+}
+
+/**
+ * The deep mutation trap (runtime prevention round, 2026-11-29,
+ * point 2 of the audit): an assignment into a field's insides,
+ * this.items[0] = 'z' or this.cfg.loud = true, compiles clean and
+ * generates a raw mutation with no setter call, so the data
+ * changes and the view never re-renders. push and pop are
+ * rewritten through the setter and splice and sort are named by
+ * METHOD_UNSUPPORTED; this is the remaining silent shape. Flagged
+ * once per field per method as GEN_DEEP_MUTATION. Components only
+ * (react mode): a service's fields are plain instance fields and
+ * its subscribers re-render on the version bump of any assignment
+ * the service makes to the field itself; the trap is the component
+ * state slot, where only the setter call re-renders.
+ */
+export function analyzeDeepMutations(component: MethodHost): Diagnostic[] {
+  const fieldNames = new Set(component.fields.map((f) => f.name));
+  const diagnostics: Diagnostic[] = [];
+  for (const method of component.methodDetails) {
+    const statements = bodyStatements(method);
+    if (!statements) continue;
+    const flagged = new Set<string>();
+    const rootField = (node: ts.Node): string | undefined => {
+      let cur: ts.Node = node;
+      while (ts.isPropertyAccessExpression(cur) || ts.isElementAccessExpression(cur)) {
+        if (ts.isPropertyAccessExpression(cur) && cur.expression.kind === ts.SyntaxKind.ThisKeyword) {
+          return fieldNames.has(cur.name.text) ? cur.name.text : undefined;
+        }
+        cur = cur.expression;
+      }
+      return undefined;
+    };
+    const walk = (node: ts.Node): void => {
+      if (ts.isBinaryExpression(node) && ASSIGN_OPS.has(node.operatorToken.kind)) {
+        const direct = isThisProperty(node.left);
+        if (!direct) {
+          const root = rootField(node.left);
+          if (root && !flagged.has(root)) {
+            flagged.add(root);
+            diagnostics.push(warning(
+              'GEN_DEEP_MUTATION',
+              `Method '${method.name}' assigns into this.${root} (an index or a property of it); the generated code mutates the value in place with no setter call, so the view never re-renders`,
+              undefined, undefined,
+              `Build a new value and assign the field itself: this.${root} = [...this.${root}] for an array copy with the change applied, or this.${root} = { ...this.${root} } for an object`,
+            ));
+          }
+        }
+      }
+      if ((ts.isPostfixUnaryExpression(node) || ts.isPrefixUnaryExpression(node)) &&
+        (node.operator === ts.SyntaxKind.PlusPlusToken || node.operator === ts.SyntaxKind.MinusMinusToken)) {
+        const direct = isThisProperty(node.operand);
+        if (!direct) {
+          const root = rootField(node.operand);
+          if (root && !flagged.has(root)) {
+            flagged.add(root);
+            diagnostics.push(warning(
+              'GEN_DEEP_MUTATION',
+              `Method '${method.name}' increments or decrements inside this.${root}; the generated code mutates the value in place with no setter call, so the view never re-renders`,
+              undefined, undefined,
+              `Build a new value and assign the field itself: this.${root} = [...this.${root}] for an array copy with the change applied, or this.${root} = { ...this.${root} } for an object`,
+            ));
+          }
+        }
       }
       ts.forEachChild(node, walk);
     };
@@ -865,7 +957,7 @@ export function translateMethods(
   // The stale-read check runs for components only: a service's fields
   // are plain instance fields, so an assignment there is visible to
   // the next read immediately and the trap does not exist.
-  const diagnostics: Diagnostic[] = mode === 'react' ? [...analyzeFieldRereads(component), ...analyzeTimers(component)] : [];
+  const diagnostics: Diagnostic[] = mode === 'react' ? [...analyzeFieldRereads(component), ...analyzeTimers(component), ...analyzeDeepMutations(component)] : [];
   const methods: TranslatedMethod[] = [];
   const fieldNames = new Set(component.fields.map((f) => f.name));
   const methodNames = new Set(component.methods);
