@@ -32,7 +32,8 @@ AI, not for the AI.
   design scale, a state read that would see yesterday's value: each
   is named at compile time, with its fix. See the benchmark in
   [BENCHMARK.md](BENCHMARK.md) for the four classic mistakes, side
-  by side with raw React Native.
+  by side with raw React Native. The full guardrail list, with the
+  trap and the fix for each, is in [GUARDRAILS_FOR_VIBECODING.md](../GUARDRAILS_FOR_VIBECODING.md).
 - **It refuses quietly wrong output.** In a scaffolded app, strict
   mode is on: warnings fail the build. Nothing is dropped or
   snapped in silence.

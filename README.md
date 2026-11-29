@@ -22,6 +22,20 @@ step.**
 - `rg fix` repairs the mechanical mistakes itself.
 - The proof is measured, not asserted: [docs/BENCHMARK.md](docs/BENCHMARK.md) builds the same app, with the same four mistakes seeded, in Rangular and in raw React Native. The gate named all four. TypeScript named two.
 
+## Guardrails for vibe coding
+
+Vibe coding makes the same few mistakes again and again. Each one has a guardrail here: the compiler names it at build time with a code and a written fix, or the framework makes the shape impossible at runtime. The full list, with the trap behind each one, is in [GUARDRAILS_FOR_VIBECODING.md](GUARDRAILS_FOR_VIBECODING.md).
+
+- `TPL_HANDLER` (error): an event binding that names a method the component does not have.
+- `GEN_UNKNOWN_PROP` (error): a prop that does not exist, on a built-in element or on a child component, checked against its @Input fields.
+- `GEN_FIELD_REREAD` (warning): a method that assigns a field, reads it, and assigns it again; the read would see the stale value.
+- `GEN_TIMER_STALE` (warning): a timer created in `ngOnInit` or the constructor whose callback reads a field; it would read the first render's value forever.
+- `GEN_DEEP_MUTATION` (warning): an assignment into a field's insides, an index or a property, which no setter ever sees.
+- `GEN_LIST_CONTRACT_CLASH` and `GEN_LIST_DUPLICATE` (warnings): list scroll contracts a screen can lend to only one list each.
+- `GEN_NAV_UNDECLARED` (warning): a literal navigate target that no route declares.
+- `TPL_NESTED_SCREEN` (warning): a screen inside a screen in one template; at runtime any nested screen renders embedded, with no scroller of its own, so two scrollers never fight on a page.
+- Runtime preventions with no code to fire: pickers, including the calendar's jump wheels, open as dialogs over the page, never inline in it; drag surfaces read the finger in local coordinates, never window coordinates.
+
 The Rangular framework is a standalone transpiler: you write Angular-style code, TypeScript
 classes with `@Component`, HTML-like templates, dependency injection, and
 Rangular compiles it to React Native `.tsx`. The transpiler's target is React
