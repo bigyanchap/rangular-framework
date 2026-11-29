@@ -62,9 +62,10 @@ done when the gate is clean.
 5. **Mechanical fixes.** `rg fix` applies the repairs whose outcome
    the compiler already knows: off-scale values written back
    snapped, unsupported style properties removed with a comment
-   naming what was taken out, and a prop renamed when the catalog
-   holds exactly one near match. Everything else is reported, never
-   touched.
+   naming what was taken out, and a prop renamed when exactly one
+   near match exists, whether the prop sits on a built-in element
+   or is an @Input binding on a child component. Everything else
+   is reported, never touched.
 
 6. **Runtime prevention.** Some failures cannot be caught by a
    diagnostic alone, because the code is legal and the shape only

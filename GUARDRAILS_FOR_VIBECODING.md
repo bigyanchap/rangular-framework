@@ -63,8 +63,10 @@ file every scaffolded app ships.
 - **`rg fix`.** The mechanical repairs are done for you:
   off-scale style values snap back to the design scale,
   unsupported CSS properties are removed with a note, and a
-  misspelled prop is renamed to its near match. Run `rg verify`
-  again after it; only a clean run means the work is done.
+  misspelled prop is renamed to its near match, on a built-in
+  element and on a child component binding alike. Run
+  `rg verify` again after it; only a clean run means the work
+  is done.
 
 ## Compile-time guardrails
 
@@ -94,8 +96,10 @@ the screen quietly renders without it.
 The guardrail: every attribute and binding is checked against
 the element's catalog props. Child components are checked the
 same way, against the @Input fields the child declares. A wrong
-name is a compile error, and when a near match exists the fix
-line names it, which is also what `rg fix` renames it to.
+name is a compile error, and when exactly one near match exists
+the fix line names it. `rg fix` renames the name to that match
+in both forms: the plain prop on a built-in element, and the
+[binding] on a child component.
 
 ### A stale state read: `GEN_FIELD_REREAD` (warning)
 

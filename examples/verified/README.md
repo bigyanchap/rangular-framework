@@ -107,6 +107,9 @@ state writes are exactly the ones the source shows.
   `TPL_HANDLER` at compile time.
 - Writing `colour="primary"` on the button: named by
   `GEN_UNKNOWN_PROP`, and `rg fix` renames it on its own.
+- Writing `[lable]` on a child component for its `label`
+  input: named by `GEN_UNKNOWN_PROP`, and `rg fix` renames
+  it on its own.
 - Writing `margin-top: 7px`: snapped with a `STYLE_OFF_SCALE`
   warning, a failure under strict mode, and `rg fix` writes the 8
   back into the source.

@@ -1896,7 +1896,7 @@ The CLI is complete in v1. One line per command:
 | `rg init <name> --app` | Scaffold a real Expo app (Stage 12): a bare name lands in the checkout's `apps/` folder, an explicit path is used as given; the starter component is compiled into `src/AppRoot.tsx` at scaffold time. See the Expo app scaffold section above |
 | `rg doctor <component.ts> [--json]` | The polish linter below |
 | `rg verify [<component.ts>] [--json] [--no-strict]` | The one gate: strict build, doctor, the app's test script when it has one, and a render of the root preview; the exit code is the verdict, `--json` carries stages and diagnostics as data |
-| `rg fix [<component.ts>] [--json]` | Apply the mechanical fixes: off-scale style values written back snapped, unsupported style properties removed with a comment, a prop renamed when the catalog holds exactly one near match; ends with a fresh compile |
+| `rg fix [<component.ts>] [--json]` | Apply the mechanical fixes: off-scale style values written back snapped, unsupported style properties removed with a comment, a prop renamed when exactly one near match exists, on a built-in element or as a child component @Input binding; ends with a fresh compile |
 
 **Per-file diagnostics.** Every diagnostic may carry a `file`: template
 diagnostics name the `.html` file, class diagnostics the `.ts` file,
