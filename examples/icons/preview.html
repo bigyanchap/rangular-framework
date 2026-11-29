@@ -1037,8 +1037,36 @@ function __buildElement(el, scope, path, form) {
 }
 function __attachEvents(dom, el, scope) {
   el.eventBindings.forEach(function (ev) {
+    if (ev.name === 'longpress') {
+      // A held press: 500ms of pointerdown fires the handler, and
+      // the click that follows the release is swallowed, the way
+      // React Native keeps onPress from firing after onLongPress.
+      var lpTimer = null;
+      var lpFired = false;
+      dom.addEventListener('pointerdown', function (event) {
+        lpFired = false;
+        lpTimer = setTimeout(function () {
+          lpFired = true;
+          __runHandler(ev.expression, scope, event);
+          __render();
+        }, 500);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) {
+        dom.addEventListener(n, function () {
+          if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
+        });
+      });
+      dom.addEventListener('click', function (event) {
+        if (lpFired) {
+          event.stopImmediatePropagation();
+          event.preventDefault();
+          lpFired = false;
+        }
+      }, true);
+      return;
+    }
     if (ev.name !== 'click') {
-      console.warn('preview: only (click) handlers are wired, got (' + ev.name + ')');
+      console.warn('preview: only (click) and (longpress) handlers are wired, got (' + ev.name + ')');
       return;
     }
     dom.addEventListener('click', function (event) {
