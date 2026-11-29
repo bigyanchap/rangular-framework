@@ -1974,7 +1974,7 @@ export function RgIconButton({ name, size = 28, color, onPress, style, tooltip }
   );
 }
 
-export function RgSection({ children, style, label, meta, icon, plain, onPress }: any) {
+export function RgSection({ children, style, label, meta, icon, plain, onPress, onLongPress }: any) {
   const styles = stylesFor(useRgTheme());
   // Labelled section (gradient shell round, 2026-11-17): a section
   // with a `label` opens with a header row, a short brand gradient
@@ -2003,9 +2003,9 @@ export function RgSection({ children, style, label, meta, icon, plain, onPress }
   // primitive honours it, never drops it silently. The device
   // keys of the tutorial's Pattern A demos are section faces
   // that press, built on this.
-  if (onPress) {
+  if (onPress || onLongPress) {
     return (
-      <Pressable onPress={(e: any) => { notePressPoint(e); onPress(e); }} style={({ pressed }) => [styles.section, style, pressed && styles.buttonPressed]}>
+      <Pressable onPress={onPress ? (e: any) => { notePressPoint(e); onPress(e); } : undefined} onLongPress={onLongPress} style={({ pressed }) => [styles.section, style, pressed && styles.buttonPressed]}>
         {head}
         {children}
       </Pressable>
@@ -2757,7 +2757,7 @@ function SwipeRow({ actions, children }: any) {
   );
 }
 
-export function RgRow({ title, subtitle, detail, time, avatar, avatarText, avatarTone, icon, actionIcon, onAction, onPress, badge, tooltip, selected, children, lastInList }: any) {
+export function RgRow({ title, subtitle, detail, time, avatar, avatarText, avatarTone, icon, actionIcon, onAction, onPress, onLongPress, badge, tooltip, selected, children, lastInList }: any) {
   const t = useRgTheme();
   const c = t.colors;
   const styles = stylesFor(t);
@@ -2811,11 +2811,13 @@ export function RgRow({ title, subtitle, detail, time, avatar, avatarText, avata
   // template) is a Pressable; a row without one stays a plain View, so
   // static lists pay nothing for the affordance. A tooltip makes the
   // row a Pressable too, for the long press that shows the bubble.
+  // An author's (longpress) handler takes the long press over: when
+  // both are present, the handler wins and the bubble does not show.
   let inner: React.ReactNode;
-  if (onPress || tip.show) {
+  if (onPress || onLongPress || tip.show) {
     inner = (
       <View ref={tip.wrapRef} style={styles.tooltipWrap}>
-        <Pressable onPress={onPress} onLongPress={tip.show} style={({ pressed }: any) => [styles.row, selected && styles.rowSelected, lastInList && { borderBottomWidth: 0 }, pressed && { opacity: 0.7 }]}>
+        <Pressable onPress={onPress} onLongPress={onLongPress || tip.show} style={({ pressed }: any) => [styles.row, selected && styles.rowSelected, lastInList && { borderBottomWidth: 0 }, pressed && { opacity: 0.7 }]}>
           {content}
         </Pressable>
         {tip.bubble}

@@ -304,6 +304,11 @@ export const EVENT_PROPS: Record<string, string> = {
   action: 'onAction',
   leading: 'onLeading',
   back: 'onBack',
+  // Long press round (2026-11-29): a held press on the pressable
+  // primitives (row, section), React Native's onLongPress. On a
+  // row that also carries a tooltip, the author's handler wins
+  // over the tooltip's long press (see RgRow).
+  longpress: 'onLongPress',
 };
 
 /** Map a template (event) to its React Native prop name. */

@@ -164,8 +164,8 @@ test('a button sized exactly by its caller gets compact padding and a centred la
 });
 
 test('a section with a click is a pressable, never a silent drop', () => {
-  assert.ok(primitivesSrc.includes('export function RgSection({ children, style, label, meta, icon, plain, onPress }: any)'), 'the section takes onPress');
-  assert.ok(primitivesSrc.includes('<Pressable onPress={(e: any) => { notePressPoint(e); onPress(e); }} style={({ pressed }) => [styles.section, style, pressed && styles.buttonPressed]}>'), 'the section renders a pressable when it carries a click');
+  assert.ok(primitivesSrc.includes('export function RgSection({ children, style, label, meta, icon, plain, onPress, onLongPress }: any)'), 'the section takes onPress');
+  assert.ok(primitivesSrc.includes('<Pressable onPress={onPress ? (e: any) => { notePressPoint(e); onPress(e); } : undefined} onLongPress={onLongPress} style={({ pressed }) => [styles.section, style, pressed && styles.buttonPressed]}>'), 'the section renders a pressable when it carries a click');
 });
 
 test('the wheel follows iOS gesture rules: rest-only commits, no self-repositioning, fast deceleration', () => {
@@ -391,6 +391,20 @@ test('a screen inside a screen renders embedded, with no scroller of its own', (
   assert.ok(!embeddedFn.includes('<SafeAreaProvider'), 'the embedded screen adds no safe-area layer');
   assert.ok(!embeddedFn.includes('<RgScrollContext.Provider'), 'the embedded screen leaves the outer scroll control in place');
   assert.ok(embeddedFn.includes('RgThemeContext.Provider'), 'the embedded screen still provides its theme');
+});
+
+test('row and section forward an author long press (longpress round)', () => {
+  const rowFn = primitivesSrc.slice(
+    primitivesSrc.indexOf('export function RgRow'),
+    primitivesSrc.indexOf('export function RgOutlet'));
+  assert.ok(rowFn.includes('onLongPress'), 'RgRow takes an onLongPress prop');
+  assert.ok(rowFn.includes('onLongPress={onLongPress || tip.show}'), 'the author handler wins over the tooltip long press');
+  assert.ok(rowFn.includes('if (onPress || onLongPress || tip.show)'), 'a long press alone still makes the row a Pressable');
+  const sectionFn = primitivesSrc.slice(
+    primitivesSrc.indexOf('export function RgSection'),
+    primitivesSrc.indexOf('export function RgCard'));
+  assert.ok(sectionFn.includes('onLongPress'), 'RgSection takes an onLongPress prop');
+  assert.ok(sectionFn.includes('onLongPress={onLongPress}'), 'RgSection passes the long press to its Pressable');
 });
 
 test('the slider reads local coordinates, never a window position (point 6)', () => {

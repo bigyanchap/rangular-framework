@@ -36,6 +36,17 @@ test('TPL_HANDLER: a binding to a missing method is a compile error', () => {
   assert.match(diag.fix ?? '', /Add a method named save/);
 });
 
+test('longpress: (longpress) compiles to onLongPress on row and section, and a missing handler is TPL_HANDLER', () => {
+  const row = compile('<row title="Lesson" (longpress)="hold()"></row>', 'hold() {}');
+  assert.equal(row.diagnostics.filter((d) => d.severity === 'error').length, 0, JSON.stringify(row.diagnostics));
+  assert.ok(row.code.includes('onLongPress={() => hold()}'), row.code.slice(0, 400));
+  const section = compile('<section (longpress)="hold()"><p>x</p></section>', 'hold() {}');
+  assert.equal(section.diagnostics.filter((d) => d.severity === 'error').length, 0, JSON.stringify(section.diagnostics));
+  assert.ok(section.code.includes('onLongPress'), section.code.slice(0, 400));
+  const missing = compile('<row title="Lesson" (longpress)="hold()"></row>');
+  assert.ok(missing.diagnostics.some((d) => d.code === 'TPL_HANDLER'), JSON.stringify(missing.diagnostics));
+});
+
 test('TPL_HANDLER: an existing method and a member call stay silent', () => {
   const ok = compile('<button (click)="save()">Save</button>', 'save() {}');
   assert.equal(ok.diagnostics.some((d) => d.code === 'TPL_HANDLER'), false, JSON.stringify(ok.diagnostics));

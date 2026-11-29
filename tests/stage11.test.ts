@@ -90,6 +90,7 @@ test('Stage 11: tags, events, diagnostics, primitives and catalog register data 
   assert.equal(EVENT_PROPS['toggle'], 'onToggle');
   assert.equal(EVENT_PROPS['remove'], 'onRemove');
   assert.equal(EVENT_PROPS['optionSelected'], 'onOptionSelected');
+  assert.equal(EVENT_PROPS['longpress'], 'onLongPress');
   for (const code of ['GEN_TABLE_COLUMN', 'GEN_SLIDER_RANGE', 'GEN_PROGRESS_RANGE', 'GEN_SPINNER_SIZE', 'GEN_BADGE_HOST']) {
     assert.ok(DIAGNOSTIC_CODES[code], `missing diagnostic code ${code}`);
   }
