@@ -292,6 +292,102 @@ test('rg fix: snapped values written back, dead CSS removed, near-match prop ren
   assert.match(again.stdout, /nothing mechanical to apply/);
 });
 
+function makeChipApp(template: string, chipInputs = "@Input() label = '';"): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-fix-chip-'));
+  fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'src', 'task-chip.component.ts'), [
+    "import { Component, Input, Output, EventEmitter } from '@angular/core';",
+    '',
+    '@Component({',
+    "  selector: 'app-task-chip',",
+    '  template: `<p>Next task: {{ label }}</p>`,',
+    '})',
+    'export class TaskChipComponent {',
+    `  ${chipInputs}`,
+    '  @Output() picked = new EventEmitter<void>();',
+    '}',
+    '',
+  ].join('\n'));
+  fs.writeFileSync(path.join(dir, 'src', 'app.component.ts'), [
+    "import { Component } from '@angular/core';",
+    "import { TaskChipComponent } from './task-chip.component';",
+    '',
+    '@Component({',
+    "  selector: 'app-root',",
+    "  templateUrl: './app.component.html',",
+    '  imports: [TaskChipComponent],',
+    '})',
+    'export class AppComponent {',
+    "  title = 'Write the lesson';",
+    '  go() {}',
+    '}',
+    '',
+  ].join('\n'));
+  fs.writeFileSync(path.join(dir, 'src', 'app.component.html'), template);
+  return dir;
+}
+
+test('rg fix: a near-match prop on a child component binding is renamed (the [lable] gap)', () => {
+  // The 2026-11-29 guardrail test finding: on the bad Focus Timer
+  // scenario, rg fix renamed colour on a <button> but left [lable]
+  // on <app-task-chip> standing, though the diagnostic named the
+  // near match. Both renames must land in one run.
+  const dir = makeChipApp('<button colour="danger">Go</button>\n<app-task-chip [lable]="title"></app-task-chip>\n');
+  const run = runCli(dir, ['fix']);
+  assert.equal(run.status, 0, run.stderr + run.stdout);
+  assert.match(run.stdout, /GEN_UNKNOWN_PROP: 'colour' -> 'color'/);
+  assert.match(run.stdout, /GEN_UNKNOWN_PROP: 'lable' -> 'label'/);
+  const html = fs.readFileSync(path.join(dir, 'src', 'app.component.html'), 'utf8');
+  assert.match(html, /<button color="danger">/);
+  assert.match(html, /\[label\]="title"/);
+  assert.equal(html.includes('lable'), false, html);
+  assert.equal(html.includes('colour'), false, html);
+});
+
+test('rg fix: child prop renames cover the plain attribute, bare and two-way forms', () => {
+  const dir = makeChipApp([
+    '<app-task-chip lable="Write"></app-task-chip>',
+    '<app-task-chip lable></app-task-chip>',
+    '<app-task-chip [(lable)]="title"></app-task-chip>',
+    '',
+  ].join('\n'));
+  const run = runCli(dir, ['fix']);
+  assert.equal(run.status, 0, run.stderr + run.stdout);
+  const html = fs.readFileSync(path.join(dir, 'src', 'app.component.html'), 'utf8');
+  assert.match(html, /label="Write"/);
+  assert.match(html, /<app-task-chip label><\/app-task-chip>/);
+  assert.match(html, /\[\(label\)\]="title"/);
+  assert.equal(html.includes('lable'), false, html);
+});
+
+test('rg fix: a child prop with no near match named is left untouched', () => {
+  const dir = makeChipApp('<app-task-chip [lable]="title"></app-task-chip>\n', "@Input() heading = '';");
+  const run = runCli(dir, ['fix']);
+  assert.equal(run.status, 1, run.stderr + run.stdout);
+  assert.match(run.stdout, /nothing mechanical to apply/);
+  const html = fs.readFileSync(path.join(dir, 'src', 'app.component.html'), 'utf8');
+  assert.match(html, /\[lable\]="title"/);
+});
+
+test('rg fix: no child rename when the suggested input is already bound on the same element', () => {
+  const dir = makeChipApp('<app-task-chip [label]="title" [lable]="title"></app-task-chip>\n');
+  const run = runCli(dir, ['fix']);
+  assert.equal(run.status, 1, run.stderr + run.stdout);
+  assert.match(run.stdout, /nothing mechanical to apply/);
+  const html = fs.readFileSync(path.join(dir, 'src', 'app.component.html'), 'utf8');
+  assert.equal(html, '<app-task-chip [label]="title" [lable]="title"></app-task-chip>\n');
+});
+
+test('rg fix: event bindings and outputs are never renamed, only the prop binding is', () => {
+  const dir = makeChipApp('<app-task-chip [lable]="title" (picked)="go()" (lable)="go()"></app-task-chip>\n');
+  const run = runCli(dir, ['fix']);
+  assert.equal(run.status, 0, run.stderr + run.stdout);
+  const html = fs.readFileSync(path.join(dir, 'src', 'app.component.html'), 'utf8');
+  assert.match(html, /\[label\]="title"/);
+  assert.match(html, /\(picked\)="go\(\)"/);
+  assert.match(html, /\(lable\)="go\(\)"/);
+});
+
 test('TPL_NESTED_SCREEN: a screen inside a screen in one template is named, as a warning', () => {
   const result = compile('<screen><card><p>Outer</p></card><screen theme="dark"><p>Inner</p></screen></screen>');
   const diag = result.diagnostics.find((d) => d.code === 'TPL_NESTED_SCREEN');

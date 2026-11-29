@@ -1025,12 +1025,28 @@ function main(): void {
     for (const d of first.diagnostics) {
       if (d.code !== 'GEN_UNKNOWN_PROP') continue;
       const near = /Did you mean '([^']+)'/.exec(d.fix ?? '');
-      const bad = /^'([^']+)' is not a prop of <([a-z-]+)>/.exec(d.message);
+      // The code carries two wordings: a built-in element says the
+      // name "is not a prop of <tag>", a child component says it
+      // "is not an @Input of <tag> (Class)". The first fix round
+      // matched only the built-in wording, so a child rename was
+      // named by its diagnostic and then skipped here (the 2026-11-29
+      // guardrail test finding: [lable] on a child chip survived rg
+      // fix while colour on a button was renamed). Both wordings
+      // name the same repair, so both are read.
+      const bad = /^'([^']+)' is not a prop of <([a-z-]+)>/.exec(d.message)
+        ?? /^'([^']+)' is not an @Input of <([a-z-]+)>/.exec(d.message);
       if (!near || !bad || !fs.existsSync(templateFile)) continue;
       const lines = fs.readFileSync(templateFile, 'utf8').split('\n');
-      const patterns = [`[${bad[1]}]`, `[(${bad[1]})]`, `${bad[1]}=`, `${bad[1]} `, `${bad[1]}>`];
+      const patterns = [`[${bad[1]}]`, `[(${bad[1]})]`, `${bad[1]}=`, `${bad[1]} `, `${bad[1]}>`, `${bad[1]}/>`];
       const idx = lines.findIndex((l) => l.includes(`<${bad[2]}`) && patterns.some((p) => l.includes(p)));
       if (idx === -1) continue;
+      // Never create a duplicate: when the element already carries
+      // the suggested name in a binding form, renaming would leave
+      // two bindings for one prop, so the file stays untouched and
+      // the diagnostic stands. Event bindings are not props, so a
+      // (name) handler on the element never counts as carrying it.
+      const nearPatterns = [`[${near[1]}]`, `[(${near[1]})]`, `${near[1]}=`, `${near[1]} `, `${near[1]}>`, `${near[1]}/>`];
+      if (nearPatterns.some((p) => lines[idx].includes(p))) continue;
       const hit = patterns.find((p) => lines[idx].includes(p));
       if (!hit) continue;
       lines[idx] = lines[idx].replace(hit, hit.replace(bad[1], near[1]));
