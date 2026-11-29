@@ -406,6 +406,15 @@ test('the end check replays on layout and content size, so a first page that fit
   assert.ok(listFn.includes('runOwnEndCheck'), 'a list standing alone replays its own end check the same way');
 });
 
+test('wheel rows take one stable press handler, so a centre change re-renders two rows, not the whole wheel (year wheel lag and missing roll ticks on Android)', () => {
+  assert.ok(!primitivesSrc.includes('onPressRow'), 'no per-row press closure remains');
+  const wheelFn = primitivesSrc.slice(
+    primitivesSrc.indexOf('function RgWheel'),
+    primitivesSrc.indexOf('export function RgDateTimePicker'));
+  assert.ok(wheelFn.includes('useCallback'), 'the row press handler is stable across renders');
+  assert.ok(wheelFn.includes('onPressIndex={onPressIndex}'), 'rows receive the stable handler and their index');
+});
+
 test('row and section forward an author long press (longpress round)', () => {
   const rowFn = primitivesSrc.slice(
     primitivesSrc.indexOf('export function RgRow'),

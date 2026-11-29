@@ -3092,9 +3092,9 @@ const WHEEL_ITEM_HEIGHT = 40;
 // real centre and the roll felt crazy on a fast flick (his
 // phone report). Rows receive only their own label, their
 // selected flag and a stable press callback, so memo holds.
-const WheelRow = React.memo(function WheelRow({ label, selected, onPressRow, styles }: any) {
+const WheelRow = React.memo(function WheelRow({ label, selected, index, onPressIndex, styles }: any) {
   return (
-    <Pressable onPress={onPressRow} style={styles.wheelItem}>
+    <Pressable onPress={() => onPressIndex(index)} style={styles.wheelItem}>
       <Text style={[styles.wheelText, selected ? styles.wheelTextSelected : null]} numberOfLines={1}>
         {label}
       </Text>
@@ -3195,6 +3195,19 @@ function RgWheel({ options, value, onSelect, wide }: any) {
       onSelect?.(opt.value);
     }
   };
+  // One stable press handler for every row (his Android report,
+  // 2026-11-29: the year wheel's bold arrived late in a fling
+  // and the roll ticks went missing). A row used to receive a
+  // fresh press closure on every render, which defeated the
+  // row memo: every centre change re-rendered all 301 year
+  // rows, the JS thread fell behind the native fling, scroll
+  // events coalesced, and both the bold and the ticks arrived
+  // late or never. With stable props the memo holds, a centre
+  // change re-renders only the two rows whose bold flips, and
+  // the scroll events (and their ticks) keep up with the roll.
+  const tapRowRef = useRef<any>(null);
+  tapRowRef.current = tapRow;
+  const onPressIndex = React.useCallback((i: number) => { tapRowRef.current?.(i); }, []);
 
   return (
     <View style={[styles.wheel, wide ? { flex: 1.6 } : { flex: 1 }]}>
@@ -3211,7 +3224,7 @@ function RgWheel({ options, value, onSelect, wide }: any) {
         contentContainerStyle={{ paddingVertical: WHEEL_ITEM_HEIGHT * 2 }}
       >
         {options.map((o: WheelSpec['options'][number], i: number) => (
-          <WheelRow key={o.value} label={o.label} selected={i === Math.min(centerIndex, options.length - 1)} onPressRow={() => tapRow(i)} styles={styles} />
+          <WheelRow key={o.value} label={o.label} selected={i === Math.min(centerIndex, options.length - 1)} index={i} onPressIndex={onPressIndex} styles={styles} />
         ))}
       </ScrollView>
     </View>
