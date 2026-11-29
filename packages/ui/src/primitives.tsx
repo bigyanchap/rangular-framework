@@ -1490,6 +1490,37 @@ function RgScreenBody({ children, style, theme: mode, refreshing, onRefresh, onE
       }
     }
   };
+  // The fill check (lesson 81, his Android report, 2026-11-29):
+  // a native ScrollView delivers no scroll event while its
+  // content fits the screen, so a paging list whose first page
+  // already fits never hears its end and the next page never
+  // loads: the list sits at its first page and the page cannot
+  // scroll at all. FlatList answers this case itself, because
+  // content that does not fill the screen is already at its
+  // end. So a change of layout or content size replays the end
+  // check with the measured geometry, into the same guarded
+  // handlers the scroll runs. Their once-per-content-height
+  // guard keeps the replay from double-firing beside a real
+  // scroll event, and each append grows the content, so the
+  // replay runs again until the screen is full.
+  const layoutSizeRef = useRef({ width: 0, height: 0 });
+  const contentSizeRef = useRef({ width: 0, height: 0 });
+  const runEndCheck = () => {
+    const layout = layoutSizeRef.current;
+    const content = contentSizeRef.current;
+    if (layout.height <= 0 || content.height <= 0) return;
+    const e = {
+      nativeEvent: {
+        layoutMeasurement: { width: layout.width, height: layout.height },
+        contentOffset: { x: 0, y: offsetRef.current },
+        contentSize: { width: content.width, height: content.height },
+      },
+    };
+    if (onEndReached) onScroll(e);
+    listEndReachedRef.current?.onScroll?.(e);
+  };
+  const endCheckRef = useRef<any>(null);
+  endCheckRef.current = runEndCheck;
   const veilFactor = fade ? Math.min(1, Math.max(0, scrollY / 24)) : 0;
   // Keyboard lift (lessons QA round 2, 2026-11-19): the screen
   // does the calculation itself, from measured facts, never
@@ -1586,6 +1617,11 @@ function RgScreenBody({ children, style, theme: mode, refreshing, onRefresh, onE
       // this entry, so no mirror is needed and it cannot feed
       // a render loop.
       listEndReachedRef.current = entry;
+      // A list that registers after the content was measured
+      // still gets its fill check (the lesson 81 fill case
+      // above): whichever of layout, content size and
+      // registration happens last runs the check.
+      if (entry) endCheckRef.current?.();
     },
   }).current;
   // The overlay twin of the lift above: same measured facts,
@@ -1739,6 +1775,14 @@ function RgScreenBody({ children, style, theme: mode, refreshing, onRefresh, onE
                   />
                 : undefined}
             onScroll={handleScroll}
+            onLayout={(e: any) => {
+              layoutSizeRef.current = { width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height };
+              runEndCheck();
+            }}
+            onContentSizeChange={(w: number, h: number) => {
+              contentSizeRef.current = { width: w, height: h };
+              runEndCheck();
+            }}
             scrollEventThrottle={16}
           >
             <RgScrollContext.Provider value={scrollControl}>{body}</RgScrollContext.Provider>
@@ -2599,6 +2643,25 @@ export function RgList({ data, renderItem, keyExtractor, children, refreshing, o
   // stays one stable guarded handler. One paging list per
   // screen: the last one registered is the one the scroll runs.
   const lentEndScroll = useRef(endReachedScrollHandler(fireEndReached)).current;
+  // The fill check for a list standing alone (the same lesson
+  // 81 case as the screen's, 2026-11-29): its own ScrollView
+  // also stays silent while the content fits it, so a change
+  // of layout or content size replays the end check with the
+  // measured geometry. At rest the offset is 0, which is the
+  // only case the replay adds: a scrolled list hears its end
+  // from real scroll events.
+  const ownLayoutRef = useRef({ width: 0, height: 0 });
+  const ownContentRef = useRef({ width: 0, height: 0 });
+  const runOwnEndCheck = () => {
+    if (ownLayoutRef.current.height <= 0 || ownContentRef.current.height <= 0) return;
+    onScroll({
+      nativeEvent: {
+        layoutMeasurement: { width: ownLayoutRef.current.width, height: ownLayoutRef.current.height },
+        contentOffset: { x: 0, y: 0 },
+        contentSize: { width: ownContentRef.current.width, height: ownContentRef.current.height },
+      },
+    });
+  };
   useEffect(() => {
     if (!scrollControl?.registerEndReached || !onEndReached) return;
     scrollControl.registerEndReached({ onScroll: lentEndScroll });
@@ -2642,6 +2705,14 @@ export function RgList({ data, renderItem, keyExtractor, children, refreshing, o
         <ScrollView
           nestedScrollEnabled
           onScroll={onScroll}
+          onLayout={(e: any) => {
+            ownLayoutRef.current = { width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height };
+            runOwnEndCheck();
+          }}
+          onContentSizeChange={(w: number, h: number) => {
+            ownContentRef.current = { width: w, height: h };
+            runOwnEndCheck();
+          }}
           scrollEventThrottle={64}
         >
           {marked}

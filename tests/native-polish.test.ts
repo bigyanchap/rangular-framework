@@ -393,6 +393,19 @@ test('a screen inside a screen renders embedded, with no scroller of its own', (
   assert.ok(embeddedFn.includes('RgThemeContext.Provider'), 'the embedded screen still provides its theme');
 });
 
+test('the end check replays on layout and content size, so a first page that fits still fills (lesson 81 Android: no scroll event while content fits)', () => {
+  const bodyFn = primitivesSrc.slice(
+    primitivesSrc.indexOf('function RgScreenBody'),
+    primitivesSrc.indexOf('export function RgAppbar'));
+  assert.ok(bodyFn.includes('onContentSizeChange'), 'the screen replays the end check when the content size changes');
+  assert.ok(bodyFn.includes('listEndReachedRef.current?.onScroll?.(e)'), 'the replay reaches the lent list handler');
+  assert.ok(bodyFn.includes('if (entry) endCheckRef.current?.()'), 'a list that registers after measuring still gets its fill check');
+  const listFn = primitivesSrc.slice(
+    primitivesSrc.indexOf('export function RgList'),
+    primitivesSrc.indexOf('export function RgRowAction'));
+  assert.ok(listFn.includes('runOwnEndCheck'), 'a list standing alone replays its own end check the same way');
+});
+
 test('row and section forward an author long press (longpress round)', () => {
   const rowFn = primitivesSrc.slice(
     primitivesSrc.indexOf('export function RgRow'),
