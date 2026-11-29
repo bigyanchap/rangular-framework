@@ -307,3 +307,36 @@ test('TPL_NESTED_SCREEN: nesting through a section still counts, siblings and a 
   const siblings = compile('<screen><p>One</p></screen>');
   assert.equal(siblings.diagnostics.some((d) => d.code === 'TPL_NESTED_SCREEN'), false, JSON.stringify(siblings.diagnostics));
 });
+
+test('GEN_TIMER_STALE: an interval in ngOnInit that writes a field is named, as a warning', () => {
+  const result = compile('<p>{{ ticks }}</p>', 'ticks = 0; ngOnInit() { setInterval(() => { this.ticks = this.ticks + 1; }, 1000); }');
+  const diag = result.diagnostics.find((d) => d.code === 'GEN_TIMER_STALE');
+  assert.ok(diag, JSON.stringify(result.diagnostics));
+  assert.equal(diag.severity, 'warning');
+  assert.match(diag.message, /setInterval/);
+  assert.match(diag.message, /this\.ticks/);
+  assert.match(diag.fix ?? '', /service/);
+});
+
+test('GEN_TIMER_STALE: the alarm shape in a component counts, through the method it calls', () => {
+  const via = compile('<p>{{ ticks }}</p>', 'ticks = 0; ngOnInit() { setInterval(() => { this.tick(); }, 1000); } tick() { this.ticks = this.ticks + 1; }');
+  const diag = via.diagnostics.find((d) => d.code === 'GEN_TIMER_STALE');
+  assert.ok(diag, JSON.stringify(via.diagnostics));
+  assert.match(diag.message, /this\.tick\(\)/);
+  const ref = compile('<p>{{ ticks }}</p>', 'ticks = 0; ngOnInit() { setInterval(this.tick, 1000); } tick() { this.ticks = this.ticks + 1; }');
+  assert.equal(ref.diagnostics.some((d) => d.code === 'GEN_TIMER_STALE'), true, JSON.stringify(ref.diagnostics));
+});
+
+test('GEN_TIMER_STALE: a timeout reading a field counts, a field-free timer stays silent', () => {
+  const read = compile('<p>{{ name }}</p>', "name = 'a'; ngOnInit() { setTimeout(() => { this.name = this.name + '!'; }, 500); }");
+  assert.equal(read.diagnostics.some((d) => d.code === 'GEN_TIMER_STALE'), true, JSON.stringify(read.diagnostics));
+  const quiet = compile('<p>Hi</p>', 'ngOnInit() { setTimeout(() => { this.beep(); }, 500); } beep() {}');
+  assert.equal(quiet.diagnostics.some((d) => d.code === 'GEN_TIMER_STALE'), false, JSON.stringify(quiet.diagnostics));
+});
+
+test('GEN_TIMER_STALE: a constant write is safe, and an event-handler timer is out of scope', () => {
+  const dip = compile('<p>{{ dipped }}</p>', 'dipped = false; ngOnInit() { setTimeout(() => { this.dipped = false; }, 150); }');
+  assert.equal(dip.diagnostics.some((d) => d.code === 'GEN_TIMER_STALE'), false, JSON.stringify(dip.diagnostics));
+  const landing = compile('<p>{{ count }}</p>', 'count = 0; reload() { setTimeout(() => { this.land(); }, 900); } land() { this.count = this.count + 1; }');
+  assert.equal(landing.diagnostics.some((d) => d.code === 'GEN_TIMER_STALE'), false, JSON.stringify(landing.diagnostics));
+});

@@ -14,16 +14,19 @@ done when the gate is clean.
 
 ## The layers
 
-1. **Compile-time diagnostics.** 81 codes, registered in
+1. **Compile-time diagnostics.** 82 codes, registered in
    `DIAGNOSTIC_CODES` in the compiler and listed in the catalog.
    They cover template structure, unknown elements and icons,
    unknown props on known elements (`GEN_UNKNOWN_PROP`), event
    bindings that name a missing method (`TPL_HANDLER`), unsupported
    CSS and off-scale values, unsupported method constructs, route
-   problems, and the stale-read pattern (`GEN_FIELD_REREAD`): a
-   method that assigns a field, reads it, and assigns it again.
-   Codes are a stable contract: a code, once shipped, is never
-   renamed or reused for a different meaning.
+   problems, the stale-read pattern (`GEN_FIELD_REREAD`): a
+   method that assigns a field, reads it, and assigns it again,
+   and the stale timer pattern (`GEN_TIMER_STALE`): a timer
+   created in ngOnInit or the constructor whose callback reads a
+   field reads the first render's value forever. Codes are a
+   stable contract: a code, once shipped, is never renamed or
+   reused for a different meaning.
 
 2. **Strict mode.** `rg build --strict` turns every warning into a
    failure. A scaffolded app carries `rangular.json` with strict on,

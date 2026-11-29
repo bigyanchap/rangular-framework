@@ -227,6 +227,126 @@ export function analyzeFieldRereads(component: MethodHost): Diagnostic[] {
   return diagnostics;
 }
 
+/**
+ * The stale timer trap (runtime prevention round, 2026-11-29,
+ * point 1 of the audit): a setInterval or setTimeout created in
+ * ngOnInit or the constructor runs its callback with the field
+ * values of the first render, because those bodies run exactly
+ * once and a component's methods are recreated per render, so the
+ * timer keeps the first copy. A callback that reads a component
+ * field therefore reads the first value forever: an interval
+ * counter freezes at its first tick. A write that reads no field
+ * is safe (the setter is stable and the value is the same from
+ * any render), and a timer created in an event handler runs with
+ * that event's own render, so neither is flagged. This analysis
+ * runs for components only (react mode), where fields are render
+ * state. A service's fields are plain instance fields, so its
+ * timers read live values and stay silent: the alarm heartbeat
+ * is the safe pattern this check points to. Flagged once per
+ * timer call as GEN_TIMER_STALE. A callback that calls a
+ * component method counts when that method reads a field itself
+ * (one level: setInterval(() => this.tick()) is the alarm shape,
+ * safe in a service and stale in a component).
+ */
+export function analyzeTimers(component: MethodHost): Diagnostic[] {
+  const fieldNames = new Set(component.fields.map((f) => f.name));
+  const diagnostics: Diagnostic[] = [];
+  // A field READ is what goes stale: the value comes from the
+  // creating render's snapshot. A write whose value reads no field
+  // (this.dipped = false) calls the same stable setter with the
+  // same value from any render, so it is safe and stays silent.
+  // readsField returns the first field read in a statement list;
+  // assignment targets are writes, not reads, and ++/-- reads.
+  const readsField = (statements: readonly ts.Statement[] | undefined, intoArrows: boolean): string | undefined => {
+    if (!statements) return undefined;
+    let found: string | undefined;
+    const walk = (node: ts.Node): void => {
+      if (found) return;
+      if (!intoArrows && (ts.isArrowFunction(node) || ts.isFunctionExpression(node))) return;
+      if (ts.isBinaryExpression(node) && ASSIGN_OPS.has(node.operatorToken.kind)) {
+        walk(node.right);
+        return;
+      }
+      if ((ts.isPostfixUnaryExpression(node) || ts.isPrefixUnaryExpression(node)) &&
+        (node.operator === ts.SyntaxKind.PlusPlusToken || node.operator === ts.SyntaxKind.MinusMinusToken)) {
+        const target = isThisProperty(node.operand);
+        if (target && fieldNames.has(target.name)) { found = target.name; return; }
+      }
+      const prop = isThisProperty(node);
+      if (prop && fieldNames.has(prop.name)) { found = prop.name; return; }
+      ts.forEachChild(node, walk);
+    };
+    for (const s of statements) walk(s);
+    return found;
+  };
+  // First pass: which methods read a field in their own statement
+  // flow (arrow bodies excluded, the analyzeFieldRereads
+  // discipline: deferred code is not the method's flow).
+  const methodField = new Map<string, string>();
+  for (const method of component.methodDetails) {
+    const f = readsField(bodyStatements(method), false);
+    if (f) methodField.set(method.name, f);
+  }
+  // Inside a timer callback, deferred code still closes over the
+  // creating render, so this scan descends into nested arrows.
+  const callbackHit = (root: ts.Node): { field: string; via?: string } | undefined => {
+    let hit: { field: string; via?: string } | undefined;
+    const walk = (node: ts.Node): void => {
+      if (hit) return;
+      if (ts.isCallExpression(node)) {
+        const callee = isThisProperty(node.expression);
+        if (callee && methodField.has(callee.name)) {
+          hit = { field: methodField.get(callee.name) as string, via: callee.name };
+          return;
+        }
+      }
+      ts.forEachChild(node, walk);
+    };
+    walk(root);
+    if (hit) return hit;
+    const direct = readsField([root as ts.Statement], true);
+    return direct ? { field: direct } : undefined;
+  };
+  // Scope: timers created in ngOnInit or the constructor, the two
+  // bodies that run exactly once, at the first render. A timer
+  // created in an event handler runs with that event's render,
+  // which is the delayed-completion idiom (a refresh landing, a
+  // press dip resetting); its window is short and its values are
+  // the event's own, so v1 stays silent there.
+  for (const method of component.methodDetails) {
+    if (method.name !== 'ngOnInit' && method.name !== 'constructor') continue;
+    const statements = bodyStatements(method);
+    if (!statements) continue;
+    const walk = (node: ts.Node): void => {
+      if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) return;
+      if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) &&
+        (node.expression.text === 'setInterval' || node.expression.text === 'setTimeout')) {
+        const kind = node.expression.text;
+        const cb = node.arguments[0];
+        let hit: { field: string; via?: string } | undefined;
+        if (cb && (ts.isArrowFunction(cb) || ts.isFunctionExpression(cb))) {
+          hit = callbackHit(cb.body);
+        } else if (cb) {
+          const ref = isThisProperty(cb);
+          if (ref && methodField.has(ref.name)) hit = { field: methodField.get(ref.name) as string, via: ref.name };
+        }
+        if (hit) {
+          diagnostics.push(warning(
+            'GEN_TIMER_STALE',
+            `${kind} created in ${method.name} runs once, at the first render, and keeps that render's field values; its callback ${hit.via ? `calls this.${hit.via}(), which reads this.${hit.field}` : `reads this.${hit.field}`}, so it reads the first value forever and the display freezes or acts on stale state`,
+            undefined, undefined,
+            `Move the timer and the value it changes into a service, where fields are live instance fields (the alarm heartbeat pattern), and let the component read the service`,
+          ));
+        }
+        return;
+      }
+      ts.forEachChild(node, walk);
+    };
+    for (const s of statements) walk(s);
+  }
+  return diagnostics;
+}
+
 interface Ctx {
   mode: TranslateMode;
   fieldNames: Set<string>;
@@ -745,7 +865,7 @@ export function translateMethods(
   // The stale-read check runs for components only: a service's fields
   // are plain instance fields, so an assignment there is visible to
   // the next read immediately and the trap does not exist.
-  const diagnostics: Diagnostic[] = mode === 'react' ? [...analyzeFieldRereads(component)] : [];
+  const diagnostics: Diagnostic[] = mode === 'react' ? [...analyzeFieldRereads(component), ...analyzeTimers(component)] : [];
   const methods: TranslatedMethod[] = [];
   const fieldNames = new Set(component.fields.map((f) => f.name));
   const methodNames = new Set(component.methods);

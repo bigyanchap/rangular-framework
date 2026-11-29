@@ -1939,7 +1939,11 @@ binding names a method the component does not have, `GEN_UNKNOWN_PROP`
 of its catalog props, and `GEN_FIELD_REREAD` (warning) when a
 component method assigns a field, reads it, and assigns it again,
 because the read sees the value from before the method ran; carry
-the value in a local const and assign once. The working loop is:
+the value in a local const and assign once. A fourth guard,
+`GEN_TIMER_STALE` (warning), names a `setInterval` or `setTimeout`
+created in ngOnInit or the constructor whose callback reads a
+field: the callback reads the first render's value forever, so
+keep timers and the values they change in a service. The working loop is:
 write, run `rg verify`, apply the named fixes (or `rg fix` for the
 mechanical ones), run `rg verify` again, and call the work done
 only on a clean run. The full contract is docs/VERIFICATION.md.

@@ -2837,6 +2837,10 @@
       "meaning": "A method assigns a field, reads it, then assigns it again; the read sees the value from before the method ran, not the assigned value."
     },
     {
+      "code": "GEN_TIMER_STALE",
+      "meaning": "A timer created in ngOnInit or the constructor keeps the first render's field values; a callback that reads a component field reads the first value forever, so the display freezes or acts on stale state."
+    },
+    {
       "code": "GEN_FIELD",
       "meaning": "A field has a non-literal initializer that cannot be emitted verbatim into the generated component (it references this, or the field is assigned in a method); it is declared as undefined there so the output still compiles. A never-assigned non-literal initializer without this (new Date(), Date.now(), an expression over literals) is emitted verbatim and does not warn."
     },

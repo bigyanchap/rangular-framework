@@ -77,6 +77,10 @@ state writes are exactly the ones the source shows.
   off-scale value warns `STYLE_OFF_SCALE` and fails a strict build.
 - A field is assigned once per method run on each path; assigning,
   reading and assigning again warns `GEN_FIELD_REREAD`.
+- Timers live in services, not components; a `setInterval` or
+  `setTimeout` created in ngOnInit or the constructor whose
+  callback reads a field warns `GEN_TIMER_STALE`, because the
+  callback reads the first render's value forever.
 - Deliberate hex colours are declared with a `doctor: allow-hex`
   comment in the style text itself, so the doctor passes with zero
   findings and the exception stays visible in review.
@@ -93,3 +97,6 @@ state writes are exactly the ones the source shows.
 - Counting with `this.saves = this.saves + 1; this.saves = this.saves + 1;`
   style double assignment after a read: named by `GEN_FIELD_REREAD`;
   carry the value in a local and assign once.
+- Starting a `setInterval` in `ngOnInit` that ticks a field: named
+  by `GEN_TIMER_STALE`; the counter would freeze at its first tick.
+  Keep the timer and its value in a service.
