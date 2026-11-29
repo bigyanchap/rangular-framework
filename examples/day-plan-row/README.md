@@ -1,6 +1,6 @@
 # Recipe: Day plan row, the dogfood example
 
-**Intent**: Model one real day-plan block row in Rangular: the 34 by 34 check square, the block title, its time range, and the quiet pieces line. This is the Stage 5 dogfood test: a real screen from a real app, written the Rangular way. Tapping the featured row (Morning Run) toggles its done state.
+**Intent**: Model one real day-plan block row in Rangular: the 34 by 34 check square, the block title, its time range, and the quiet pieces line. This is the Stage 5 dogfood test: a real screen from a real app, written the Rangular way. Tapping the featured row (Morning Run) toggles its done state, and holding it fires the long press where editing would open.
 
 **Source**
 
@@ -24,6 +24,7 @@ import { Component } from '@angular/core';
 export class DayPlanRowComponent {
   featured = { title: 'Morning Run', time: '6:30 to 7:15 am', pieces: '3 pieces, 2 done' };
   runDone = false;
+  held = false;
 
   blocks = [
     { id: 1, title: 'Team Standup', time: '9:00 to 9:15 am', pieces: '', done: true },
@@ -33,6 +34,10 @@ export class DayPlanRowComponent {
 
   toggleRun() {
     this.runDone = !this.runDone;
+  }
+
+  holdRun() {
+    this.held = true;
   }
 }
 ```
@@ -44,7 +49,7 @@ export class DayPlanRowComponent {
   <appbar title="Day Plan"></appbar>
   <label>Today</label>
   <list>
-    <row (click)="toggleRun()" [title]="featured.title" [subtitle]="featured.time" [detail]="featured.pieces">
+    <row (click)="toggleRun()" (longpress)="holdRun()" [title]="featured.title" [subtitle]="featured.time" [detail]="featured.pieces">
       <div class="check-cell">
         <div class="check-on" *ngIf="runDone"><span class="check-mark">✓</span></div>
         <div class="check-off" *ngIf="!runDone"></div>
@@ -58,6 +63,7 @@ export class DayPlanRowComponent {
     </row>
   </list>
   <p *ngIf="runDone">Morning Run is done. The day is already won.</p>
+  <p *ngIf="held">Long press felt on the Morning Run row. This is where editing would open.</p>
 </screen>
 ```
 
@@ -71,7 +77,7 @@ const toggleRun = () => {
   setRunDone(!runDone);
 };
 // ...
-<RgRow title={featured.title} subtitle={featured.time} detail={featured.pieces} onPress={() => toggleRun()}>
+<RgRow title={featured.title} subtitle={featured.time} detail={featured.pieces} onPress={() => toggleRun()} onLongPress={() => holdRun()}>
   <View style={styles.checkCell}>
     {runDone && (
       <View style={styles.checkOn}>
@@ -90,6 +96,7 @@ and the styles land in the generated `StyleSheet.create` exactly as written: `ch
 **Rules used**
 
 - **The row carries the tap.** `(click)` on `<row>` compiles to `onPress` on `RgRow`, and the whole row is the tap target, like the real app. The 34 by 34 square is visual state, not the target itself, which is why doctor's 44 by 44 tap target rule does not fire on it: the rule measures the element carrying the `(click)`.
+- **The row carries the hold too.** `(longpress)` compiles to `onLongPress` on the pressable primitives, `<row>` and `<section>`. After a long press fires, the tap that follows the release does not also fire, in the app and in the preview. One conflict is settled by rule: a row that carries both a `tooltip` and a `(longpress)` handler gives the long press to the handler, and the tooltip bubble does not show.
 - **Done and not-done are a `*ngIf` pair.** One square shows the filled green state with the check mark, the other the grey outline. This is the documented workaround for `*ngIf` else, used here on purpose.
 - **Title, time and pieces are the row's three lines.** `[title]`, `[subtitle]` and `[detail]` map to the row's headline, second and third lines (see the block semantics section in docs/AI_GUIDE.md). An empty `pieces` string renders no third line.
 - **Brand colours need a doctor hall pass.** The green `#2f9e44` and grey `#868e96` are the modelled app's brand colours, not Rangular Material roles, and they do not go into the shared token set. The styles carry a CSS comment containing `doctor: allow-hex`, which disables doctor's hex check for this file's styles only, with the reason written next to it. Doctor passes on this example with zero findings.
@@ -101,7 +108,7 @@ What matches: the closed row's shape (34 by 34 rounded square at the left, flat 
 What is simplified, honestly:
 
 - A real planner persists checks per day and keeps history; this model holds one boolean in memory.
-- A real planner opens editing on long press and lets each piece (sub-item) be checked on its own; here the pieces line is summary text and only the featured block toggles.
+- A real planner opens editing on long press and lets each piece (sub-item) be checked on its own; here the long press fires and shows a line where editing would open, the pieces line is summary text, and only the featured block toggles.
 - A real row sits inside the planner's full day screen with its own surfaces; here it renders with the stock Rangular Material screen and list.
 - In the preview, the check square shows the check mark text; the exact square styling is carried by the generated StyleSheet (and pinned by `styles.snapshot.json`), the preview's row renderer does not paint component class styles into its fixed CSS.
 

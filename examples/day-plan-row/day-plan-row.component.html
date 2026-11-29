@@ -2,7 +2,7 @@
   <appbar title="Day Plan"></appbar>
   <label>Today</label>
   <list>
-    <row (click)="toggleRun()" [title]="featured.title" [subtitle]="featured.time" [detail]="featured.pieces">
+    <row (click)="toggleRun()" (longpress)="holdRun()" [title]="featured.title" [subtitle]="featured.time" [detail]="featured.pieces">
       <div class="check-cell">
         <div class="check-on" *ngIf="runDone"><span class="check-mark">✓</span></div>
         <div class="check-off" *ngIf="!runDone"></div>
@@ -16,4 +16,5 @@
     </row>
   </list>
   <p *ngIf="runDone">Morning Run is done. The day is already won.</p>
+  <p *ngIf="held">Long press felt on the Morning Run row. This is where editing would open.</p>
 </screen>

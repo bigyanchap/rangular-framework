@@ -10,6 +10,7 @@ export default function DayPlanRow() {
   useEffect(() => () => { __sigTracker.current.dispose(); }, []);
   const featured = { title: 'Morning Run', time: '6:30 to 7:15 am', pieces: '3 pieces, 2 done' };
   const [runDone, setRunDone] = useState(false);
+  const [held, setHeld] = useState(false);
   const blocks = [
     { id: 1, title: 'Team Standup', time: '9:00 to 9:15 am', pieces: '', done: true },
     { id: 2, title: 'Deep Work', time: '9:30 to 11:30 am', pieces: '4 pieces, 1 done', done: false },
@@ -18,6 +19,9 @@ export default function DayPlanRow() {
   const toggleRun = () => {
     setRunDone(!runDone);
   };
+  const holdRun = () => {
+    setHeld(true);
+  };
   __sigTracker.current.begin();
   try {
     return (
@@ -25,7 +29,7 @@ export default function DayPlanRow() {
         <RgAppbar title="Day Plan" />
         <RgText variant="label">Today</RgText>
         <RgList>
-          <RgRow title={featured.title} subtitle={featured.time} detail={featured.pieces} onPress={() => toggleRun()}>
+          <RgRow title={featured.title} subtitle={featured.time} detail={featured.pieces} onPress={() => toggleRun()} onLongPress={() => holdRun()}>
             <RgSection style={styles.checkCell}>
               {!!(runDone) && (
                 <RgSection style={styles.checkOn}>
@@ -54,6 +58,9 @@ export default function DayPlanRow() {
         </RgList>
         {!!(runDone) && (
           <RgText variant="bodyLarge">Morning Run is done. The day is already won.</RgText>
+        )}
+        {!!(held) && (
+          <RgText variant="bodyLarge">Long press felt on the Morning Run row. This is where editing would open.</RgText>
         )}
       </RgScreen>
     );

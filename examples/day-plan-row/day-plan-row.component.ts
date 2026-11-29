@@ -15,6 +15,7 @@ import { Component } from '@angular/core';
 export class DayPlanRowComponent {
   featured = { title: 'Morning Run', time: '6:30 to 7:15 am', pieces: '3 pieces, 2 done' };
   runDone = false;
+  held = false;
 
   blocks = [
     { id: 1, title: 'Team Standup', time: '9:00 to 9:15 am', pieces: '', done: true },
@@ -24,5 +25,9 @@ export class DayPlanRowComponent {
 
   toggleRun() {
     this.runDone = !this.runDone;
+  }
+
+  holdRun() {
+    this.held = true;
   }
 }

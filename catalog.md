@@ -103,6 +103,7 @@ Any other Capitalised or dashed tag is treated as an app component and passed th
 | `(action)` | `onAction` |
 | `(leading)` | `onLeading` |
 | `(back)` | `onBack` |
+| `(longpress)` | `onLongPress` |
 | `(input)` | `onChangeText`, On <input> only; on any other tag (input) maps to onInput and the compiler notes it has no standard RN prop. |
 
 Any other (event) maps to on<Event> with a compiler comment that it has no standard RN prop.
@@ -178,6 +179,7 @@ Props are parsed from `packages/ui/src/primitives.tsx`; the primitives are shipp
 - `icon`: any
 - `plain`: any
 - `onPress`: any
+- `onLongPress`: any
 
 ### RgCard
 
@@ -304,6 +306,7 @@ Props are parsed from `packages/ui/src/primitives.tsx`; the primitives are shipp
 - `actionIcon`: any
 - `onAction`: any
 - `onPress`: any
+- `onLongPress`: any
 - `badge`: any
 - `tooltip`: any
 - `selected`: any
