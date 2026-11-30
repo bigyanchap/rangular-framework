@@ -50,7 +50,13 @@ Polish is a system, not luck: simple blocks compile to pre-polished
 
 ## Quick start: develop your project with the Rangular framework
 
+Start from a new computer; nothing Rangular is on it yet.
+
 ```sh
+# 0. Install Node.js 20 or newer from nodejs.org (the LTS line).
+#    It includes npm. The other half of the setup is Expo Go on
+#    your phone, free from its app store.
+
 # 1. Install the CLI, once
 npm install -g @rangular-framework/cli
 
@@ -78,9 +84,12 @@ The package installs two command names, `rg` and `rangular-framework`.
 If `rg` on your machine is ripgrep, use the long name instead:
 `rangular-framework build`.
 
-One status note: the packages are not on npm yet, so until the first
-publish the same journey runs from a clone, as the Status today
-section of [INSTALLATION.md](INSTALLATION.md) spells out.
+The four packages are live on npm: the CLI above, plus
+`@rangular-framework/ui`, `@rangular-framework/runtime` and
+`@rangular-framework/compiler`, which the CLI and your apps pull
+in on their own. Working from a clone of this repo instead, and
+the full first-app guide, are in
+[INSTALLATION.md](INSTALLATION.md).
 
 ## Verification, at every step
 

@@ -1,16 +1,18 @@
 # Installation and your first app
 
-The Rangular framework is installed and used the Angular way: install the CLI once,
-create an app with one command, then serve it and watch it run. In
-Angular the app runs in a browser; here it runs in Expo Go on your
-phone, which plays the browser's role.
+The Rangular framework is installed and used the Angular way: install
+the CLI once, create an app with one command, then run it and watch
+it run. In Angular the app runs in a browser; here it runs in Expo
+Go on your phone, which plays the browser's role. The packages are
+live on npm, so the whole journey below runs on a new computer with
+nothing Rangular on it.
 
 ## The journey
 
 ### 0. Prerequisite
 
-Node.js 20 or newer, which includes npm. Also install Expo Go on your
-phone from its app store.
+Node.js 20 or newer from nodejs.org (the LTS line), which includes
+npm. Also install Expo Go on your phone from its app store.
 
 ### 1. Install the CLI
 
@@ -18,19 +20,23 @@ phone from its app store.
 npm install -g @rangular-framework/cli
 ```
 
-This puts one command on your machine, `rangular`, available in every
-folder, the way `@angular/cli` provides `ng`.
+This puts two commands on your machine, in every folder: `rg`, the
+short everyday form, and `rangular-framework`, the long form. If
+`rg` on your machine is already ripgrep, use the long name; the two
+tools are unrelated and the name collision is the only overlap.
 
 ### 2. Create the app
 
 ```sh
-rangular new my-habit-app
+rg init my-habit-app --app
 ```
 
-One command creates the project folder, writes the app, and installs
-its dependencies, the way `ng new` does. The starter app inside is a
-working Hello World: `src/app.component.ts` with its template in
-`src/app.component.html`, already compiled and ready to run.
+One command creates the project folder and writes the app. The
+starter inside is a working Hello World: `src/app.component.ts`
+with its template in `src/app.component.html`, already compiled to
+`src/AppRoot.tsx` and ready to run. Creating does not install the
+app's dependencies; that is the separate step 4, stated plainly so
+the order never surprises anyone.
 
 ### 3. Go into the app
 
@@ -38,68 +44,87 @@ working Hello World: `src/app.component.ts` with its template in
 cd my-habit-app
 ```
 
-### 4. Serve it
+### 4. Install the app's dependencies
 
 ```sh
-rangular serve
+npm install
 ```
 
-This compiles your Angular source, starts Expo, and prints a QR code
-in the terminal. Scan it with Expo Go and Hello World is on your
-phone. Leave it running: serve watches your source, and every save
-recompiles and refreshes the phone, the way `ng serve` refreshes the
-browser tab.
+### 5. Compile
 
-### 5. Make the first edit
+```sh
+rg build
+```
 
-Open `src/app.component.html`, change the greeting, save. The phone
-updates by itself. That is the whole loop: write Angular, run native.
+The starter arrives compiled, so this first run proves the loop:
+`rg build` reads `src/app.component.ts` and everything it imports,
+and writes one React Native file, `src/AppRoot.tsx`. From here on,
+this is the step that turns every edit into app code.
+
+### 6. Run it
+
+```sh
+npx expo start
+```
+
+Expo prints a QR code in the terminal. Scan it with Expo Go and
+Hello World is on your phone.
+
+### 7. Make the first edit
+
+Open `src/app.component.html`, change the greeting, save, run
+`rg build` again, and the phone refreshes. Expo alone does not
+recompile Angular source; `rg build` is the compile step, and the
+loop is edit, build, look. That is the whole loop: write Angular,
+run native.
 
 ## Naming a project
 
-The name is the argument of the create command. There is no separate
-naming step and no prompt.
+The name is the argument of the create command. There is no
+separate naming step and no prompt.
 
-1. Give a bare name, like `rangular new my-habit-app`, and the
-   project is created in a folder of that name where you stand. Or
-   give an explicit path, like `rangular new ../my-habit-app`, and
-   the project is created exactly there; the last part of the path
-   becomes the name.
+1. Give a bare name, like `rg init my-habit-app --app`, and the
+   project is created in a folder of that name where you stand.
+   (Inside a checkout of the framework repo, a bare name lands in
+   the checkout's `apps/` folder instead.) Or give an explicit
+   path, like `rg init ../my-habit-app --app`, and the project is
+   created exactly there; the last part of the path becomes the
+   name.
 2. A bare name may use letters, digits, dot, underscore and hyphen.
    No spaces, no slashes, and `.` or `..` are refused. Breaking the
    rule stops with an error (`CLI_INIT_UNSAFE`) that shows the fix.
 3. The target folder must be new or empty. If it already has files,
-   the command refuses (`CLI_INIT_NOT_EMPTY`) rather than overwriting
-   anything.
-4. From the one name, everything else is derived: the folder name as
-   typed; the package name in `package.json`, a cleaned version of
-   the folder name; and the app name, slug and URL scheme in
+   the command refuses (`CLI_INIT_NOT_EMPTY`) rather than
+   overwriting anything.
+4. From the one name, everything else is derived: the folder name
+   as typed; the package name in `package.json`, a cleaned version
+   of the folder name; and the app name, slug and URL scheme in
    `app.json`, all set to that cleaned name. The slug is the app's
-   identity in Expo, and the scheme is how links open it, for example
-   `my-habit-app://`.
-5. The cleaning rule: lowercase the name, turn any run of characters
-   outside letters, digits, dot, underscore and hyphen into a single
-   hyphen, and strip leading dots and hyphens. A folder called
-   `My_Habit App` becomes the package name `my-habit-app`. If
-   cleaning leaves nothing, the fallback is `rangular-app`.
+   identity in Expo, and the scheme is how links open it, for
+   example `my-habit-app://`.
+5. The cleaning rule: lowercase the name, turn any run of
+   characters outside letters, digits, dot, underscore and hyphen
+   into a single hyphen, and strip leading dots and hyphens. A
+   folder called `My_Habit App` becomes the package name
+   `my-habit-app`. If cleaning leaves nothing, the fallback is
+   `rangular-app`.
 6. Because `app.json` carries the cleaned name, the name under the
-   app icon on the phone is the cleaned form too. To change it, edit
-   `name` in `app.json`.
+   app icon on the phone is the cleaned form too. To change it,
+   edit `name` in `app.json`.
 7. Renaming later is manual and simple: rename the folder, then
    change `name` in `package.json` and `name`, `slug` and `scheme`
-   in `app.json` to match. Nothing in the generated code carries the
-   project name, so no recompile is needed for a rename.
+   in `app.json` to match. Nothing in the generated code carries
+   the project name, so no recompile is needed for a rename.
 
-## Status today
+## The clone route
 
-The steps above are the way Rangular is meant to be used, and they
-are the spec the npm release is built to. The packages are not on npm
-yet, so until the first publish, work from a clone of this repo; the
-steps map one to one:
+The npm route above is the way the framework is meant to be used.
+Working from a clone of this repo is for developing the framework
+itself, and the steps map one to one:
 
 ```sh
 git clone https://github.com/bigyanchap/rangular-framework.git
-cd rangular
+cd rangular-framework
 npm install
 npm test
 node dist/packages/cli/src/cli.js init my-app --app
@@ -108,43 +133,37 @@ npm install
 npx expo start
 ```
 
-The clone form differs only in the command prefix: `init <name>
---app` is today's `new`, a bare name lands in the checkout's `apps/`
-folder, and there is no single `serve` command yet, so Expo is
-started directly. Components are recompiled with `rg build` in
-the app folder, as the created app's own README spells out.
+The clone form differs only in the command prefix and the landing
+folder: a bare name lands in the checkout's `apps/` folder, and the
+app depends on the framework packages by `file:` paths into the
+checkout instead of by version ranges from npm. Components are
+recompiled with `rg build` in the app folder either way, as the
+created app's own README spells out.
 
 ## What the created app carries
 
 The create command writes the app's whole dependency set into its
 `package.json`; there is nothing else to install by hand.
-Dependencies: `@rangular-framework/ui` and `@rangular-framework/runtime` (from this
-repo), `expo ~58.0.0`, `react 19.3.0`, `react-native 0.88.1`,
-`react-native-svg 15.16.0`, `expo-image-picker ~58.0.10` and
-`expo-document-picker ~58.0.5`. Dev dependencies: `@babel/core`,
-`babel-preset-expo ~58.0.0` and `typescript ~5.9.2`. Both picker
-packages are required, not extras: the file picker in
-`@rangular-framework/ui` names them in `require` calls, and Metro resolves
-every such call when an app bundles, so an app missing either one
-does not bundle at all. An app assembled by hand around a copied
-`@rangular-framework/ui` must add `react-native-svg` and both pickers
-itself, for the same reason.
+Dependencies: `@rangular-framework/ui` and
+`@rangular-framework/runtime` (version ranges from npm, or `file:`
+paths in the clone route), `expo ~58.0.0`, `react 19.3.0`,
+`react-native 0.88.1`, `react-native-svg 15.16.0`,
+`react-native-safe-area-context ~5.6.0`,
+`expo-image-picker ~58.0.10`, `expo-document-picker ~58.0.5`,
+`expo-haptics ~58.0.8` and `rxjs ^7.8.2`. Dev dependencies:
+`@babel/core`, `babel-preset-expo ~58.0.0` and
+`typescript ~5.9.2`. Both picker packages are required, not
+extras: the file picker in `@rangular-framework/ui` names them in
+`require` calls, and Metro resolves every such call when an app
+bundles, so an app missing either one does not bundle at all. An
+app assembled by hand around a copied `@rangular-framework/ui`
+must add `react-native-svg` and both pickers itself, for the same
+reason.
 
-## Temporary step: apps scaffolded before the SDK 58 move
-
-The store build of Expo Go supports Expo SDK 58 only. Apps
-scaffolded now already carry the SDK 58 pins and need nothing here.
-But an app scaffolded earlier carries the SDK 54 set, and Expo Go
-refuses it with an SDK version error. Upgrade that app in place,
-inside its own folder (the one containing `app.json`):
-
-```sh
-npx expo install expo@^58.0.0 --fix
-npx expo start
-```
-
-The `--fix` step moves Expo to SDK 58 and aligns the rest of the
-app's dependencies (React, React Native, SVG, both picker
-packages, the Babel preset) to
-the versions SDK 58 expects. This section is temporary: it comes
-out when Rangular is published on npm.
+The written `package.json` also carries an `overrides` block
+pinning `@expo/cli` and `@expo/metro-config`. Expo's 58.0.x patch
+family currently resolves fresh to a pair that cannot run
+together, and the pins hold the combination the tutorial app runs
+on, proven by a fresh scaffold, install and bundle. Leave the
+block in place; it comes out when a later Expo patch family
+resolves consistently again.

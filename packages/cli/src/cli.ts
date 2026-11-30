@@ -357,6 +357,18 @@ function initApp(dirArg: string): void {
       'babel-preset-expo': '~58.0.0',
       typescript: '~5.9.2',
     },
+    // Expo's 58.0.x patch family currently resolves fresh to a pair
+    // that cannot run together (@expo/cli 58.0.26 with
+    // @expo/metro-config 58.0.24 crashes on load, reading EXPO_DEBUG
+    // of undefined; proven 2026-11-30). These two pins hold the
+    // combination the tutorial's locked tree runs on, and a fresh
+    // scaffold plus npm install plus an Android export was proven
+    // green with exactly this set. Drop the pins when a later Expo
+    // patch family resolves consistently again.
+    overrides: {
+      '@expo/cli': '58.1.20',
+      '@expo/metro-config': '58.0.22',
+    },
   }, null, 2) + '\n');
   write('app.json', JSON.stringify({
     expo: {

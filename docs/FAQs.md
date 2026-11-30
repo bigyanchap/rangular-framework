@@ -253,15 +253,16 @@ has a fix suggestion, and every capability ships with a recipe
 card. Neither React Native nor NativeScript was designed for AI
 authorship; both predate the need.
 
-**32. Why is the CLI not on npm yet?**
-It was the name, and that is now fixed. The bare name rangular
-was already taken on npm by an abandoned 2014 AngularJS module,
-and the rangular-* package family belongs to someone else. At
-version 0.2.0 the project renamed itself to rangular-framework
-everywhere: the repo, the @rangular-framework package scope,
-and the CLI, which installs two commands, rangular-framework
-and the short rg. Publishing to npm is the next step; today you
-install the CLI from this repo.
+**32. Is the CLI on npm?**
+Yes. The four packages were published at version 1.0.0 on
+2026-11-30: `npm install -g @rangular-framework/cli` is the
+whole install. The road there was the name. The bare name
+rangular was already taken on npm by an abandoned 2014
+AngularJS module, and the rangular-* package family belongs to
+someone else. At version 0.2.0 the project renamed itself to
+rangular-framework everywhere: the repo, the
+@rangular-framework package scope, and the CLI, which installs
+two commands, rangular-framework and the short rg.
 
 **33. Why the name rangular-framework?**
 Because the collision was real and renaming early was cheap.
