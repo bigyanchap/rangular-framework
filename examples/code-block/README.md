@@ -20,7 +20,7 @@ text. The surface is dark in both themes, the way editors look.
   <label>Install the CLI</label>
   <code>npm install -g @rangular-framework/cli</code>
   <label>Run one lesson from the tutorial</label>
-  <code>git clone https://github.com/bigyanchap/rangular-framework-tutorial</code>
+  <code>git clone https://github.com/bigyanchap/rangular-tutorial</code>
   <p>Long lines scroll sideways instead of wrapping, the way an editor treats a line as one line.</p>
   <code>node dist/packages/cli/src/cli.js build examples/code-block/code-block.component.ts --out examples/code-block/code-block.component.tsx</code>
 </screen>

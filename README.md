@@ -128,7 +128,7 @@ tag, or an out-of-subset style property leaks into generated code.
 
 ## Learn it: the tutorial is also the documentation
 
-The [Rangular Tutorial](https://github.com/bigyanchap/rangular-framework-tutorial)
+The [Rangular Tutorial](https://github.com/bigyanchap/rangular-tutorial)
 app teaches the framework in 95 lessons, each with a live demo and the
 full working code in its Implementations section. It is a tutorial
 first, and it doubles as the framework's documentation: when the
