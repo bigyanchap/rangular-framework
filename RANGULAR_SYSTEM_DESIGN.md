@@ -11,7 +11,7 @@ docs/AI_GUIDE.md; the guardrails are in
 GUARDRAILS_FOR_VIBECODING.md; what the framework refuses to
 do, and why, is in docs/BY_DESIGN.md.
 
-State of the system as written: version 0.8.0. The generated
+State of the system as written: version 1.0.0. The generated
 catalog holds 76 template tags, 70 primitives, 79 icons and
 87 diagnostic codes.
 
@@ -628,7 +628,7 @@ behaviour.
 
 ---
 
-Written against framework version 0.8.0, catalog 87
+Written against framework version 1.0.0, catalog 87
 diagnostic codes, repository
 github.com/bigyanchap/rangular-framework. License:
 Apache 2.0.
