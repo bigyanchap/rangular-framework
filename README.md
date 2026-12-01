@@ -50,7 +50,6 @@ Polish is a system, not luck: simple blocks compile to pre-polished
 
 ## Quick start: develop your project with the Rangular framework
 
-Start from a new computer; nothing Rangular is on it yet.
 
 ```sh
 # 0. Install Node.js 20 or newer from nodejs.org (the LTS line).
