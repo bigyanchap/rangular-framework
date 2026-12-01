@@ -286,6 +286,23 @@ function fileDepOf(fromDir: string, toDir: string): string {
  * device-verified from this environment, and the app README
  * says so.
  */
+/** The maintainer note: printed at the end of every init, in the
+ *  same words the CLI package's postinstall script prints after an
+ *  install. npm hides install script output on current versions, so
+ *  init is where most developers actually see it. The wording is
+ *  pinned by tests/publish.test.ts; change both places together. */
+function printMaintainerNote(): void {
+  console.log(`
+You are all set. Rangular is ready.
+
+New versions, new lessons and fixes are announced here first:
+X (twitter): @bigyan_chap
+GitHub: github.com/bigyanchap
+LinkedIn: https://www.linkedin.com/in/bigyanchap/
+
+Built and maintained by Bigyan Chapagain. Issues and ideas are welcome.`);
+}
+
 function initApp(dirArg: string): void {
   const repoRoot = rgRepoRoot();
   const checkout = isCheckoutRoot(repoRoot);
@@ -616,6 +633,7 @@ not run in the environment that wrote this scaffold; your first
     console.log(`Note: a bare name places the app under the Rangular repo's apps folder (${appDir}), not the current directory.`);
   }
   console.log(`Run it: cd ${appDir} && npm install && npx expo start`);
+  printMaintainerNote();
 }
 
 /** `rangular init <dir>`: scaffold a starter project (Stage 5). */
@@ -723,6 +741,7 @@ loose text, small tap targets) with the fix for each.
   fs.writeFileSync(path.join(dir, '.gitignore'), 'node_modules\ndist\n');
   console.log(`Created a starter Rangular project in ${dirArg}`);
   console.log(`Build it: node dist/packages/cli/src/cli.js build ${dirArg}/src/app.component.ts --out ${dirArg}/src/app.component.tsx`);
+  printMaintainerNote();
 }
 
 /** `rangular watch`: compile now, then recompile on every change (Stage 5). */

@@ -27,6 +27,15 @@ keeps the story readable):
     npm publish --workspace @rangular-framework/compiler
     npm publish --workspace @rangular-framework/cli
 
+The CLI package carries a small postinstall script
+(`packages/cli/postinstall.js`) that prints one short note with
+the maintainer's channels after a global install, and
+`rangular init` prints the same note at the end of a scaffold.
+npm hides install script output on current versions, so init is
+where most developers see it. The script only prints: it reads
+nothing and writes nothing. The text of both is pinned by
+tests/publish.test.ts.
+
 ## Verify the publish
 
 From a scratch directory, with nothing of the repo around:

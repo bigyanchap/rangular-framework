@@ -54,6 +54,35 @@ test('published CLI: bin target is compiled output with a shebang', () => {
   assert.equal(cliPkg.dependencies.typescript, '^5.9.0', 'the CLI carries the compiler runtime dependency');
 });
 
+test('published CLI: the install note prints the maintainer channels', () => {
+  assert.equal(cliPkg.scripts.postinstall, 'node postinstall.js', 'the CLI declares the install note');
+  assert.ok(cliPkg.files.includes('postinstall.js'), 'the note script ships in the tarball');
+  const noteRun = spawnSync(process.execPath, [path.join(ROOT, 'packages', 'cli', 'postinstall.js')], { encoding: 'utf8' });
+  assert.equal(noteRun.status, 0, 'the note script runs clean');
+  const lines = [
+    'You are all set. Rangular is ready.',
+    'New versions, new lessons and fixes are announced here first:',
+    'X (twitter): @bigyan_chap',
+    'GitHub: github.com/bigyanchap',
+    'LinkedIn: https://www.linkedin.com/in/bigyanchap/',
+    'Built and maintained by Bigyan Chapagain. Issues and ideas are welcome.',
+  ];
+  for (const line of lines) {
+    assert.ok(noteRun.stdout.includes(line), `the note carries: ${line}`);
+  }
+  // npm hides install script output on current versions, so init
+  // prints the same note where developers actually see it.
+  const { cliJs, work } = installCli();
+  const appInit = run(cliJs, ['init', 'note-app', '--app'], work);
+  assert.equal(appInit.status, 0, appInit.stderr);
+  const plainInit = run(cliJs, ['init', 'note-plain'], work);
+  assert.equal(plainInit.status, 0, plainInit.stderr);
+  for (const line of lines) {
+    assert.ok(appInit.stdout.includes(line), `init --app prints: ${line}`);
+    assert.ok(plainInit.stdout.includes(line), `init prints: ${line}`);
+  }
+});
+
 test('published CLI: init --app writes version-range deps and the standard metro config', () => {
   const { cliJs, work } = installCli();
   const res = run(cliJs, ['init', 'proof-app', '--app'], work);
