@@ -1,13 +1,13 @@
 {
   "bin": {
     "rangular-framework": "dist/cli/src/cli.js",
-    "rg": "dist/cli/src/cli.js"
+    "rangular": "dist/cli/src/cli.js"
   },
   "description": "Command line interface for the Rangular compiler.",
   "license": "Apache-2.0",
   "main": "dist/cli/src/cli.js",
   "name": "@rangular-framework/cli",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "dependencies": {
     "typescript": "^5.9.0",
     "rxjs": "^7.8.2"

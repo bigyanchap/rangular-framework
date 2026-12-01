@@ -5,7 +5,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-// `rg build` with no arguments is the app-folder form
+// `rangular build` with no arguments is the app-folder form
 // (2026-11-21): the entry defaults to src/app.component.ts
 // and --out defaults to AppRoot.tsx beside the entry, so
 // the common case needs no arguments at all. These tests

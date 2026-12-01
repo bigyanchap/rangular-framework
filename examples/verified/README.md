@@ -1,6 +1,6 @@
 # Recipe: Verified, an app the gate passes clean
 
-**Intent**: A tiny settings page written to pass `rg verify` with
+**Intent**: A tiny settings page written to pass `rangular verify` with
 nothing to report: strict build, doctor, tests and render, all
 clean. It is the smallest example of the verification contract in
 [docs/VERIFICATION.md](../../docs/VERIFICATION.md): every handler
@@ -106,12 +106,12 @@ state writes are exactly the ones the source shows.
 - Writing `(click)="sav()"` for a method named `save`: named by
   `TPL_HANDLER` at compile time.
 - Writing `colour="primary"` on the button: named by
-  `GEN_UNKNOWN_PROP`, and `rg fix` renames it on its own.
+  `GEN_UNKNOWN_PROP`, and `rangular fix` renames it on its own.
 - Writing `[lable]` on a child component for its `label`
-  input: named by `GEN_UNKNOWN_PROP`, and `rg fix` renames
+  input: named by `GEN_UNKNOWN_PROP`, and `rangular fix` renames
   it on its own.
 - Writing `margin-top: 7px`: snapped with a `STYLE_OFF_SCALE`
-  warning, a failure under strict mode, and `rg fix` writes the 8
+  warning, a failure under strict mode, and `rangular fix` writes the 8
   back into the source.
 - Counting with `this.saves = this.saves + 1; this.saves = this.saves + 1;`
   style double assignment after a read: named by `GEN_FIELD_REREAD`;

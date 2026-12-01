@@ -36,7 +36,7 @@ or the framework makes the shape impossible at runtime, so
 it cannot occur in any app built with it. Nothing on this
 page is a warning light that can be ignored in strict mode:
 a scaffolded app builds strict by default, so warnings fail
-the build, and one command, `rg verify`, runs the whole gate
+the build, and one command, `rangular verify`, runs the whole gate
 and answers with an exit code.
 
 This page is the full list. The contract behind it is
@@ -53,19 +53,19 @@ file every scaffolded app ships.
 
 - **Strict mode.** On by default in every scaffolded app
   (`rangular.json` carries `"strict": true`). A warning fails
-  `rg build` and `rg doctor`, so a named trap cannot drift into
+  `rangular build` and `rangular doctor`, so a named trap cannot drift into
   a release by being overlooked.
-- **`rg verify`.** One gate, four stages: the strict build, the
+- **`rangular verify`.** One gate, four stages: the strict build, the
   doctor polish checks, your test suite, and a render of the
   root component. The verdict is the exit code, and `--json`
   prints every finding as data, so an AI loop can read the
   result and fix what it names.
-- **`rg fix`.** The mechanical repairs are done for you:
+- **`rangular fix`.** The mechanical repairs are done for you:
   off-scale style values snap back to the design scale,
   unsupported CSS properties are removed with a note, and a
   misspelled prop is renamed to its near match, on a built-in
   element and on a child component binding alike. Run
-  `rg verify` again after it; only a clean run means the work
+  `rangular verify` again after it; only a clean run means the work
   is done.
 
 ## Compile-time guardrails
@@ -97,7 +97,7 @@ The guardrail: every attribute and binding is checked against
 the element's catalog props. Child components are checked the
 same way, against the @Input fields the child declares. A wrong
 name is a compile error, and when exactly one near match exists
-the fix line names it. `rg fix` renames the name to that match
+the fix line names it. `rangular fix` renames the name to that match
 in both forms: the plain prop on a built-in element, and the
 [binding] on a child component.
 
@@ -255,10 +255,10 @@ framework prevents them in the primitives themselves.
 ## The loop
 
 1. Describe the change and let the code be written.
-2. Run `rg verify`.
+2. Run `rangular verify`.
 3. Read what it names. Apply the fix it writes, or run
-   `rg fix` for the mechanical ones.
-4. Run `rg verify` again.
+   `rangular fix` for the mechanical ones.
+4. Run `rangular verify` again.
 5. Ship only on a clean run.
 
 The guardrails are the reason the loop works: the mistakes

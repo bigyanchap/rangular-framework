@@ -26,7 +26,7 @@ lookup table. This layer removes each failure mode.
 3. **Recipe cards:** a `README.md` beside every example with a fixed shape,
    *Intent* · *Source* · *What it compiles to* · *Rules used* ·
    *Common mistakes*.
-4. **Generated catalog (`rg catalog`):** emits `catalog.json` +
+4. **Generated catalog (`rangular catalog`):** emits `catalog.json` +
    `catalog.md` **from the actual code**, the tag mapping from codegen's
    exported `TAG_MAP`, primitive props parsed from
    `packages/ui/src/primitives.tsx` with the TypeScript compiler API
@@ -34,7 +34,7 @@ lookup table. This layer removes each failure mode.
    parameter patterns are the reliable source of prop names), token scales
    imported from `@rangular-framework/ui` tokens, and the `DIAGNOSTIC_CODES` list.
    A test regenerates the catalog and fails if the committed files are stale.
-5. **JSON diagnostics:** `rg build --json` (and `preview --json`)
+5. **JSON diagnostics:** `rangular build --json` (and `preview --json`)
    prints a single JSON object, `{ ok, file, outFile?, diagnostics:
    [{ severity, code, message, line, column, file?, fix }] }`, to stdout and
    nothing else, so an AI loop can read an error and fix its own source.
@@ -427,7 +427,7 @@ Angular.
 
 - **One discovery rule.** The routes file is `app.routes.ts` next to
   the root component, or the file named by the CLI flag
-  `rg build --routes <file>` (also on preview, watch and
+  `rangular build --routes <file>` (also on preview, watch and
   doctor). It is read whenever it exists. The supported shape is one
   exported variable whose name ends in `routes` (or whose type
   mentions `Routes`) initialised with an array literal of plain
@@ -1106,7 +1106,7 @@ See `examples/mailbox-pro/` and its recipe card.
 
 ## The Expo app scaffold (Stage 12)
 
-- **`rg init <dir>` is unchanged** (a loose starter component).
+- **`rangular init <dir>` is unchanged** (a loose starter component).
 - **The default dress (2026-11-21).** The framework tokens carry
   the design language the tutorial samples were dressed in, so a
   new app opens in it from the first run: primary is the app blue
@@ -1118,7 +1118,7 @@ See `examples/mailbox-pro/` and its recipe card.
   `examples/dressed/` is the language recipe card: the patterns
   are composition, plain sections and styles over the tokens, not
   new primitives.
-  **`rg init <name> --app`** scaffolds a real Expo app. A bare
+  **`rangular init <name> --app`** scaffolds a real Expo app. A bare
   name (no path separators) creates the app at
   `<repoRoot>/apps/<name>` inside the Rangular checkout the CLI
   belongs to; an explicit path is used as given. Bare names may only
@@ -1146,7 +1146,7 @@ See `examples/mailbox-pro/` and its recipe card.
   and its template are the usual starter source, and `src/AppRoot.tsx`
   is the real compiler output for it, generated during `init`, not a
   stored sample. `App.tsx` renders `AppRoot`. After editing the
-  component, recompile it with `rg build` (or `watch`) from the
+  component, recompile it with `rangular build` (or `watch`) from the
   app folder, as the app README spells out.
 - **Run it**: `cd apps/<name>`, `npm install`, `npx expo start`, scan
   the QR code in Expo Go.
@@ -1620,11 +1620,11 @@ In code the mark is a brand mark, not an icon: `BRAND_MARKS` in packages/ui/src/
 
 The packages are now publish-shaped, proven with real tarballs but not yet published. Each package builds itself: compiler, runtime and CLI each carry a tsconfig.publish.json and a build script (the root test script runs them before the suite), and their package.json main and bin fields point at compiled output under dist. The UI package is the exception by design: it ships its source (main stays src/primitives.tsx) because only Metro and Babel ever consume it, the way React Native libraries normally ship. The CLI tarball bundles the compiler (its relative imports resolve inside the package exactly as in the checkout) and declares typescript as its one runtime dependency; the compiler is also published standalone for programmatic use, with the UI token and icon tables compiled into its own dist the same way. All four packages carry publishConfig access public and a repository field naming the rangular-framework repo.
 
-The scaffold now has two modes, decided by where the CLI itself lives. In the checkout (the resolved root holds the framework's own packages/ui), behaviour is unchanged: bare names land in the repo's apps folder and apps bind to the checkout through file: specifiers. Installed from npm, the same command is published mode: a bare name creates the app in the current directory, package.json depends on @rangular-framework/ui and @rangular-framework/runtime by caret range on the CLI's own version, metro.config.js is the standard Expo config, and the README teaches the rg commands. tests/publish.test.ts simulates the installed layout and pins the published mode; the checkout mode stays pinned by the Stage 12 tests.
+The scaffold now has two modes, decided by where the CLI itself lives. In the checkout (the resolved root holds the framework's own packages/ui), behaviour is unchanged: bare names land in the repo's apps folder and apps bind to the checkout through file: specifiers. Installed from npm, the same command is published mode: a bare name creates the app in the current directory, package.json depends on @rangular-framework/ui and @rangular-framework/runtime by caret range on the CLI's own version, metro.config.js is the standard Expo config, and the README teaches the rangular commands. tests/publish.test.ts simulates the installed layout and pins the published mode; the checkout mode stays pinned by the Stage 12 tests.
 
 ## The rename round (2026-11-18, version 0.2.0)
 
-The project is renamed to rangular-framework, everywhere, because the bare name `rangular` was already taken on npm (an abandoned 2014 AngularJS module) and the rangular-* family is owned by someone else. The packages are now `@rangular-framework/cli`, `@rangular-framework/compiler`, `@rangular-framework/runtime` and `@rangular-framework/ui`; generated code imports the new scope, so this is a breaking change and takes the 0.2.0 bump. The CLI package installs two commands: `rangular-framework` (canonical) and `rg` (the short everyday form, so `rg new` works the way `ng new` does; the scaffold subcommand is still `init`, as in `rg init <name> --app`). The GitHub repos move to bigyanchap/rangular-framework and bigyanchap/rangular-framework-tutorial. Prose keeps the standing form: "the Rangular framework". Nothing else about the language, the catalog or the generated shape changes.
+The project is renamed to rangular-framework, everywhere, because the bare name `rangular` was already taken on npm (an abandoned 2014 AngularJS module) and the rangular-* family is owned by someone else. The packages are now `@rangular-framework/cli`, `@rangular-framework/compiler`, `@rangular-framework/runtime` and `@rangular-framework/ui`; generated code imports the new scope, so this is a breaking change and takes the 0.2.0 bump. The CLI package installs two commands: `rangular-framework` (canonical) and `rg` (the short everyday form, so `rg new` works the way `ng new` does; the scaffold subcommand is still `init`, as in `rangular init <name> --app`). The GitHub repos move to bigyanchap/rangular-framework and bigyanchap/rangular-framework-tutorial. Prose keeps the standing form: "the Rangular framework". Nothing else about the language, the catalog or the generated shape changes.
 
 ## The wash and buttons round (2026-11-18, version 0.1.9)
 
@@ -1887,16 +1887,16 @@ The CLI is complete in v1. One line per command:
 
 | Command | What it does |
 |---|---|
-| `rg build [<component.ts>] [--out <file.tsx>] [--json] [--source-map]` | Compile one component to React Native TSX; with no arguments, compile the app in the current folder: `src/app.component.ts` to `src/AppRoot.tsx` |
-| `rg ast <template.html>` | Print a template AST |
-| `rg preview <component.ts> --out <file.html> [--json]` | Render the interactive dev preview |
-| `rg catalog [--out <dir>]` | Regenerate catalog.json and catalog.md from the code |
-| `rg watch <component.ts> --out <file.tsx>` | Compile now, then recompile on every change to the component, its template or its imports; the watch set re-resolves after each compile; Ctrl+C stops cleanly |
-| `rg init <dir>` | Scaffold a starter project (welcome screen, README, .gitignore); refuses a non-empty directory |
-| `rg init <name> --app` | Scaffold a real Expo app (Stage 12): a bare name lands in the checkout's `apps/` folder, an explicit path is used as given; the starter component is compiled into `src/AppRoot.tsx` at scaffold time. See the Expo app scaffold section above |
-| `rg doctor <component.ts> [--json]` | The polish linter below |
-| `rg verify [<component.ts>] [--json] [--no-strict]` | The one gate: strict build, doctor, the app's test script when it has one, and a render of the root preview; the exit code is the verdict, `--json` carries stages and diagnostics as data |
-| `rg fix [<component.ts>] [--json]` | Apply the mechanical fixes: off-scale style values written back snapped, unsupported style properties removed with a comment, a prop renamed when exactly one near match exists, on a built-in element or as a child component @Input binding; ends with a fresh compile |
+| `rangular build [<component.ts>] [--out <file.tsx>] [--json] [--source-map]` | Compile one component to React Native TSX; with no arguments, compile the app in the current folder: `src/app.component.ts` to `src/AppRoot.tsx` |
+| `rangular ast <template.html>` | Print a template AST |
+| `rangular preview <component.ts> --out <file.html> [--json]` | Render the interactive dev preview |
+| `rangular catalog [--out <dir>]` | Regenerate catalog.json and catalog.md from the code |
+| `rangular watch <component.ts> --out <file.tsx>` | Compile now, then recompile on every change to the component, its template or its imports; the watch set re-resolves after each compile; Ctrl+C stops cleanly |
+| `rangular init <dir>` | Scaffold a starter project (welcome screen, README, .gitignore); refuses a non-empty directory |
+| `rangular init <name> --app` | Scaffold a real Expo app (Stage 12): a bare name lands in the checkout's `apps/` folder, an explicit path is used as given; the starter component is compiled into `src/AppRoot.tsx` at scaffold time. See the Expo app scaffold section above |
+| `rangular doctor <component.ts> [--json]` | The polish linter below |
+| `rangular verify [<component.ts>] [--json] [--no-strict]` | The one gate: strict build, doctor, the app's test script when it has one, and a render of the root preview; the exit code is the verdict, `--json` carries stages and diagnostics as data |
+| `rangular fix [<component.ts>] [--json]` | Apply the mechanical fixes: off-scale style values written back snapped, unsupported style properties removed with a comment, a prop renamed when exactly one near match exists, on a built-in element or as a child component @Input binding; ends with a fresh compile |
 
 **Per-file diagnostics.** Every diagnostic may carry a `file`: template
 diagnostics name the `.html` file, class diagnostics the `.ts` file,
@@ -1930,9 +1930,9 @@ comment containing `doctor: allow-hex` in a style text disables
 `DOC_HEX_COLOR` for that file's styles, for deliberate brand colours
 that are not Material roles (see the day-plan-row recipe card).
 
-**Verification: strict mode, `rg verify`, `rg fix`.** A scaffolded
-app carries `rangular.json` with `"strict": true`: `rg build` and
-`rg doctor` in that folder treat every warning as an error, so a
+**Verification: strict mode, `rangular verify`, `rangular fix`.** A scaffolded
+app carries `rangular.json` with `"strict": true`: `rangular build` and
+`rangular doctor` in that folder treat every warning as an error, so a
 dropped declaration or a snapped value stops the build instead of
 quietly changing the page. `--strict` forces it for one run,
 `--no-strict` relaxes one run. Three diagnostics guard the classes
@@ -1958,8 +1958,8 @@ template carries a `<screen>` but no `<router-outlet>`: the
 generated screen reads the current route for its scroll key and
 only the outlet creates that value, so the app would throw at
 startup; add the outlet inside the root template. The working loop is:
-write, run `rg verify`, apply the named fixes (or `rg fix` for the
-mechanical ones), run `rg verify` again, and call the work done
+write, run `rangular verify`, apply the named fixes (or `rangular fix` for the
+mechanical ones), run `rangular verify` again, and call the work done
 only on a clean run. The full contract is docs/VERIFICATION.md.
 The guardrails in one place, with the trap and the fix for
 each, are in GUARDRAILS_FOR_VIBECODING.md at the repo root;

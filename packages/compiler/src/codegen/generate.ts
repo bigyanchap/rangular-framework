@@ -3238,7 +3238,7 @@ class Generator {
         // the app throws at startup (guardrail test finding,
         // 2026-11-29: a root component that injects Router, carries
         // a screen and declares routes, but hosts no outlet,
-        // passed rg verify and crashed with a ReferenceError in
+        // passed rangular verify and crashed with a ReferenceError in
         // the web export). Name the shape here, at the read site,
         // once per compilation. Child units never reach this
         // branch (opts.entry is false), so a routed page component

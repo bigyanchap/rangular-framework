@@ -7,21 +7,21 @@ AI, not for the AI.
 
 ## The loop
 
-1. **Start.** `rg init my-app --app` creates the app. Inside it sits
+1. **Start.** `rangular init my-app --app` creates the app. Inside it sits
    an `AGENTS.md` written for your AI: the subset, the rules, and
    the verify loop, in the file your tool reads first.
 2. **Describe.** Tell the AI what the app should do, screen by
    screen. It writes Angular-style components: classes, templates,
    services. If you know Angular, you can read everything it writes.
-3. **Verify.** The AI runs `rg verify`. Strict build, doctor,
+3. **Verify.** The AI runs `rangular verify`. Strict build, doctor,
    tests, render check, one verdict. Every problem arrives as a
    coded diagnostic with a written fix, so the AI repairs its own
    work without you reading compiler output.
-4. **Look.** `rg preview` renders the app as a web page at phone
+4. **Look.** `rangular preview` renders the app as a web page at phone
    width. The preview is a promise: what works there works in the
    app. Judge the design with your eyes, describe the change, and
    loop back to step 3.
-5. **Ship.** `rg build` writes the React Native code, and the app
+5. **Ship.** `rangular build` writes the React Native code, and the app
    runs on Expo like any other. The code is yours, plain `.tsx`,
    no lock-in to a hosted service.
 
@@ -37,7 +37,7 @@ AI, not for the AI.
 - **It refuses quietly wrong output.** In a scaffolded app, strict
   mode is on: warnings fail the build. Nothing is dropped or
   snapped in silence.
-- **It repairs the mechanical.** `rg fix` applies the fixes whose
+- **It repairs the mechanical.** `rangular fix` applies the fixes whose
   outcome is already known, snapped values, dead styles, a renamed
   prop, and reports the rest for judgment.
 - **It speaks data.** Every command takes `--json`. Your AI never

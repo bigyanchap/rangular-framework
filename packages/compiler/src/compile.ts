@@ -85,7 +85,7 @@ export interface CompileResult {
   routes: ResolvedRoute[];
   /**
    * Every source file this compilation read (Stage 5): the entry .ts, the
-   * templates, and every resolved relative import. `rg watch` watches
+   * templates, and every resolved relative import. `rangular watch` watches
    * exactly this set and re-resolves it after each compile.
    */
   files: string[];
@@ -576,7 +576,7 @@ export function compileComponent(options: CompileOptions): CompileResult {
           injectsRouter ? 'a Router/ActivatedRoute injection' : '',
         ].filter(Boolean).join(', ')}) but no routes file was found at '${routesSpecifier}'`,
         undefined, undefined,
-        "Create app.routes.ts next to the root component: export const routes: Routes = [{ path: 'home', component: HomeComponent }]; or pass the routes file explicitly (rg build --routes <file>)",
+        "Create app.routes.ts next to the root component: export const routes: Routes = [{ path: 'home', component: HomeComponent }]; or pass the routes file explicitly (rangular build --routes <file>)",
       ),
       file: entryKey,
     });

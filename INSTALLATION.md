@@ -20,15 +20,14 @@ npm. Also install Expo Go on your phone from its app store.
 npm install -g @rangular-framework/cli
 ```
 
-This puts two commands on your machine, in every folder: `rg`, the
-short everyday form, and `rangular-framework`, the long form. If
-`rg` on your machine is already ripgrep, use the long name; the two
-tools are unrelated and the name collision is the only overlap.
+This puts two commands on your machine, in every folder: `rangular`,
+the everyday form, and `rangular-framework`, the long form. Both run
+the same tool.
 
 ### 2. Create the app
 
 ```sh
-rg init my-habit-app --app
+rangular init my-habit-app --app
 ```
 
 One command creates the project folder and writes the app. The
@@ -53,11 +52,11 @@ npm install
 ### 5. Compile
 
 ```sh
-rg build
+rangular build
 ```
 
 The starter arrives compiled, so this first run proves the loop:
-`rg build` reads `src/app.component.ts` and everything it imports,
+`rangular build` reads `src/app.component.ts` and everything it imports,
 and writes one React Native file, `src/AppRoot.tsx`. From here on,
 this is the step that turns every edit into app code.
 
@@ -73,8 +72,8 @@ Hello World is on your phone.
 ### 7. Make the first edit
 
 Open `src/app.component.html`, change the greeting, save, run
-`rg build` again, and the phone refreshes. Expo alone does not
-recompile Angular source; `rg build` is the compile step, and the
+`rangular build` again, and the phone refreshes. Expo alone does not
+recompile Angular source; `rangular build` is the compile step, and the
 loop is edit, build, look. That is the whole loop: write Angular,
 run native.
 
@@ -83,11 +82,11 @@ run native.
 The name is the argument of the create command. There is no
 separate naming step and no prompt.
 
-1. Give a bare name, like `rg init my-habit-app --app`, and the
+1. Give a bare name, like `rangular init my-habit-app --app`, and the
    project is created in a folder of that name where you stand.
    (Inside a checkout of the framework repo, a bare name lands in
    the checkout's `apps/` folder instead.) Or give an explicit
-   path, like `rg init ../my-habit-app --app`, and the project is
+   path, like `rangular init ../my-habit-app --app`, and the project is
    created exactly there; the last part of the path becomes the
    name.
 2. A bare name may use letters, digits, dot, underscore and hyphen.
@@ -137,7 +136,7 @@ The clone form differs only in the command prefix and the landing
 folder: a bare name lands in the checkout's `apps/` folder, and the
 app depends on the framework packages by `file:` paths into the
 checkout instead of by version ranges from npm. Components are
-recompiled with `rg build` in the app folder either way, as the
+recompiled with `rangular build` in the app folder either way, as the
 created app's own README spells out.
 
 ## What the created app carries

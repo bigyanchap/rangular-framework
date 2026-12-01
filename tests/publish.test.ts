@@ -47,10 +47,10 @@ function run(cliJs: string, args: string[], cwd: string) {
 }
 
 test('published CLI: bin target is compiled output with a shebang', () => {
-  const binPath = path.join(ROOT, 'packages', 'cli', cliPkg.bin.rg);
-  assert.ok(fs.existsSync(binPath), 'the rg bin target exists after the package build');
+  const binPath = path.join(ROOT, 'packages', 'cli', cliPkg.bin.rangular);
+  assert.ok(fs.existsSync(binPath), 'the rangular bin target exists after the package build');
   assert.ok(fs.readFileSync(binPath, 'utf8').startsWith('#!/usr/bin/env node'), 'the bin keeps its shebang');
-  assert.equal(cliPkg.bin['rangular-framework'], cliPkg.bin.rg, 'both commands point at the same entry');
+  assert.equal(cliPkg.bin['rangular-framework'], cliPkg.bin.rangular, 'both commands point at the same entry');
   assert.equal(cliPkg.dependencies.typescript, '^5.9.0', 'the CLI carries the compiler runtime dependency');
 });
 
@@ -66,7 +66,7 @@ test('published CLI: init --app writes version-range deps and the standard metro
   const metro = fs.readFileSync(path.join(appDir, 'metro.config.js'), 'utf8');
   assert.ok(!metro.includes('watchFolders'), 'no monorepo watch folders in published mode');
   const readme = fs.readFileSync(path.join(appDir, 'README.md'), 'utf8');
-  assert.ok(readme.includes('rg build src/app.component.ts'), 'the README teaches the rg command');
+  assert.ok(readme.includes('rangular build src/app.component.ts'), 'the README teaches the rangular command');
   const root = fs.readFileSync(path.join(appDir, 'src', 'AppRoot.tsx'), 'utf8');
   assert.ok(root.includes("from '@rangular-framework/ui'"), 'the starter compiles against the new scope');
 });

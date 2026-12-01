@@ -11,7 +11,7 @@ docs/AI_GUIDE.md; the guardrails are in
 GUARDRAILS_FOR_VIBECODING.md; what the framework refuses to
 do, and why, is in docs/BY_DESIGN.md.
 
-State of the system as written: version 1.0.1. The generated
+State of the system as written: version 1.0.2. The generated
 catalog holds 76 template tags, 70 primitives, 79 icons and
 87 diagnostic codes.
 
@@ -89,7 +89,7 @@ scope:
 | Package | Contents |
 | --- | --- |
 | `packages/compiler` | The transpiler: parsers, code generators, the style compiler, the preview renderers, the diagnostics registry, doctor, the fixer, the catalog generator. |
-| `packages/cli` | The `rg` command line: build, preview, doctor, catalog, ast, watch, init, verify, fix. |
+| `packages/cli` | The `rangular` command line: build, preview, doctor, catalog, ast, watch, init, verify, fix. |
 | `packages/runtime` | The small runtime library the generated code imports: the router, HttpClient, the reactive core (signals), form state, EventEmitter. Real RxJS 7.8.2 is a dependency, not a re-implementation. |
 | `packages/ui` | Rangular Material: the primitives (screen, list, input, calendar, editor, and 65 more), the design tokens, the icon path data. Shipped as TypeScript source and consumed by the app directly. |
 
@@ -124,7 +124,7 @@ generate  one React Native .tsx module: hooks for fields,
              diagnostic codes, generated from the code
 ```
 
-The catalog is generated, never edited: `rg catalog`
+The catalog is generated, never edited: `rangular catalog`
 rebuilds catalog.json and catalog.md from the diagnostics
 registry, the tag map, the event tables, the token files,
 the icon set, and a parse of the primitives' own function
@@ -515,7 +515,7 @@ tap target sizes (the DOC_* codes). An in-code comment
 (`/* doctor: allow-hex ... */`) records a deliberate
 exception at the place it applies.
 
-**One gate: `rg verify`.** Four stages, one exit code:
+**One gate: `rangular verify`.** Four stages, one exit code:
 the strict build, doctor, the app's own tests when a test
 script exists in a parent package.json, and a render
 stage that requires the root component's preview to
@@ -524,7 +524,7 @@ emitted as structured data through the same serializer the
 build uses, so an agent loop consumes findings as data,
 not as prose to parse.
 
-**Mechanical repair: `rg fix`.** The fixer applies the
+**Mechanical repair: `rangular fix`.** The fixer applies the
 repairs that need no judgement: off-scale style values are
 rewritten at their snapped values, unsupported style
 properties are removed and replaced with a comment that
@@ -547,7 +547,7 @@ document.
 
 ## 11. The CLI and the scaffold
 
-The `rg` command line is the framework's front door:
+The `rangular` command line is the framework's front door:
 build, preview, doctor, catalog, ast, watch, init,
 verify, fix. `build`, `verify` and `fix` default to
 `src/app.component.ts` when called with no arguments in an
@@ -618,7 +618,7 @@ all five does not ship.
 
 The integration test is a real app: the Rangular Tutorial,
 100 lessons with live demos, is built with the framework
-and must pass `rg verify` clean under strict mode, with
+and must pass `rangular verify` clean under strict mode, with
 byte-identical generated output, before a framework change
 is called delivered. Device behaviour is the final gate
 and is deliberately not automated away: the framework's
@@ -628,7 +628,7 @@ behaviour.
 
 ---
 
-Written against framework version 1.0.1, catalog 87
+Written against framework version 1.0.2, catalog 87
 diagnostic codes, repository
 github.com/bigyanchap/rangular-framework. License:
 Apache 2.0.

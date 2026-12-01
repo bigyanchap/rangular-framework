@@ -41,25 +41,25 @@ done when the gate is clean.
    calls. Codes are a stable contract: a code, once shipped, is
    never renamed or reused for a different meaning.
 
-2. **Strict mode.** `rg build --strict` turns every warning into a
+2. **Strict mode.** `rangular build --strict` turns every warning into a
    failure. A scaffolded app carries `rangular.json` with strict on,
    so a dropped declaration or a snapped value stops the build
    instead of quietly changing the page. `--no-strict` relaxes one
    run.
 
-3. **Doctor.** `rg doctor` lints what compilation cannot judge:
+3. **Doctor.** `rangular doctor` lints what compilation cannot judge:
    raw hex colours outside the theme, off-scale values in source,
    images without declared size, loose text, and tap targets under
    the minimum size. A deliberate exception is written in the code
    itself, as a `doctor: allow-hex` comment, never in a side file.
 
-4. **One gate.** `rg verify` runs the strict build, the doctor, the
+4. **One gate.** `rangular verify` runs the strict build, the doctor, the
    app's own test script when it has one, and a render of the root
    preview, and exits with the verdict. With `--json` the whole
    result, stages and diagnostics, arrives as one data object, so a
    pipeline or an AI loop consumes the gate without parsing prose.
 
-5. **Mechanical fixes.** `rg fix` applies the repairs whose outcome
+5. **Mechanical fixes.** `rangular fix` applies the repairs whose outcome
    the compiler already knows: off-scale values written back
    snapped, unsupported style properties removed with a comment
    naming what was taken out, and a prop renamed when exactly one
@@ -93,11 +93,11 @@ done when the gate is clean.
 
 A factory line needs three things from a framework: the gate runs
 headless, the verdict is an exit code, and the findings are data.
-`rg verify --json` is all three. A minimal CI step:
+`rangular verify --json` is all three. A minimal CI step:
 
 ```sh
 npm install -g @rangular-framework/cli
-rg verify --json > verify.json
+rangular verify --json > verify.json
 ```
 
 The step fails when the gate fails. `verify.json` carries every
@@ -106,7 +106,7 @@ a ticket, or the next AI pass.
 
 ## What a clean run promises, and what it does not
 
-A clean `rg verify` promises: the app compiles under strict rules,
+A clean `rangular verify` promises: the app compiles under strict rules,
 no construct was dropped or snapped quietly, every handler names a
 real method, every prop exists, no known stale-read pattern is
 present, the doctor finds nothing, the app's tests pass, and the

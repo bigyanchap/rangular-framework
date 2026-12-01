@@ -18,8 +18,8 @@ step.**
 - A prop that does not exist is a compile error, with the near match named.
 - A state read that would see a stale value is named before it ships.
 - Strict mode is on by default in a scaffolded app: warnings fail the build.
-- One gate: `rg verify` runs the strict build, the polish linter, your tests and a render check.
-- `rg fix` repairs the mechanical mistakes itself.
+- One gate: `rangular verify` runs the strict build, the polish linter, your tests and a render check.
+- `rangular fix` repairs the mechanical mistakes itself.
 - The proof is measured, not asserted: [docs/BENCHMARK.md](docs/BENCHMARK.md) builds the same app, with the same four mistakes seeded, in Rangular and in raw React Native. The gate named all four. TypeScript named two.
 
 ## Guardrails for vibe coding
@@ -60,28 +60,28 @@ Polish is a system, not luck: simple blocks compile to pre-polished
 npm install -g @rangular-framework/cli
 
 # 2. Create your app (a starter Hello World is inside)
-rg init my-app --app
+rangular init my-app --app
 
 # 3. Go into the app and install its dependencies
 cd my-app
 npm install
 
-# 4. Compile: rg build reads src/app.component.ts and everything
+# 4. Compile: rangular build reads src/app.component.ts and everything
 #    it imports, and writes one React Native file, src/AppRoot.tsx
-rg build
+rangular build
 
 # 5. Run it, and scan the QR code with Expo Go on your phone
 npx expo start
 ```
 
 From there, development is a short loop: edit the Angular code in
-`src/`, run `rg build` again, and the app on your phone refreshes.
-Already have an app? Skip steps 2 and 3: `rg build` in the app
+`src/`, run `rangular build` again, and the app on your phone refreshes.
+Already have an app? Skip steps 2 and 3: `rangular build` in the app
 folder is the whole compile.
 
-The package installs two command names, `rg` and `rangular-framework`.
-If `rg` on your machine is ripgrep, use the long name instead:
-`rangular-framework build`.
+The package installs two command names, `rangular` and
+`rangular-framework`. Both run the same tool. Use whichever
+you prefer.
 
 The four packages are live on npm: the CLI above, plus
 `@rangular-framework/ui`, `@rangular-framework/runtime` and
@@ -98,10 +98,10 @@ diagnostic with a concrete fix: a handler that names a missing
 method, a prop that does not exist, a style value off the design
 scale, a state read that would see a stale value. Strict mode is on
 by default in a scaffolded app, so warnings fail the build instead
-of quietly changing the page. One command, `rg verify`, runs the
+of quietly changing the page. One command, `rangular verify`, runs the
 strict build, the polish linter, your tests and a render check, and
 its `--json` form hands the whole verdict to a pipeline or an AI
-loop as data. `rg fix` applies the repairs whose outcome is already
+loop as data. `rangular fix` applies the repairs whose outcome is already
 known. The contract is in [docs/VERIFICATION.md](docs/VERIFICATION.md),
 a measured comparison with raw React Native is in
 [docs/BENCHMARK.md](docs/BENCHMARK.md), the loop for people directing
@@ -148,9 +148,9 @@ and it is available on Android and iOS.
 
 The [Quick start](#quick-start-develop-your-project-with-the-rangular-framework)
 at the top of this page is the whole journey: install the CLI once,
-create an app with one command, compile with `rg build`, and run it
+create an app with one command, compile with `rangular build`, and run it
 with Expo Go on your phone. Then open `src/app.component.html`,
-change the greeting, run `rg build` again, and watch the phone
+change the greeting, run `rangular build` again, and watch the phone
 update. The full guide, including the project naming rules and how
 to rename an app later, is in [INSTALLATION.md](INSTALLATION.md).
 
@@ -206,7 +206,7 @@ is used as given. The app depends on `@rangular-framework/ui` and
 checkout, carries the Expo SDK 58 pin set, and its starter component
 (`src/app.component.ts`) is already compiled into `src/AppRoot.tsx`
 by the real compiler. Edit the component, recompile it with
-`rg build` from the app folder as the app README spells out,
+`rangular build` from the app folder as the app README spells out,
 and Expo reloads.
 
 What the scaffold installs for you, in full: the created app's

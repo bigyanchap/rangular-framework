@@ -32,13 +32,13 @@ keeps the story readable):
 From a scratch directory, with nothing of the repo around:
 
     npm install -g @rangular-framework/cli
-    rg init my-app --app
+    rangular init my-app --app
     cd my-app
     npm install
     npx expo start
 
 The scaffolded app must carry caret-range dependencies on the
-framework packages (published mode), and `rg build` must compile
+framework packages (published mode), and `rangular build` must compile
 its starter. Then remove the scratch app.
 
 ## Versioning

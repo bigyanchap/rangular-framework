@@ -1,6 +1,6 @@
 {
   "name": "rangular-framework",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "tags": [
     {
       "tag": "div",
@@ -3082,7 +3082,7 @@
     },
     {
       "code": "CLI_INIT_NOT_EMPTY",
-      "meaning": "The rg init command was pointed at a directory that is not empty."
+      "meaning": "The rangular init command was pointed at a directory that is not empty."
     },
     {
       "code": "PIPE_UNKNOWN",
@@ -3102,7 +3102,7 @@
     },
     {
       "code": "CLI_INIT_UNSAFE",
-      "meaning": "The rg init target name is not a safe directory name (letters, digits, dot, underscore and hyphen only, and not . or ..); nothing was written."
+      "meaning": "The rangular init target name is not a safe directory name (letters, digits, dot, underscore and hyphen only, and not . or ..); nothing was written."
     }
   ]
 }

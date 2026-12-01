@@ -32,7 +32,7 @@ export function fixStyleText(text: string): { text: string; fixes: StyleFix[] } 
         const bare = /^(\s*)([a-zA-Z-]+)\s*:/.exec(decl);
         if (bare && !SUPPORTED_STYLE_PROPERTIES.has(camelCase(bare[2]))) {
           fixes.push({ code: 'CSS_UNSUPPORTED', detail: `removed '${bare[2]}' from '${selector.trim()}'` });
-          return `${bare[1]}/* rg fix: removed '${bare[2]}' (CSS_UNSUPPORTED: not a supported property) */`;
+          return `${bare[1]}/* rangular fix: removed '${bare[2]}' (CSS_UNSUPPORTED: not a supported property) */`;
         }
         return decl;
       }
@@ -40,7 +40,7 @@ export function fixStyleText(text: string): { text: string; fixes: StyleFix[] } 
       const prop = camelCase(rawProp);
       if (!SUPPORTED_STYLE_PROPERTIES.has(prop)) {
         fixes.push({ code: 'CSS_UNSUPPORTED', detail: `removed '${rawProp}' from '${selector.trim()}'` });
-        return `${lead}/* rg fix: removed '${rawProp}' (CSS_UNSUPPORTED: not a supported property) */${tail}`;
+        return `${lead}/* rangular fix: removed '${rawProp}' (CSS_UNSUPPORTED: not a supported property) */${tail}`;
       }
       const value = Number(numText);
       const snapped = snapForProp(prop, value);

@@ -19,9 +19,9 @@ finds late. Rangular is built against that problem.
 
 - **Verification at every step.** 86 coded diagnostics with written
   fixes, strict mode on by default in scaffolded apps, a polish
-  linter (`rg doctor`), one headless gate (`rg verify`) whose
+  linter (`rangular doctor`), one headless gate (`rangular verify`) whose
   verdict is an exit code and whose findings arrive as JSON, and a
-  mechanical fixer (`rg fix`) for the repairs that need no judgment.
+  mechanical fixer (`rangular fix`) for the repairs that need no judgment.
   The full contract is in [VERIFICATION.md](VERIFICATION.md), and a
   measured comparison is in [BENCHMARK.md](BENCHMARK.md).
 - **Prevention before runtime.** Patterns known to fail at runtime are
@@ -46,7 +46,7 @@ finds late. Rangular is built against that problem.
 
 ## Operating it
 
-- **CI**: one step, `rg verify --json`, fails the pipeline when the
+- **CI**: one step, `rangular verify --json`, fails the pipeline when the
   gate fails and archives the findings as data.
 - **Review**: humans review source (`.ts`, `.html`, `.css`), never
   generated output. The compiler's diagnostics are the first
@@ -70,7 +70,7 @@ finds late. Rangular is built against that problem.
 ## A sensible pilot
 
 Pick one small internal app. Scaffold it, let your usual AI tooling
-write it under the shipped `AGENTS.md`, gate it with `rg verify` in
+write it under the shipped `AGENTS.md`, gate it with `rangular verify` in
 CI from day one, and count two numbers for a month: findings the
 gate caught before review, and review comments about generated
 code. Those two numbers are the adoption case, whichever way they

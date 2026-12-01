@@ -38,7 +38,7 @@ makes on a first pass:
 
 Each build was judged only by its own toolchain's standard gate:
 
-- Rangular: `rg verify` (strict build, doctor, render check).
+- Rangular: `rangular verify` (strict build, doctor, render check).
 - Raw React Native: `tsc --noEmit` with the Expo TypeScript config,
   then `npx expo export --platform android` to prove it bundles.
 
@@ -57,7 +57,7 @@ no equivalent of.
 
 Fix rounds to a clean gate:
 
-- Rangular: 2 rounds. `rg fix` applied two of the repairs itself
+- Rangular: 2 rounds. `rangular fix` applied two of the repairs itself
   (the prop rename and the snapped margin). The handler name, the
   assign-once rewrite and the deliberate-palette note were applied
   by hand from the diagnostics' own fix lines. The final verify is

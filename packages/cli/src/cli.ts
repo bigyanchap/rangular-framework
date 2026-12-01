@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
  * Rangular CLI:
- *   rg build <component.ts> --out <file.tsx> [--json] [--source-map] [--routes <file>]
- *   rg ast <template.html>
- *   rg preview <component.ts> --out <file.html> [--json] [--routes <file>]
- *   rg catalog [--out <dir>]
- *   rg watch <component.ts> --out <file.tsx> [--routes <file>]
- *   rg init <dir> [--app]
- *   rg doctor <component.ts> [--json] [--routes <file>]
- *   rg verify [<component.ts>] [--json] [--routes <file>] [--no-strict]
+ *   rangular build <component.ts> --out <file.tsx> [--json] [--source-map] [--routes <file>]
+ *   rangular ast <template.html>
+ *   rangular preview <component.ts> --out <file.html> [--json] [--routes <file>]
+ *   rangular catalog [--out <dir>]
+ *   rangular watch <component.ts> --out <file.tsx> [--routes <file>]
+ *   rangular init <dir> [--app]
+ *   rangular doctor <component.ts> [--json] [--routes <file>]
+ *   rangular verify [<component.ts>] [--json] [--routes <file>] [--no-strict]
  *
  * --routes names the routes file (Stage 9); without it the compiler
  * auto-discovers a sibling app.routes.ts next to the component.
@@ -41,7 +41,7 @@ import {
 } from '../../compiler/src/index';
 
 function fail(message: string): never {
-  console.error(`rg: ${message}`);
+  console.error(`rangular: ${message}`);
   process.exit(2);
 }
 
@@ -116,15 +116,15 @@ function printJson(payload: Record<string, unknown>): void {
 
 const USAGE = [
   'Usage:',
-  '  rg build [<component.ts>] [--out <file.tsx>] [--json] [--source-map] [--routes <file>] [--strict | --no-strict]',
-  '  rg ast <template.html>',
-  '  rg preview <component.ts> --out <file.html> [--json] [--routes <file>]',
-  '  rg catalog [--out <dir>]',
-  '  rg watch <component.ts> --out <file.tsx> [--routes <file>]',
-  '  rg init <dir> [--app]',
-  '  rg doctor <component.ts> [--json] [--routes <file>] [--strict | --no-strict]',
-  '  rg verify [<component.ts>] [--json] [--routes <file>] [--no-strict]',
-  '  rg fix [<component.ts>] [--json] [--routes <file>]',
+  '  rangular build [<component.ts>] [--out <file.tsx>] [--json] [--source-map] [--routes <file>] [--strict | --no-strict]',
+  '  rangular ast <template.html>',
+  '  rangular preview <component.ts> --out <file.html> [--json] [--routes <file>]',
+  '  rangular catalog [--out <dir>]',
+  '  rangular watch <component.ts> --out <file.tsx> [--routes <file>]',
+  '  rangular init <dir> [--app]',
+  '  rangular doctor <component.ts> [--json] [--routes <file>] [--strict | --no-strict]',
+  '  rangular verify [<component.ts>] [--json] [--routes <file>] [--no-strict]',
+  '  rangular fix [<component.ts>] [--json] [--routes <file>]',
 ].join('\n');
 
 /**
@@ -258,7 +258,7 @@ function fileDepOf(fromDir: string, toDir: string): string {
 }
 
 /**
- * `rg init <dir> --app`: scaffold a real Expo app (Stage 12).
+ * `rangular init <dir> --app`: scaffold a real Expo app (Stage 12).
  *
  * A bare name (no path separators) creates the app at
  * <repoRoot>/apps/<name>; an explicit path (absolute, or containing a
@@ -297,7 +297,7 @@ function initApp(dirArg: string): void {
         severity: 'error',
         code: 'CLI_INIT_UNSAFE',
         message: `Cannot init an app named '${dirArg}': a bare app name may only use letters, digits, dot, underscore and hyphen, and may not be . or ..`,
-        fix: 'Use a simple name, e.g. rg init my-app --app, or pass an explicit path',
+        fix: 'Use a simple name, e.g. rangular init my-app --app, or pass an explicit path',
       }));
       process.exit(1);
     }
@@ -310,7 +310,7 @@ function initApp(dirArg: string): void {
       severity: 'error',
       code: 'CLI_INIT_NOT_EMPTY',
       message: `Cannot init an app into '${appDir}': the directory is not empty`,
-      fix: 'Pick a new directory name, or empty the directory first, e.g. rg init my-app --app',
+      fix: 'Pick a new directory name, or empty the directory first, e.g. rangular init my-app --app',
     }));
     process.exit(1);
   }
@@ -440,7 +440,7 @@ export default function App() {
   const result = compileComponent({ tsSource, fileName: entryAbs, resolveFile, resolveImport, rootDir });
   for (const d of result.diagnostics) console.error(formatDiagnostic(d, entryAbs));
   if (hasErrors(result.diagnostics) || !result.code) {
-    console.error('rg: the starter component did not compile; the scaffold is incomplete');
+    console.error('rangular: the starter component did not compile; the scaffold is incomplete');
     process.exit(1);
   }
   write(path.join('src', 'AppRoot.tsx'), result.code);
@@ -453,7 +453,7 @@ path in the command is relative to that folder):
     node dist/packages/cli/src/cli.js build ${path.relative(repoRoot, entryAbs).split(path.sep).join('/')} --out ${path.relative(repoRoot, path.join(srcDir, 'AppRoot.tsx')).split(path.sep).join('/')}
 
 If the CLI is on your PATH, the same compile from this app folder is
-just \`rg build\`: with no arguments it compiles
+just \`rangular build\`: with no arguments it compiles
 \`src/app.component.ts\` into \`src/AppRoot.tsx\`.
 
 Or run the same command with \`watch\` instead of \`build\` and it
@@ -472,11 +472,11 @@ the generated app behaves.` : `## Recompile after editing the component
 
 Run this from the app folder:
 
-    rg build
+    rangular build
 
 With no arguments, the build compiles \`src/app.component.ts\` and
 writes \`src/AppRoot.tsx\`, the one shape every Rangular app follows.
-The same compile spelled out is \`rg build src/app.component.ts
+The same compile spelled out is \`rangular build src/app.component.ts
 --out src/AppRoot.tsx\`; pass the entry and \`--out\` yourself only
 when an app steps outside that shape.
 
@@ -488,7 +488,7 @@ recompiles on every save.
 The dev preview renders any app component as a phone-width page you
 can click through. From the app folder:
 
-    rg preview src/app.component.ts --out preview.html
+    rangular preview src/app.component.ts --out preview.html
 
 Then open \`preview.html\` in this app folder in a browser. The
 preview is interactive: handlers run and lists respond, exactly as
@@ -533,12 +533,12 @@ Rules the compiler enforces:
 
 The verify loop:
 
-1. Run: rg verify
+1. Run: rangular verify
    One gate: strict build, doctor, the app tests and a render
    check. Strict mode is on in this app (rangular.json), so
    warnings fail. Nothing is dropped or snapped quietly.
 2. Fix every diagnostic it names. Read the fix and apply it.
-3. Run rg verify again. Only a clean run means the work is done.
+3. Run rangular verify again. Only a clean run means the work is done.
 
 The full guide lives in the framework repo at docs/AI_GUIDE.md.
 
@@ -618,7 +618,7 @@ not run in the environment that wrote this scaffold; your first
   console.log(`Run it: cd ${appDir} && npm install && npx expo start`);
 }
 
-/** `rg init <dir>`: scaffold a starter project (Stage 5). */
+/** `rangular init <dir>`: scaffold a starter project (Stage 5). */
 function initProject(dirArg: string): void {
   const dir = path.resolve(dirArg);
   if (fs.existsSync(dir) && fs.readdirSync(dir).length > 0) {
@@ -626,7 +626,7 @@ function initProject(dirArg: string): void {
       severity: 'error',
       code: 'CLI_INIT_NOT_EMPTY',
       message: `Cannot init into '${dirArg}': the directory is not empty`,
-      fix: 'Pick a new directory name, or empty the directory first, e.g. rg init my-app',
+      fix: 'Pick a new directory name, or empty the directory first, e.g. rangular init my-app',
     }));
     process.exit(1);
   }
@@ -725,7 +725,7 @@ loose text, small tap targets) with the fix for each.
   console.log(`Build it: node dist/packages/cli/src/cli.js build ${dirArg}/src/app.component.ts --out ${dirArg}/src/app.component.tsx`);
 }
 
-/** `rg watch`: compile now, then recompile on every change (Stage 5). */
+/** `rangular watch`: compile now, then recompile on every change (Stage 5). */
 function startWatch(target: string, out: string, routesSpecifier: string | undefined): void {
   let watchers: fs.FSWatcher[] = [];
   let timer: NodeJS.Timeout | undefined;
@@ -814,7 +814,7 @@ function main(): void {
 
   if (command === 'init') {
     const dir = args.slice(1).find((a) => !a.startsWith('--'));
-    if (!dir) fail('usage: rg init <dir> [--app]');
+    if (!dir) fail('usage: rangular init <dir> [--app]');
     if (args.includes('--app')) initApp(dir);
     else initProject(dir);
     return;
@@ -822,7 +822,7 @@ function main(): void {
 
   let target = args[1];
   let rest = args.slice(2);
-  // `rg build` on its own is the app-folder form (2026-11-21):
+  // `rangular build` on its own is the app-folder form (2026-11-21):
   // no entry means src/app.component.ts, and the build branch
   // defaults --out to AppRoot.tsx beside the entry. Every app
   // follows that one shape, so the common case needs no
@@ -835,7 +835,7 @@ function main(): void {
     if (!target) {
       const fallback = path.join('src', 'app.component.ts');
       if (!fs.existsSync(path.resolve(fallback))) {
-        fail('no entry file given and src/app.component.ts was not found here. Run the build from your app folder, or pass the entry file: rg build <entry> --out <file>');
+        fail('no entry file given and src/app.component.ts was not found here. Run the build from your app folder, or pass the entry file: rangular build <entry> --out <file>');
       }
       target = fallback;
     }
@@ -1042,7 +1042,7 @@ function main(): void {
       // "is not an @Input of <tag> (Class)". The first fix round
       // matched only the built-in wording, so a child rename was
       // named by its diagnostic and then skipped here (the 2026-11-29
-      // guardrail test finding: [lable] on a child chip survived rg
+      // guardrail test finding: [lable] on a child chip survived the
       // fix while colour on a button was renamed). Both wordings
       // name the same repair, so both are read.
       const bad = /^'([^']+)' is not a prop of <([a-z-]+)>/.exec(d.message)

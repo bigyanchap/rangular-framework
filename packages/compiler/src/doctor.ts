@@ -5,7 +5,7 @@ import { snapForProp } from './style/css';
 import { ElementNode, TemplateNode } from './template/ast';
 
 /**
- * `rg doctor` (Stage 5): the polish linter from docs/UI_POLISH.md
+ * `rangular doctor` (Stage 5): the polish linter from docs/UI_POLISH.md
  * part 4. It reads the same compiled artefacts the compiler produced
  * (template ASTs, parsed styles) plus the raw style texts (for line
  * numbers and the suppression comment), and reports findings as ordinary
