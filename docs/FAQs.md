@@ -253,49 +253,28 @@ has a fix suggestion, and every capability ships with a recipe
 card. Neither React Native nor NativeScript was designed for AI
 authorship; both predate the need.
 
-**32. Is the CLI on npm?**
-Yes. The four packages were published at version 1.0.0 on
-2026-11-30: `npm install -g @rangular-framework/cli` is the
-whole install. The road there was the name. The bare name
-rangular was already taken on npm by an abandoned 2014
-AngularJS module, and the rangular-* package family belongs to
-someone else. At version 0.2.0 the project renamed itself to
-rangular-framework everywhere: the repo, the
-@rangular-framework package scope, and the CLI, which installs
-two commands, rangular-framework and the short rg.
-
-**33. Why the name rangular-framework?**
-Because the collision was real and renaming early was cheap.
-When the rename happened the framework had exactly one user,
-its author, and one app built with it, this repo's tutorial.
-Renaming after other people build on it would break their
-imports; renaming then broke nothing outside these repos.
-Generated code imports the @rangular-framework scope, so the
-rename took a breaking-change version, 0.2.0, rather than
-pretending otherwise.
-
 ## Adoption and trust
 
-**34. Who is this for?**
+**32. Who is this for?**
 Angular-leaning solo developers, small enterprise teams whose skill
 is Angular, and AI-assisted builders. It is not aimed at teams
 already fluent in React; React Native serves them well.
 
-**35. Who maintains it? What is the bus factor?**
+**33. Who maintains it? What is the bus factor?**
 One maintainer today, stated plainly. The mitigations are
 structural, not promises: Apache 2.0, readable generated output
 with a clean exit to plain React Native, an honesty document that
 lists what the framework does not do, and docs written for agents
 as well as people, so maintenance knowledge lives in the repo.
 
-**36. Is it production ready?**
+**34. Is it production ready?**
 It is at 0.2.0, pre-1.0, and labelled that way. It is ready for new
 small and medium apps whose needs fit the catalog, and the tutorial
 app is the standing proof. Known gaps are tracked openly; the
 current first gap is StatusBar control, and the planned work after
 it is more Tier 2 recipe cards for heavy integrations.
 
-**37. How do gaps get closed? What counts as done?**
+**35. How do gaps get closed? What counts as done?**
 A capability is done only when it ships with all five: compiler
 support, tests, a tiny example, a recipe card in the fixed shape
 (Intent, Source, What it compiles to, Rules used, Common mistakes),
@@ -304,20 +283,20 @@ repo rules say so.
 
 ## The sharp questions
 
-**38. Why does it warn instead of just working like Angular?**
+**36. Why does it warn instead of just working like Angular?**
 Because the alternative is pretending. Where a construct has an
 honest native translation, the framework compiles it. Where it has
 none, a warning with a fix beats silent wrong behaviour. That is
 the philosophy in one answer, and BY_DESIGN.md is its long form.
 
-**39. Why do my style values snap to scales?**
+**37. Why do my style values snap to scales?**
 Design coherence is a feature: values snap to the token scales so
 apps built by different people, or by an agent, come out with one
 rhythm. Off-scale values warn with the code STYLE_OFF_SCALE.
 Deliberate exceptions exist in the examples, with the reason
 written next to them.
 
-**40. How do I start, and where do I read first?**
+**38. How do I start, and where do I read first?**
 Scaffold an app with the CLI, then read in this order: the README
 for the shape, the catalog for what you may use, THIRD_PARTY.md for
 libraries and the borderline, and BY_DESIGN.md for the limits. The
@@ -326,7 +305,7 @@ live demo, and it is itself the best evidence the framework works.
 
 ## The road ahead
 
-**41. How are bugs found, and how does the framework improve from
+**39. How are bugs found, and how does the framework improve from
 version to version?**
 Two ways, both deliberate. The first is real client work: the plan
 is to build company projects in Rangular, because nothing finds a
