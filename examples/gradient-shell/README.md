@@ -1,6 +1,6 @@
 # Recipe: Gradient Shell, a gradient app frame
 
-**Intent**: One screen shows a gradient app frame together: a gradient app bar pinned above the scroll with a search pill projected into it, a gradient surface, a labelled section whose header carries a gradient bar and a count, and lesson rows with number tiles and bookmark actions whose filled and outline icons show the saved state.
+**Intent**: One screen shows a gradient app frame together: a gradient app bar pinned above the scroll with a search pill projected into it, a gradient surface, a dawn gradient bleeding behind the whole page, a labelled section whose header carries a gradient bar and a count, and lesson rows with number tiles and bookmark actions whose filled and outline icons show the saved state.
 
 **Source**
 
@@ -38,3 +38,4 @@ export class GradientShellComponent {
 - A section with a `label` opens with a header row: a short gradient bar, the label, and an optional `meta` line at the right.
 - The bookmark and bookmark-outline icons are the saved and unsaved states of the same action; the app binds the name, the icon carries the state.
 - A `<gradient>` can carry its own stops: `from`, `via` and `to`, each a hex colour or a colour role name, replace the theme's brand stops stop by stop. A stop that is neither is a `GEN_GRADIENT_STOP` error. Text on a light gradient needs its own colours, so the light band styles its title and line in dark ink.
+- `bleed` on a `<gradient>` moves its fill out of the scroll and behind the whole screen: the wash covers the page edge to edge, top to bottom and left to right, safe areas included, and the gradient's children render in place, floating on the wash. Keep the page's content inside the bleeding gradient, as this example does with its title block, or below it in the same screen. With no screen above it, a bleeding gradient keeps its rounded surface. One bleed owns a screen's backdrop: if two gradients bleed, the last one registered paints the page.

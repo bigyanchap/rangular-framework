@@ -57,6 +57,15 @@ export interface TextNode {
   type: 'text';
   parts: TextPart[];
   pos: SourcePos;
+  /** Parser scratch only: the raw text carried whitespace at its
+   * leading edge. The parser's boundary-space pass reads these
+   * three flags and clears them before the AST leaves the parser,
+   * so no other stage ever sees them. */
+  leadWs?: boolean;
+  /** Parser scratch: the raw text carried whitespace at its trailing edge. */
+  tailWs?: boolean;
+  /** Parser scratch: the raw text was whitespace only. */
+  wsOnly?: boolean;
 }
 
 export type TemplateNode = ElementNode | TextNode;

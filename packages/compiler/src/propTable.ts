@@ -36,7 +36,7 @@ export const ELEMENT_PROPS: Record<string, string[]> = {
   'fab': ['label'],
   'file-picker': ['disabled', 'kind', 'label', 'multiple', 'placeholder', 'style'],
   'form': ['icon', 'label', 'meta', 'plain', 'style'],
-  'gradient': ['from', 'style', 'to', 'via'],
+  'gradient': ['bleed', 'from', 'style', 'to', 'via'],
   'grid-list': ['cols', 'mode', 'style'],
   'grid-tile': ['__widthPct', 'style'],
   'h1': ['style', 'variant'],

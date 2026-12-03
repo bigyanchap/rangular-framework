@@ -1,6 +1,6 @@
 {
   "name": "rangular-framework",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "tags": [
     {
       "tag": "div",
@@ -515,6 +515,10 @@
         },
         {
           "name": "to",
+          "type": "any"
+        },
+        {
+          "name": "bleed",
           "type": "any"
         }
       ]

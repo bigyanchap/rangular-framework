@@ -30,6 +30,38 @@ test('splits interpolation in text', () => {
   }
 });
 
+function textOf(el: ElementNode): string {
+  return el.children
+    .map((n) => {
+      if (n.type === 'text') return n.parts.map((p) => (p.type === 'static' ? p.value : '')).join('');
+      return textOf(n as ElementNode);
+    })
+    .join('');
+}
+
+test('a space between text and an inline element inside a text block survives', () => {
+  // The welcome title case: "Welcome to " loses its trailing space
+  // to a plain trim and the line reads "Welcome toRangular". Inside
+  // a text block the edge whitespace is a real space (Angular keeps
+  // one space there), so the parser keeps exactly one.
+  const h1 = firstElement('<h1>Welcome to <span class="red">Rangular</span></h1>');
+  assert.equal(textOf(h1), 'Welcome to Rangular');
+  const p = firstElement('<p>Hello <span>big</span> world</p>');
+  assert.equal(textOf(p), 'Hello big world');
+  const spans = firstElement('<p><span>one</span> <span>two</span></p>');
+  assert.equal(textOf(spans), 'one two');
+});
+
+test('layout whitespace in containers is still trimmed away', () => {
+  // Outside a text block nothing changes: edge whitespace in a
+  // section is layout, and whitespace between two cards never
+  // becomes a text node.
+  const section = firstElement('<section>\n  <p>One</p>\n  <p>Two</p>\n</section>');
+  assert.equal(section.children.length, 2);
+  const p = firstElement('<p>\n  Padded text\n</p>');
+  assert.equal(textOf(p), 'Padded text');
+});
+
 test('stores [prop] bindings', () => {
   const btn = firstElement('<button [disabled]="isOff">Go</button>');
   assert.deepEqual(btn.propBindings, [{ name: 'disabled', expression: 'isOff' }]);

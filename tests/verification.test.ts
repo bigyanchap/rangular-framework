@@ -629,6 +629,23 @@ test('gradient stops: the preview paints the same stops the app draws', () => {
   assert.match(html, /linear-gradient\(115deg, #fbcfe8, var\(--role-accent\) 52%, #bae6fd\)/);
 });
 
+test('gradient bleed: the flag reaches RgGradient and the preview covers the whole screen', () => {
+  const result = compile('<screen><gradient bleed from="#fbcfe8" via="#c7d2fe" to="#bae6fd"><p>Hi</p></gradient></screen>');
+  assert.equal(result.diagnostics.filter((d) => d.severity === 'error').length, 0, JSON.stringify(result.diagnostics));
+  assert.match(result.code!, /<RgGradient[^>]*bleed/);
+  const html = renderPreview(result.component!, result.ast!);
+  assert.match(html, /class="gradient-bleed-fill"/);
+  assert.match(html, /linear-gradient\(115deg, #fbcfe8, #c7d2fe 52%, #bae6fd\)/);
+});
+
+test('gradient bleed: outside a screen the preview keeps the rounded surface', () => {
+  const result = compile('<gradient bleed from="#fbcfe8"><p>Hi</p></gradient>');
+  assert.equal(result.diagnostics.filter((d) => d.severity === 'error').length, 0, JSON.stringify(result.diagnostics));
+  const html = renderPreview(result.component!, result.ast!);
+  assert.doesNotMatch(html, /class="gradient-bleed-fill"/);
+  assert.match(html, /class="gradient"/);
+});
+
 test('squircle: every borderRadius in the primitives is paired with borderCurve continuous', () => {
   const source = fs.readFileSync(path.join(ROOT, 'packages', 'ui', 'src', 'primitives.tsx'), 'utf8');
   const offenders = source.split('\n').filter((line) => /borderRadius: (?!0,)/.test(line) && !line.includes('borderCurve') && !line.includes('styleObj'));

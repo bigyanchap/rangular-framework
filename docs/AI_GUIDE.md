@@ -1406,7 +1406,16 @@ stand out from their rows.
   resolves against the theme at runtime). A static stop that is
   neither hex nor a role is a `GEN_GRADIENT_STOP` error. Text on
   a light wash needs its own colours: style it explicitly, the
-  way the gradient-shell example styles its dawn band.
+  way the gradient-shell example styles its dawn band. A
+  gradient can also bleed: `<gradient bleed>` moves its fill out
+  of the scroll into the screen's backdrop slot, so the wash
+  covers the whole screen edge to edge, safe areas included,
+  and the gradient's children render in place, floating on the
+  wash, still reading as on-primary content. With no screen
+  above it, a bleeding gradient keeps its rounded surface, the
+  pinned bar's fallback rule. One bleed owns a screen's
+  backdrop; if two gradients bleed, the last one registered
+  paints the page.
 
 - **The gradient pinned app bar.** `<appbar tone="gradient">`
   turns the pill into a full width gradient band with light

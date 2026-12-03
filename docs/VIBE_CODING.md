@@ -1,9 +1,9 @@
 # Vibe coding with Rangular
 
-Rangular is the vibe coding first framework for mobile apps. You
-describe the app, an AI writes it, and the framework checks the
-work. This page is the loop, written for the person directing the
-AI, not for the AI.
+Rangular is the first framework built for vibe coding, for iOS
+and Android apps. You describe the app, an AI writes it, and the
+framework checks the work. This page is the loop, written for the
+person directing the AI, not for the AI.
 
 ## The loop
 

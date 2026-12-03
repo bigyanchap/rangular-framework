@@ -230,17 +230,17 @@ const WELCOME_TS = `import { Component } from '@angular/core';
 /**
  * The welcome page: the framework logo over the dawn wash, the
  * positioning lines, and one button into the samples. The wash
- * is a <gradient> carrying its own stops (from, via, to); the
- * panel is a plain white section, and every line carries its
- * own colour, because text on a gradient reads as on-primary
- * unless a style says otherwise.
+ * is a <gradient> carrying its own stops (from, via, to) with
+ * bleed, so its fill covers the whole screen behind the page;
+ * the panel is a plain white section floating on the wash, and
+ * every line carries its own colour, because text on a
+ * gradient reads as on-primary unless a style says otherwise.
  */
 @Component({
   selector: 'app-welcome',
   templateUrl: './welcome.component.html',
   styles: [\`,
     /* doctor: allow-hex (the dawn wash and the panel ink are the deliberate brand palette) */
-    .dawn { padding: 20px; min-height: 720px; }
     .panel { background-color: #ffffff; border-radius: 20px; padding: 24px; gap: 12px; }
     .logo-row { align-items: center; }
     .title { font-size: 32px; font-weight: 700; color: #1f1f1f; text-align: center; }
@@ -253,12 +253,12 @@ export class WelcomeComponent {}
 `;
 
 const WELCOME_HTML = `<section>
-  <gradient class="dawn" from="#fbcfe8" via="#c7d2fe" to="#bae6fd">
+  <gradient bleed from="#fbcfe8" via="#c7d2fe" to="#bae6fd">
     <section class="panel">
       <section class="logo-row"><icon name="logo" size="76"></icon></section>
       <h1 class="title">Welcome to <span class="red">Rangular</span></h1>
       <p class="tag">Write Angular, Ship React Native.</p>
-      <p class="line">The vibe coding first framework for iOS and Android apps.</p>
+      <p class="line">The first framework built for vibe coding, for iOS and Android apps.</p>
       <p class="line">Built for AI-driven software factories with rigorous verification at every step.</p>
       <p class="line">Structured like Angular. Compiled light like React Native.</p>
       <button routerLink="/samples">Samples</button>
@@ -273,16 +273,13 @@ import { Router } from '@angular/router';
 /**
  * The samples list: three small, complete apps, each on its own
  * page with its own component, template and styles. Tapping a
- * card routes to the sample. The dawn band at the top carries
- * the welcome page's wash into this page.
+ * card routes to the sample.
  */
 @Component({
   selector: 'app-samples',
   templateUrl: './samples.component.html',
   styles: [\`,
-    /* doctor: allow-hex (the dawn tints are the deliberate brand palette) */
-    .dawn-band { padding: 16px; }
-    .band-line { font-size: 14px; color: #1f1f1f; }
+    /* doctor: allow-hex (the sample tints are the deliberate brand palette) */
     .sample-row { flex-direction: row; align-items: flex-start; gap: 12px; }
     .sample-main { flex: 1; }
     .sample-ic { width: 44px; height: 44px; border-radius: 9999px; background-color: #fce7f3; align-items: center; justify-content: center; }
@@ -314,15 +311,12 @@ export class SamplesComponent {
 
 const SAMPLES_HTML = `<section>
   <appbar pin tone="tint" title="Samples" back (back)="goBack()"></appbar>
-  <gradient class="dawn-band" from="#fbcfe8" via="#c7d2fe" to="#bae6fd">
-    <p class="band-line">Small, complete apps, each built with the pieces the framework teaches. Open one and use it.</p>
-  </gradient>
   <card (click)="goTodo()">
     <section class="sample-row">
       <section class="sample-ic"><icon name="check" color="primary"></icon></section>
       <section class="sample-main">
         <h3>Todo list</h3>
-        <p class="muted">A task list with a note for each task. Add what needs doing, tick it off as you go, and watch the day clear.</p>
+        <p class="muted">A task list with priorities, descriptions and deadlines. Add from the plus at the top, edit or delete from the three dots on a card, and tick tasks off as you go. Your tasks stay on this device.</p>
       </section>
       <section class="sample-chev"><icon name="chevron-right" color="primary"></icon></section>
     </section>
@@ -332,7 +326,7 @@ const SAMPLES_HTML = `<section>
       <section class="sample-ic"><icon name="home" color="primary"></icon></section>
       <section class="sample-main">
         <h3>Internet of Things Sample</h3>
-        <p class="muted">A small smart home that lives in this app: a card for each room and a switch for every device. The switches change this page only. No real device is controlled.</p>
+        <p class="muted">A small smart home that lives in this app: a card for each room, a switch for every device, some devices on a timer, and a short history of what changed. The switches change this page only. No real device is controlled.</p>
       </section>
       <section class="sample-chev"><icon name="chevron-right" color="primary"></icon></section>
     </section>
@@ -342,7 +336,7 @@ const SAMPLES_HTML = `<section>
       <section class="sample-ic"><icon name="schedule" color="primary"></icon></section>
       <section class="sample-main">
         <h3>Alarm</h3>
-        <p class="muted">Alarms with a time wheel and a label. Set one, switch it on or off, delete it when it is done. The simple version: no sound, no notification.</p>
+        <p class="muted">One alarm with a time wheel, repeat days and a title. Edit the draft, then save: the scheduling starts at the save. It rings on its page while the app is open, with vibration.</p>
       </section>
       <section class="sample-chev"><icon name="chevron-right" color="primary"></icon></section>
     </section>
@@ -351,243 +345,1108 @@ const SAMPLES_HTML = `<section>
 </section>
 `;
 
-const TODO_SAMPLE_TS = `import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+const TODO_SERVICE_TS = `import { Injectable } from '@angular/core';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 
 /**
- * The todo list sample: add a task with a note, tick it off,
- * delete it. List changes are assignments (a spread on add, a
- * map on toggle, a filter on delete), the framework's rule for
- * list state.
+ * The Todo sample's store: the task list, kept on this
+ * device. A task has a title, a priority (0 low, 1 medium,
+ * 2 high), a done flag, an optional description and an
+ * optional deadline (an ISO date, empty when the task has
+ * none). First run seeds three example tasks so the page
+ * shows its colours at once; after that, the list is
+ * entirely the reader's own. Lists saved before the
+ * description and deadline arrived load with both empty.
+ * Every change is a fresh array assignment, which is what
+ * re-renders the page.
+ */
+@Injectable({ providedIn: 'root' })
+export class TodoService {
+  storageKey = 'starter.todos.v1';
+  monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  items: any[] = [];
+  loaded = false;
+  waiters: any[] = [];
+  seq = 0;
+
+  constructor() {
+    AsyncStorage.getItem(this.storageKey).then((raw) => {
+      if (raw) {
+        this.items = JSON.parse(raw).map((t: any) => ({ id: t.id, text: t.text, prio: t.prio, done: t.done, desc: t.desc ? t.desc : '', due: t.due ? t.due : '' }));
+      } else {
+        this.items = [
+          { id: 1, text: 'Design the new landing page', prio: 2, done: false, desc: 'Pricing and the signup section, in the new brand colours.', due: this.keyPlus(2) + 'T00:00:00' },
+          { id: 2, text: 'Review the open pull requests', prio: 1, done: false, desc: 'Start with the two oldest ones.', due: '' },
+          { id: 3, text: 'Book flights for the team offsite', prio: 0, done: true, desc: '', due: this.keyPlus(-3) + 'T00:00:00' },
+        ];
+        this.persist();
+      }
+      this.loaded = true;
+      this.waiters.forEach((cb) => cb());
+      this.waiters = [];
+    }, () => {
+      this.loaded = true;
+      this.waiters.forEach((cb) => cb());
+      this.waiters = [];
+    });
+  }
+
+  whenLoaded(cb: () => void) {
+    if (this.loaded) cb();
+    else this.waiters = this.waiters.concat([cb]);
+  }
+
+  persist() {
+    AsyncStorage.setItem(this.storageKey, JSON.stringify(this.items)).then(() => {}, () => {});
+  }
+
+  add(text: string, prio: number, desc: string, due: string) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    this.seq = (this.seq + 1) % 10;
+    const id = Date.now() * 10 + this.seq;
+    this.items = this.items.concat([{ id, text: trimmed, prio, done: false, desc: desc.trim(), due }]);
+    this.persist();
+  }
+
+  update(id: number, text: string, prio: number, desc: string, due: string) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    this.items = this.items.map((t) => (t.id === id ? { id: t.id, text: trimmed, prio, done: t.done, desc: desc.trim(), due } : t));
+    this.persist();
+  }
+
+  toggle(id: number) {
+    this.items = this.items.map((t) => (t.id === id ? { id: t.id, text: t.text, prio: t.prio, done: !t.done, desc: t.desc, due: t.due } : t));
+    this.persist();
+  }
+
+  pad2(n: number) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  /** The civil date key (YYYY-MM-DD) some days from today: 0 is today, 2 is the day after tomorrow, -3 is three days ago. Worked out from the day count since the epoch. */
+  keyPlus(days: number) {
+    const z = Math.floor(Date.now() / 86400000) + days + 719468;
+    const era = Math.floor(z / 146097);
+    const doe = z - era * 146097;
+    const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    const y = yoe + era * 400;
+    const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    const mp = Math.floor((5 * doy + 2) / 153);
+    const d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+    const m = mp + (mp < 10 ? 3 : -9);
+    const year = m <= 2 ? y + 1 : y;
+    return year + '-' + this.pad2(m) + '-' + this.pad2(d);
+  }
+
+  todayIso() {
+    return this.keyPlus(0) + 'T00:00:00';
+  }
+
+  /** How a deadline reads on a task card: Due today, Due tomorrow, Due 25 Nov, or Overdue once the day has passed on a task still open. A finished task never reads overdue. */
+  dueInfo(due: string, done: boolean) {
+    if (!due) return { text: '', overdue: false };
+    const key = due.slice(0, 10);
+    const label = Number(key.slice(8, 10)) + ' ' + this.monthNames[Number(key.slice(5, 7)) - 1];
+    if (key === this.keyPlus(0)) return { text: 'Due today', overdue: false };
+    if (key === this.keyPlus(1)) return { text: 'Due tomorrow', overdue: false };
+    if (key < this.keyPlus(0)) {
+      if (done) return { text: 'Due ' + label, overdue: false };
+      return { text: 'Overdue · ' + label, overdue: true };
+    }
+    return { text: 'Due ' + label, overdue: false };
+  }
+
+  remove(id: number) {
+    this.items = this.items.filter((t) => t.id !== id);
+    this.persist();
+  }
+}
+`;
+
+const TODO_SAMPLE_TS = `import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { TodoService } from './todo.service';
+
+/**
+ * Sample: a todo list. Every task is its own card with a
+ * priority dot, a big check target and its priority named;
+ * a done check is green, and the filter and priority chips
+ * are blue. A task may carry a short description under its
+ * title and a deadline beside its priority, which reads
+ * Overdue in red while the task is still open. The plus at
+ * the top right opens the add form as a bottom sheet; the
+ * sheet's Deadline switch reveals a date picker for the
+ * task's due day. New tasks land at the end of the list, so
+ * an added task is seen at once. Three dots at the right of
+ * a card open its menu: Edit reopens the same sheet with
+ * the task filled in, and Delete asks first, in a dialog
+ * that names the task, before anything is removed. The
+ * list lives in TodoService on this device.
  */
 @Component({
   selector: 'app-todo-sample',
   templateUrl: './todo-sample.component.html',
   styles: [\`,
-    .row { flex-direction: row; align-items: center; gap: 12px; }
-    .grow { flex: 1; }
-    .muted { font-size: 14px; color: #5f6368; }
-    .done-text { color: #5f6368; }
-    .count { font-size: 14px; font-weight: 700; color: #0b57d0; padding: 16px; }
+    .chips-row { flex-direction: row; gap: 8px; }
+    .chip { border-width: 1px; border-color: #0b57d0; border-radius: 9999px; padding: 8px; }
+    .chip-on { background-color: #0b57d0; }
+    .chip-text { font-size: 12px; font-weight: 700; color: #0b57d0; }
+    .chip-text-on { color: #ffffff; }
+    .task-card { flex-direction: row; align-items: center; gap: 8px; padding: 12px; }
+    .check-hit { width: 44px; height: 44px; align-items: center; justify-content: center; }
+    .check { width: 34px; height: 34px; border-radius: 8px; border-width: 2px; border-color: #34a853; align-items: center; justify-content: center; }
+    .check-done { background-color: #34a853; }
+    .task-main { flex: 1; gap: 4px; }
+    .task-text { font-size: 16px; }
+    .task-done { color: #5f6368; opacity: 0.65; }
+    .meta-row { flex-direction: row; align-items: center; gap: 4px; }
+    .dot { width: 12px; height: 12px; border-radius: 9999px; }
+    .p-high { background-color: #b3261e; }
+    .p-med { background-color: #f9ab00; }
+    .p-low { background-color: #34a853; }
+    .prio-text { font-size: 12px; color: #5f6368; }
+    .prio-pill { flex-direction: row; align-items: center; gap: 4px; padding: 4px; border-radius: 9999px; }
+    .pp-high { background-color: #fdecea; }
+    .pp-med { background-color: #fef7e0; }
+    .pp-low { background-color: #e6f4ea; }
+    .task-desc { font-size: 14px; color: #5f6368; }
+    .due-text { font-size: 12px; color: #5f6368; }
+    .due-over { color: #b3261e; font-weight: 700; }
+    .due-row { flex-direction: row; align-items: center; gap: 12px; }
+    .due-ic { width: 32px; height: 32px; border-radius: 9999px; background-color: #e8f0fe; align-items: center; justify-content: center; }
+    .due-label { flex: 1; font-size: 14px; font-weight: 700; }
+    .more-hit { width: 44px; height: 44px; align-items: center; justify-content: center; }
+    .sheet-wrap { gap: 12px; padding-bottom: 24px; }
   \`],
 })
 export class TodoSampleComponent {
-  tasks: { title: string; note: string; done: boolean }[] = [
-    { title: 'Read the framework guide', note: 'Start with the routing section', done: true },
-    { title: 'Build my first screen', note: 'One card, one button, one list', done: false },
-    { title: 'Run it on a phone', note: 'Scan the QR code with Expo Go', done: false },
-  ];
-  draftTitle = '';
-  draftNote = '';
+  draft = '';
+  draftDesc = '';
+  draftDueOn = false;
+  draftDue = '';
+  draftPrio = 1;
+  filter = 'all';
+  addOpen = false;
+  editingId = 0;
+  menuOpen = false;
+  menuTarget: any = null;
+  deleteTarget: any = null;
+  deleteText = '';
+  rows: any[] = [];
+  leftCount = 0;
+  doneCount = 0;
+  totalCount = 0;
 
-  constructor(private router: Router) {}
+  constructor(
+    public todos: TodoService,
+    private router: Router,
+  ) {}
+
+  ngOnInit() {
+    this.todos.whenLoaded(() => this.refresh('all'));
+  }
+
+  rowOf(t: any) {
+    const info = this.todos.dueInfo(t.due, t.done);
+    return { id: t.id, text: t.text, prio: t.prio, done: t.done, desc: t.desc, due: t.due, dueText: info.text, overdue: info.overdue };
+  }
+
+  refresh(f: string) {
+    const all = this.todos.items;
+    this.totalCount = all.length;
+    this.doneCount = all.filter((t) => t.done).length;
+    this.leftCount = this.totalCount - this.doneCount;
+    if (f === 'active') this.rows = all.filter((t) => !t.done).map((t) => this.rowOf(t));
+    else if (f === 'done') this.rows = all.filter((t) => t.done).map((t) => this.rowOf(t));
+    else this.rows = all.map((t) => this.rowOf(t));
+  }
+
+  pickFilter(f: string) {
+    this.filter = f;
+    this.refresh(f);
+  }
+
+  setPrio(p: number) {
+    this.draftPrio = p;
+  }
+
+  openAdd() {
+    this.editingId = 0;
+    this.draft = '';
+    this.draftDesc = '';
+    this.draftPrio = 1;
+    this.draftDueOn = false;
+    this.draftDue = this.todos.todayIso();
+    this.addOpen = true;
+  }
+
+  openMenu(t: any) {
+    this.menuTarget = t;
+    this.menuOpen = true;
+  }
+
+  closeMenu() {
+    this.menuOpen = false;
+  }
+
+  startEdit() {
+    const t = this.menuTarget;
+    this.menuOpen = false;
+    if (!t) return;
+    this.editingId = t.id;
+    this.draft = t.text;
+    this.draftDesc = t.desc;
+    this.draftPrio = t.prio;
+    this.draftDueOn = t.due !== '';
+    this.draftDue = t.due !== '' ? t.due : this.todos.todayIso();
+    this.addOpen = true;
+  }
+
+  askDelete() {
+    const t = this.menuTarget;
+    this.menuOpen = false;
+    if (!t) return;
+    this.deleteTarget = t;
+    this.deleteText = 'This deletes ' + t.text + ' for good. There is no undo.';
+  }
+
+  cancelDelete() {
+    this.deleteTarget = null;
+  }
+
+  confirmDelete() {
+    if (this.deleteTarget) this.todos.remove(this.deleteTarget.id);
+    this.deleteTarget = null;
+    this.refresh(this.filter);
+  }
+
+  setDueOn(v: boolean) {
+    this.draftDueOn = v;
+  }
+
+  setDue(iso: string) {
+    this.draftDue = iso;
+  }
+
+  closeAdd() {
+    this.addOpen = false;
+  }
+
+  save() {
+    if (!this.draft.trim()) return;
+    const f = this.filter === 'done' ? 'all' : this.filter;
+    if (this.editingId > 0) this.todos.update(this.editingId, this.draft, this.draftPrio, this.draftDesc, this.draftDueOn ? this.draftDue : '');
+    else this.todos.add(this.draft, this.draftPrio, this.draftDesc, this.draftDueOn ? this.draftDue : '');
+    this.draft = '';
+    this.draftDesc = '';
+    this.draftDueOn = false;
+    this.editingId = 0;
+    this.filter = f;
+    this.addOpen = false;
+    this.refresh(f);
+  }
+
+  toggle(t: any) {
+    this.todos.toggle(t.id);
+    this.refresh(this.filter);
+  }
 
   goBack() {
     this.router.navigate(['/samples']);
-  }
-
-  addTask() {
-    const title = this.draftTitle.trim();
-    if (!title) return;
-    this.tasks = [...this.tasks, { title, note: this.draftNote.trim(), done: false }];
-    this.draftTitle = '';
-    this.draftNote = '';
-  }
-
-  toggle(task: any, value: boolean) {
-    this.tasks = this.tasks.map((t) => (t === task ? { ...t, done: value } : t));
-  }
-
-  remove(task: any) {
-    this.tasks = this.tasks.filter((t) => t !== task);
-  }
-
-  doneCount() {
-    return this.tasks.filter((t) => t.done).length;
   }
 }
 `;
 
 const TODO_SAMPLE_HTML = `<section>
-  <appbar pin tone="tint" title="Todo list" back (back)="goBack()"></appbar>
-  <card>
-    <h3>Add a task</h3>
-    <input label="Task" placeholder="What needs doing" [(ngModel)]="draftTitle">
-    <input label="Note" placeholder="A line about it" [(ngModel)]="draftNote">
-    <button (click)="addTask()">Add task</button>
-  </card>
-  <p class="count">{{ doneCount() }} of {{ tasks.length }} done</p>
-  <card *ngFor="let task of tasks">
-    <section class="row">
-      <checkbox [checked]="task.done" (change)="toggle(task, $event)"></checkbox>
-      <section class="grow">
-        <p [class.done-text]="task.done">{{ task.title }}</p>
-        <p class="muted" *ngIf="task.note">{{ task.note }}</p>
+  <appbar pin tone="tint" title="Todo list" back (back)="goBack()" actionIcon="plus" (action)="openAdd()"></appbar>
+  <section class="chips-row">
+    <section class="chip" [class.chip-on]="filter === 'all'" (click)="pickFilter('all')">
+      <p class="chip-text" [class.chip-text-on]="filter === 'all'">All · {{ totalCount }}</p>
+    </section>
+    <section class="chip" [class.chip-on]="filter === 'active'" (click)="pickFilter('active')">
+      <p class="chip-text" [class.chip-text-on]="filter === 'active'">Active · {{ leftCount }}</p>
+    </section>
+    <section class="chip" [class.chip-on]="filter === 'done'" (click)="pickFilter('done')">
+      <p class="chip-text" [class.chip-text-on]="filter === 'done'">Done · {{ doneCount }}</p>
+    </section>
+  </section>
+  <p *ngIf="rows.length === 0">Nothing in this view. Switch the filter, or add a task below.</p>
+  <card *ngFor="let t of rows" class="task-card">
+    <section class="check-hit" (click)="toggle(t)">
+      <section class="check" [class.check-done]="t.done">
+        <icon *ngIf="t.done" name="check" color="onPrimary"></icon>
       </section>
-      <button variant="text" (click)="remove(task)">Delete</button>
+    </section>
+    <section class="task-main">
+      <p class="task-text" [class.task-done]="t.done">{{ t.text }}</p>
+      <p *ngIf="t.desc" class="task-desc" [class.task-done]="t.done">{{ t.desc }}</p>
+      <section class="meta-row">
+        <section class="prio-pill" [class.pp-high]="t.prio === 2" [class.pp-med]="t.prio === 1" [class.pp-low]="t.prio === 0">
+          <section class="dot" [class.p-high]="t.prio === 2" [class.p-med]="t.prio === 1" [class.p-low]="t.prio === 0"></section>
+          <p class="prio-text">{{ t.prio === 2 ? 'High priority' : t.prio === 1 ? 'Medium priority' : 'Low priority' }}</p>
+        </section>
+        <p *ngIf="t.dueText" class="due-text" [class.due-over]="t.overdue">{{ t.dueText }}</p>
+      </section>
+    </section>
+    <section class="more-hit" (click)="openMenu(t)">
+      <icon name="more-vert" color="textMuted"></icon>
     </section>
   </card>
-  <p class="muted" *ngIf="tasks.length === 0">Nothing here. Add the first task above.</p>
+  <sheet [open]="addOpen" (close)="closeAdd()">
+    <section class="sheet-wrap">
+      <h3>{{ editingId > 0 ? 'Edit task' : 'Add a task' }}</h3>
+      <input label="Task" placeholder="What needs doing?" [(ngModel)]="draft">
+      <input label="Description" placeholder="A few details (optional)" [(ngModel)]="draftDesc">
+      <section class="due-row">
+        <section class="due-ic"><icon name="calendar" color="primary"></icon></section>
+        <p class="due-label">Deadline</p>
+        <switch color="success" [checked]="draftDueOn" (change)="setDueOn($event)"></switch>
+      </section>
+      <datetime-picker *ngIf="draftDueOn" label="Due date" mode="date" [value]="draftDue" (change)="setDue($event)"></datetime-picker>
+      <section class="chips-row">
+        <section class="chip" [class.chip-on]="draftPrio === 0" (click)="setPrio(0)">
+          <p class="chip-text" [class.chip-text-on]="draftPrio === 0">Low</p>
+        </section>
+        <section class="chip" [class.chip-on]="draftPrio === 1" (click)="setPrio(1)">
+          <p class="chip-text" [class.chip-text-on]="draftPrio === 1">Medium</p>
+        </section>
+        <section class="chip" [class.chip-on]="draftPrio === 2" (click)="setPrio(2)">
+          <p class="chip-text" [class.chip-text-on]="draftPrio === 2">High</p>
+        </section>
+      </section>
+      <actions>
+        <button variant="text" (click)="closeAdd()">Cancel</button>
+        <button (click)="save()">{{ editingId > 0 ? 'Save changes' : 'Add task' }}</button>
+      </actions>
+    </section>
+  </sheet>
+  <menu [open]="menuOpen" (close)="closeMenu()">
+    <menu-item icon="edit" (click)="startEdit()">Edit</menu-item>
+    <divider></divider>
+    <menu-item icon="delete" (click)="askDelete()">Delete</menu-item>
+  </menu>
+  <dialog [open]="deleteTarget !== null" (close)="cancelDelete()" title="Delete this task?">
+    <p>{{ deleteText }}</p>
+    <actions>
+      <button variant="text" (click)="cancelDelete()">Cancel</button>
+      <button color="danger" (click)="confirmDelete()">Delete</button>
+    </actions>
+  </dialog>
 </section>
+`;
+
+const IOT_SERVICE_TS = `import { Injectable } from '@angular/core';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+/**
+ * The IoT sample's store: a small smart home that lives
+ * entirely in this app. Each room is a card of devices,
+ * every device is on or off, and every flip leaves a line
+ * in that room's history, newest first, four lines kept:
+ * a fifth change deletes the oldest line, and a longer
+ * saved history is cut back to four when it loads. Some
+ * devices run on a timer instead: the row names the
+ * hours, its switch turns the timer on or off, and From
+ * and To pickers on the page set the hours. Nothing here
+ * talks to a real device: the state is kept on this
+ * phone, and the switches change this page only. First
+ * run seeds five rooms so the page has life at once;
+ * after that, the home is the reader's own.
+ */
+@Injectable({ providedIn: 'root' })
+export class IotService {
+  storageKey = 'starter.iot.v1';
+  rooms: any[] = [];
+  loaded = false;
+  waiters: any[] = [];
+
+  constructor() {
+    AsyncStorage.getItem(this.storageKey).then((raw) => {
+      if (raw) {
+        const saved = JSON.parse(raw);
+        this.rooms = saved.map((room: any) => ({ title: room.title, devices: room.devices, history: room.history.slice(0, 4) }));
+      } else {
+        const now = Date.now();
+        this.rooms = [
+          {
+            title: 'Living room',
+            devices: [
+              { name: 'Ceiling light', on: true },
+              { name: 'Fan', on: false },
+              { name: 'Television', on: false },
+            ],
+            history: [{ text: 'Ceiling light turned on', at: now - 42 * 60000 }],
+          },
+          {
+            title: 'Kitchen',
+            devices: [
+              { name: 'Kettle', on: false },
+              { name: 'Exhaust fan', on: true },
+              { name: 'Under-cabinet light', on: true },
+            ],
+            history: [{ text: 'Exhaust fan turned on', at: now - 18 * 60000 }],
+          },
+          {
+            title: 'Bedroom',
+            devices: [
+              { name: 'Bedside lamp', on: false },
+              { name: 'Air conditioner', on: false },
+              { name: 'Ceiling light', on: true },
+            ],
+            history: [],
+          },
+          {
+            title: 'Outdoor',
+            devices: [
+              { name: 'Water pump', on: true, fromIso: '2026-11-13T06:00:00', toIso: '2026-11-13T07:00:00' },
+              { name: 'Garden lights', on: true, fromIso: '2026-11-13T18:30:00', toIso: '2026-11-13T22:00:00' },
+              { name: 'Porch light', on: false },
+            ],
+            history: [{ text: 'Water pump timer turned on', at: now - 180 * 60000 }],
+          },
+          {
+            title: 'Project room',
+            devices: [
+              { name: 'Desk lamp', on: false },
+              { name: 'Bench power supply', on: true, fromIso: '2026-11-13T05:30:00', toIso: '2026-11-13T06:30:00' },
+            ],
+            history: [],
+          },
+        ];
+        this.persist();
+      }
+      this.loaded = true;
+      this.waiters.forEach((cb) => cb());
+      this.waiters = [];
+    }, () => {
+      this.loaded = true;
+      this.waiters.forEach((cb) => cb());
+      this.waiters = [];
+    });
+  }
+
+  whenLoaded(cb: () => void) {
+    if (this.loaded) cb();
+    else this.waiters = this.waiters.concat([cb]);
+  }
+
+  persist() {
+    AsyncStorage.setItem(this.storageKey, JSON.stringify(this.rooms)).then(() => {}, () => {});
+  }
+
+  fmtTime(iso: string) {
+    const h = Number(iso.slice(11, 13));
+    const suffix = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return h12 + ':' + iso.slice(14, 16) + ' ' + suffix;
+  }
+
+  setWindow(roomTitle: string, deviceName: string, which: string, iso: string) {
+    const now = Date.now();
+    this.rooms = this.rooms.map((room) => {
+      if (room.title !== roomTitle) return room;
+      const devices = room.devices.map((d: any) => {
+        if (d.name !== deviceName) return d;
+        if (which === 'from') return { name: d.name, on: d.on, fromIso: iso, toIso: d.toIso };
+        return { name: d.name, on: d.on, fromIso: d.fromIso, toIso: iso };
+      });
+      const dev = devices.find((d: any) => d.name === deviceName);
+      const line = deviceName + ' time set to ' + this.fmtTime(dev.fromIso) + ' to ' + this.fmtTime(dev.toIso);
+      const history = [{ text: line, at: now }].concat(room.history).slice(0, 4);
+      return { title: room.title, devices, history };
+    });
+    this.persist();
+  }
+
+  toggle(roomTitle: string, deviceName: string) {
+    const now = Date.now();
+    this.rooms = this.rooms.map((room) => {
+      if (room.title !== roomTitle) return room;
+      const devices = room.devices.map((d: any) => (d.name === deviceName ? { name: d.name, on: !d.on, fromIso: d.fromIso, toIso: d.toIso } : d));
+      const flipped = devices.find((d: any) => d.name === deviceName);
+      const timed = flipped && flipped.fromIso ? ' timer' : '';
+      const line = deviceName + timed + (flipped && flipped.on ? ' turned on' : ' turned off');
+      const history = [{ text: line, at: now }].concat(room.history).slice(0, 4);
+      return { title: room.title, devices, history };
+    });
+    this.persist();
+  }
+}
 `;
 
 const IOT_SAMPLE_TS = `import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { IotService } from './iot.service';
 
 /**
- * The internet of things sample: a small smart home that lives
- * in this page. A card for each room, a switch for every device,
- * a count of what is on. Flipping a switch rebuilds the rooms
- * list by assignment, the framework's rule for list state.
+ * Sample: an IoT project with no real device behind it.
+ * One card per room; inside a card, one row per device
+ * with its state in words and a switch to flip it; under
+ * the devices, the room's short history, newest first,
+ * with plain times like 5 min ago. The component is a
+ * thin shell: the rooms live in IotService, and refresh
+ * rebuilds the view rows, times included, after every
+ * flip, the same shape the Todo sample uses. A switch
+ * carries haptic, so a flip answers with a light tap of
+ * vibration on the phone.
  */
 @Component({
   selector: 'app-iot-sample',
   templateUrl: './iot-sample.component.html',
   styles: [\`,
-    .row { flex-direction: row; align-items: center; gap: 12px; }
-    .grow { flex: 1; }
-    .muted { font-size: 14px; color: #5f6368; }
-    .pill { background-color: #e8f0fe; border-radius: 9999px; padding: 8px; }
-    .pill-text { font-size: 12px; font-weight: 700; color: #0b57d0; }
-    .foot { font-size: 14px; color: #5f6368; padding: 16px; }
+    .room-card { gap: 8px; padding: 16px; }
+    .room-head { flex-direction: row; align-items: center; gap: 12px; }
+    .room-title { flex: 1; }
+    .count-pill { background-color: #e8f0fe; border-radius: 9999px; padding: 8px; }
+    .count-text { font-size: 12px; font-weight: 700; color: #0b57d0; }
+    .dev-row { flex-direction: row; align-items: center; gap: 12px; }
+    .dev-main { flex: 1; gap: 4px; }
+    .dev-name { font-size: 16px; }
+    .win-row { flex-direction: row; gap: 12px; }
+    .win-pick { flex: 1; }
+    .dev-state { font-size: 12px; color: #5f6368; }
+    .hist { font-size: 12px; color: #5f6368; }
   \`],
 })
 export class IotSampleComponent {
-  rooms = [
-    {
-      title: 'Living room',
-      devices: [
-        { name: 'Ceiling light', on: true },
-        { name: 'Fan', on: false },
-        { name: 'Television', on: false },
-      ],
-    },
-    {
-      title: 'Kitchen',
-      devices: [
-        { name: 'Kettle', on: false },
-        { name: 'Exhaust fan', on: true },
-        { name: 'Under-cabinet light', on: true },
-      ],
-    },
-  ];
+  roomViews: any[] = [];
 
-  constructor(private router: Router) {}
+  constructor(
+    public iot: IotService,
+    private router: Router,
+  ) {}
+
+  ngOnInit() {
+    this.iot.whenLoaded(() => this.refresh());
+  }
+
+  refresh() {
+    this.roomViews = this.iot.rooms.map((room) => ({
+      title: room.title,
+      devices: room.devices.map((d: any) => ({
+        name: d.name,
+        on: d.on,
+        timed: d.fromIso ? true : false,
+        fromIso: d.fromIso,
+        toIso: d.toIso,
+        state: d.fromIso ? this.fmtTime(d.fromIso) + ' to ' + this.fmtTime(d.toIso) + (d.on ? ' · Timer on' : ' · Timer off') : d.on ? 'On' : 'Off',
+      })),
+      history: room.history.map((h: any) => ({ text: h.text, ago: this.ago(h.at) })),
+    }));
+  }
+
+  fmtTime(iso: string) {
+    const h = Number(iso.slice(11, 13));
+    const suffix = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return h12 + ':' + iso.slice(14, 16) + ' ' + suffix;
+  }
+
+  setFrom(room: any, d: any, iso: string) {
+    this.iot.setWindow(room.title, d.name, 'from', iso);
+    this.refresh();
+  }
+
+  setTo(room: any, d: any, iso: string) {
+    this.iot.setWindow(room.title, d.name, 'to', iso);
+    this.refresh();
+  }
+
+  ago(at: number) {
+    const mins = Math.floor((Date.now() - at) / 60000);
+    if (mins <= 0) return 'just now';
+    if (mins === 1) return '1 min ago';
+    if (mins < 60) return mins + ' min ago';
+    const hrs = Math.floor(mins / 60);
+    return hrs === 1 ? '1 hour ago' : hrs + ' hours ago';
+  }
+
+  toggle(room: any, d: any) {
+    this.iot.toggle(room.title, d.name);
+    this.refresh();
+  }
 
   goBack() {
     this.router.navigate(['/samples']);
-  }
-
-  toggle(room: any, device: any, value: boolean) {
-    const devices = room.devices.map((d: any) => (d === device ? { ...d, on: value } : d));
-    this.rooms = this.rooms.map((r) => (r === room ? { ...r, devices } : r));
-  }
-
-  onCount(room: any) {
-    return room.devices.filter((d: any) => d.on).length;
   }
 }
 `;
 
 const IOT_SAMPLE_HTML = `<section>
   <appbar pin tone="tint" title="Internet of Things Sample" back (back)="goBack()"></appbar>
-  <card *ngFor="let room of rooms">
-    <section class="row">
-      <h3 class="grow">{{ room.title }}</h3>
-      <section class="pill"><p class="pill-text">{{ onCount(room) }} on</p></section>
+  <card *ngFor="let room of roomViews" class="room-card">
+    <section class="room-head">
+      <h3 class="room-title">{{ room.title }}</h3>
+      <section class="count-pill"><p class="count-text">{{ room.devices.length }} devices</p></section>
     </section>
-    <section class="row" *ngFor="let d of room.devices">
-      <section class="grow">
-        <p>{{ d.name }}</p>
-        <p class="muted">{{ d.on ? 'On' : 'Off' }}</p>
+    <section *ngFor="let d of room.devices">
+      <section class="dev-row">
+        <section class="dev-main">
+          <p class="dev-name">{{ d.name }}</p>
+          <p class="dev-state">{{ d.state }}</p>
+        </section>
+        <switch haptic color="success" [checked]="d.on" (change)="toggle(room, d)"></switch>
       </section>
-      <switch color="success" [checked]="d.on" (change)="toggle(room, d, $event)"></switch>
+      <section *ngIf="d.timed" class="win-row">
+        <section class="win-pick">
+          <datetime-picker label="From" mode="time" [value]="d.fromIso" (change)="setFrom(room, d, $event)"></datetime-picker>
+        </section>
+        <section class="win-pick">
+          <datetime-picker label="To" mode="time" [value]="d.toIso" (change)="setTo(room, d, $event)"></datetime-picker>
+        </section>
+      </section>
     </section>
+    <label>History</label>
+    <p *ngIf="room.history.length === 0" class="hist">No changes yet. Flip a switch above.</p>
+    <p *ngFor="let h of room.history" class="hist">{{ h.text }} · {{ h.ago }}</p>
   </card>
-  <p class="foot">The switches change this page only. No real device is controlled.</p>
 </section>
+`;
+
+const ALARM_SERVICE_TS = `import { Injectable } from '@angular/core';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform, Vibration } from 'react-native';
+
+/**
+ * The Alarm sample's store, the simple version: one alarm,
+ * kept on this device. A one second heartbeat compares the
+ * clock with the next ring time, which arm() works out from
+ * the picked time and the repeat days with plain calendar
+ * arithmetic: its weekday comes from a days-from-civil
+ * conversion, and the first picked day whose moment is
+ * still ahead wins. One trap sits under this: the time
+ * picker keeps the date of the value it was given, so a
+ * stored ISO goes stale a day later and every candidate
+ * lands in the past. arm() therefore rebases the date to
+ * today before it scans, every time it runs.
+ * Ringing is this page plus vibration. There is no system
+ * notification and no sound file, on purpose: those are
+ * the parts that make an alarm fragile.
+ */
+@Injectable({ providedIn: 'root' })
+export class AlarmService {
+  storageKey = 'starter.alarm.v1';
+  timeIso = '2026-11-13T07:00:00';
+  title = 'Wake up';
+  days: number[] = [0, 1, 2, 3, 4, 5, 6];
+  enabled = false;
+  ringing = false;
+  target = 0;
+  targetDateIso = '';
+  dayFullNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  timer: any = null;
+
+  constructor() {
+    AsyncStorage.getItem(this.storageKey).then((raw) => {
+      if (raw) {
+        const saved = JSON.parse(raw);
+        this.timeIso = saved.timeIso;
+        this.title = saved.title;
+        this.days = saved.days;
+        this.enabled = saved.enabled === true;
+      }
+      this.arm();
+    }, () => {
+      this.arm();
+    });
+    this.timer = setInterval(() => this.tick(), 1000);
+  }
+
+  persist() {
+    AsyncStorage.setItem(
+      this.storageKey,
+      JSON.stringify({ timeIso: this.timeIso, title: this.title, days: this.days, enabled: this.enabled }),
+    ).then(() => {}, () => {});
+  }
+
+  dayNumber(offset: number) {
+    return Math.floor(Date.now() / 86400000) - offset;
+  }
+
+  pad2(n: number) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  /**
+   * Today's date as YYYY-MM-DD, from the epoch day count
+   * with a days-to-civil conversion. The weekday scan in
+   * arm() works from the date in the string itself, so a
+   * UTC date here still lands the ring on the right local
+   * day.
+   */
+  civilKey(z: number) {
+    const zz = z + 719468;
+    const era = Math.floor(zz / 146097);
+    const doe = zz - era * 146097;
+    const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    const y = yoe + era * 400;
+    const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    const mp = Math.floor((5 * doy + 2) / 153);
+    const d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+    const m = mp + (mp < 10 ? 3 : -9);
+    const year = m <= 2 ? y + 1 : y;
+    return year + '-' + this.pad2(m) + '-' + this.pad2(d);
+  }
+
+  dayKey(offset: number) {
+    return this.civilKey(this.dayNumber(offset));
+  }
+
+  rebase() {
+    const today = this.dayKey(0);
+    if (this.timeIso.slice(0, 10) !== today) {
+      this.timeIso = today + this.timeIso.slice(10);
+      this.persist();
+    }
+  }
+
+  daysFromCivil(y: number, m: number, d: number) {
+    const yy = m <= 2 ? y - 1 : y;
+    const era = Math.floor(yy / 400);
+    const yoe = yy - era * 400;
+    const mp = m > 2 ? m - 3 : m + 9;
+    const doy = Math.floor((153 * mp + 2) / 5) + d - 1;
+    const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+
+  arm() {
+    this.rebase();
+    this.targetDateIso = '';
+    if (!this.enabled || this.days.length === 0) {
+      this.target = 0;
+      return;
+    }
+    const base = Date.parse(this.timeIso);
+    if (!base) {
+      this.target = 0;
+      return;
+    }
+    const y = Number(this.timeIso.slice(0, 4));
+    const m = Number(this.timeIso.slice(5, 7));
+    const d = Number(this.timeIso.slice(8, 10));
+    const startWeekday = (this.daysFromCivil(y, m, d) + 4) % 7;
+    const now = Date.now();
+    this.target = 0;
+    [0, 1, 2, 3, 4, 5, 6, 7].forEach((k) => {
+      if (this.target > 0) return;
+      if (this.days.indexOf((startWeekday + k) % 7) < 0) return;
+      const cand = base + k * 86400000;
+      if (cand > now) {
+        this.target = cand;
+        this.targetDateIso = this.civilKey(this.daysFromCivil(y, m, d) + k);
+      }
+    });
+  }
+
+  /**
+   * The day word for the save toast: 'today', 'tomorrow'
+   * or 'on Monday', from the exact civil date arm() found
+   * for the next ring, compared with the rebased date.
+   * Empty when nothing is scheduled.
+   */
+  nextDayWord() {
+    if (this.target <= 0 || this.targetDateIso === '') return '';
+    const ty = Number(this.targetDateIso.slice(0, 4));
+    const tm = Number(this.targetDateIso.slice(5, 7));
+    const td = Number(this.targetDateIso.slice(8, 10));
+    const by = Number(this.timeIso.slice(0, 4));
+    const bm = Number(this.timeIso.slice(5, 7));
+    const bd = Number(this.timeIso.slice(8, 10));
+    const targetDay = this.daysFromCivil(ty, tm, td);
+    const diff = targetDay - this.daysFromCivil(by, bm, bd);
+    if (diff <= 0) return 'today';
+    if (diff === 1) return 'tomorrow';
+    return 'on ' + this.dayFullNames[(targetDay + 4) % 7];
+  }
+
+  tick() {
+    if (this.enabled && !this.ringing && this.target > 0 && Date.now() >= this.target) {
+      this.fire();
+    }
+  }
+
+  fire() {
+    this.ringing = true;
+    if (Platform.OS !== 'web') {
+      Vibration.vibrate([500, 500], true);
+    }
+  }
+
+  stopRing() {
+    this.ringing = false;
+    Vibration.cancel();
+    this.arm();
+  }
+
+  snooze() {
+    this.ringing = false;
+    Vibration.cancel();
+    this.target = Date.now() + 300000;
+  }
+
+  /**
+   * The one write path. The page edits a draft and calls
+   * save() once, so nothing is stored and nothing is
+   * scheduled while the user is still editing. Saving
+   * stores the values and arms the alarm: the scheduling
+   * starts at the save. Saving with the switch off while
+   * the alarm rings also stops the ring, as the old
+   * switch did.
+   */
+  save(timeIso: string, title: string, days: number[], enabled: boolean) {
+    this.timeIso = timeIso;
+    this.title = title ? title.slice(0, 50) : 'Alarm';
+    this.days = days.slice();
+    this.enabled = enabled;
+    if (!enabled && this.ringing) {
+      this.ringing = false;
+      Vibration.cancel();
+    }
+    this.persist();
+    this.arm();
+  }
+}
 `;
 
 const ALARM_SAMPLE_TS = `import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { SnackBar } from '@angular/material/snack-bar';
+import { AlarmService } from './alarm.service';
 
 /**
- * The alarm sample: set an alarm with the time wheel and a
- * label, switch it on or off, delete it. The simple version:
- * the alarms live on this page, with no sound and no
- * notification.
+ * Sample: one alarm. A flat blue band carries the ALARM
+ * eyebrow, the switch, the time in display size, and the
+ * title and repeat days as one sub line. Under it, a
+ * settings card: the time wheel, a Repeat row (an icon in
+ * a tinted circle, the label over the value, a chevron in
+ * a tinted circle) opening the Repeat dialog, and the
+ * title field. The page edits a DRAFT: every control
+ * changes only the draft, a Save alarm button shows while
+ * the draft differs from the saved alarm, and Save is the
+ * moment the scheduling starts, confirmed by a toast with
+ * the next ring. While it rings, the band becomes the
+ * ringing view, with Stop and Snooze 5 min. The ringing
+ * view reads the saved service values, never the draft.
  */
 @Component({
   selector: 'app-alarm-sample',
   templateUrl: './alarm-sample.component.html',
   styles: [\`,
-    .row { flex-direction: row; align-items: center; gap: 12px; }
-    .grow { flex: 1; }
-    .muted { font-size: 14px; color: #5f6368; }
-    .time { font-size: 20px; font-weight: 700; }
-    .foot { font-size: 14px; color: #5f6368; padding: 16px; }
+    .band { background-color: #0b57d0; border-radius: 16px; padding: 16px; gap: 8px; }
+    .band-top { flex-direction: row; align-items: center; gap: 12px; }
+    .eyebrow { flex: 1; font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #ffffff; }
+    .band-time { font-size: 32px; line-height: 40px; font-weight: 700; color: #ffffff; }
+    .band-sub { font-size: 14px; color: #d3e3fd; }
+    .settings-card { gap: 12px; padding: 16px; }
+    .set-row { flex-direction: row; align-items: center; gap: 12px; }
+    .set-ic { width: 32px; height: 32px; border-radius: 9999px; background-color: #e8f0fe; align-items: center; justify-content: center; }
+    .set-main { flex: 1; gap: 4px; }
+    .set-label { font-size: 12px; color: #5f6368; }
+    .set-value { font-size: 16px; font-weight: 600; }
+    .set-chev { width: 28px; height: 28px; border-radius: 9999px; background-color: #e8f0fe; align-items: center; justify-content: center; }
+    .day-row { flex-direction: row; align-items: center; gap: 12px; padding: 8px; }
+    .day-name { flex: 1; font-size: 16px; }
+    .check { width: 34px; height: 34px; border-radius: 8px; border-width: 2px; border-color: #34a853; align-items: center; justify-content: center; }
+    .check-done { background-color: #34a853; }
+    .note { font-size: 12px; color: #5f6368; }
+    .ring-band { background-color: #0b57d0; border-radius: 16px; padding: 16px; gap: 12px; align-items: center; }
+    .ring-label { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #d3e3fd; }
+    .ring-time { font-size: 32px; line-height: 40px; font-weight: 700; color: #ffffff; }
+    .ring-title { font-size: 16px; font-weight: 600; color: #ffffff; }
+    .ring-actions { flex-direction: row; gap: 12px; }
   \`],
 })
 export class AlarmSampleComponent {
-  alarms = [
-    { time: '2026-01-01T06:30:00', label: 'Morning practice', on: true },
-    { time: '2026-01-01T21:30:00', label: 'Wind down', on: false },
-  ];
-  draftTime = '2026-01-01T07:00:00';
-  draftLabel = '';
+  titleDraft = '';
+  draftTime = '';
+  draftDays: number[] = [];
+  draftEnabled = false;
+  dirty = false;
+  cardTitle = '';
+  timeLabel = '';
+  ringLabel = '';
+  daysLabel = '';
+  bandSub = '';
+  repeatOpen = false;
+  dayRows: any[] = [];
+  dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  dayFullNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-  constructor(private router: Router) {}
+  constructor(
+    public alarm: AlarmService,
+    private router: Router,
+    private snack: SnackBar,
+  ) {}
+
+  ngOnInit() {
+    this.copyDrafts();
+  }
+
+  copyDrafts() {
+    this.applyDraft(this.alarm.timeIso, this.alarm.title, this.alarm.days.slice(), this.alarm.enabled);
+  }
+
+  refresh() {
+    this.applyDraft(this.draftTime, this.titleDraft, this.draftDays, this.draftEnabled);
+  }
+
+  /**
+   * Every draft change goes through here with the fresh
+   * values as arguments: a method that assigns a field
+   * and then reads it back sees the old value, so the
+   * view fields are computed from the arguments, never
+   * from reads after an assignment.
+   */
+  applyDraft(time: string, title: string, days: number[], enabled: boolean) {
+    this.draftTime = time;
+    this.titleDraft = title;
+    this.draftDays = days;
+    this.draftEnabled = enabled;
+    this.timeLabel = this.fmtTime(time);
+    this.ringLabel = this.fmtTime(this.alarm.timeIso);
+    const ct = title === '' ? 'Alarm' : title;
+    const dl = this.computeDaysLabel(days);
+    this.cardTitle = ct;
+    this.daysLabel = dl;
+    this.bandSub = ct + ' · ' + dl;
+    this.dayRows = [0, 1, 2, 3, 4, 5, 6].map((d) => ({ d, name: this.dayFullNames[d], on: days.indexOf(d) >= 0 }));
+    this.dirty = time.slice(11) !== this.alarm.timeIso.slice(11)
+      || title !== this.alarm.title
+      || days.join(',') !== this.alarm.days.join(',')
+      || enabled !== this.alarm.enabled;
+  }
+
+  fmtTime(iso: string) {
+    const h = Number(iso.slice(11, 13));
+    const suffix = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return h12 + ':' + iso.slice(14, 16) + ' ' + suffix;
+  }
+
+  computeDaysLabel(days: number[]) {
+    if (days.length === 0) return 'Never';
+    if (days.length === 7) return 'Every day';
+    if (days.length === 5 && days.indexOf(1) >= 0 && days.indexOf(5) >= 0 && days.indexOf(0) < 0 && days.indexOf(6) < 0) return 'Weekdays';
+    if (days.length === 2 && days.indexOf(0) >= 0 && days.indexOf(6) >= 0) return 'Weekends';
+    return this.dayNames.filter((n, i) => days.indexOf(i) >= 0).join(', ');
+  }
+
+  setTime(iso: string) {
+    this.applyDraft(iso, this.titleDraft, this.draftDays, this.draftEnabled);
+  }
+
+  applyTitle(v: string) {
+    this.applyDraft(this.draftTime, v.slice(0, 50), this.draftDays, this.draftEnabled);
+  }
+
+  toggleDay(d: number) {
+    const next = this.draftDays.indexOf(d) >= 0
+      ? this.draftDays.filter((x) => x !== d)
+      : this.draftDays.concat([d]);
+    this.applyDraft(this.draftTime, this.titleDraft, next, this.draftEnabled);
+  }
+
+  /**
+   * Save is the commit: the service stores the draft and
+   * arms the alarm, and the toast says what was saved
+   * and when it will ring.
+   */
+  save() {
+    this.alarm.save(this.draftTime, this.titleDraft, this.draftDays, this.draftEnabled);
+    if (!this.alarm.enabled) {
+      this.snack.open('Alarm saved. It is off.');
+    } else if (this.alarm.days.length === 0) {
+      this.snack.open('Alarm saved. Pick at least one day to make it ring.');
+    } else {
+      this.snack.open('Alarm saved. It will ring ' + this.alarm.nextDayWord() + ' at ' + this.fmtTime(this.alarm.timeIso) + '.');
+    }
+    this.copyDrafts();
+    this.refresh();
+  }
+
+  openRepeat() {
+    this.repeatOpen = true;
+  }
+
+  closeRepeat() {
+    this.repeatOpen = false;
+  }
+
+  onSwitch(v: boolean) {
+    this.applyDraft(this.draftTime, this.titleDraft, this.draftDays, v);
+  }
+
+  stop() {
+    this.alarm.stopRing();
+    this.refresh();
+  }
+
+  snooze() {
+    this.alarm.snooze();
+    this.refresh();
+  }
 
   goBack() {
     this.router.navigate(['/samples']);
-  }
-
-  pickDraftTime(value: string) {
-    this.draftTime = value;
-  }
-
-  saveAlarm() {
-    const label = this.draftLabel.trim() || 'Alarm';
-    this.alarms = [...this.alarms, { time: this.draftTime, label, on: true }];
-    this.draftLabel = '';
-  }
-
-  toggle(alarm: any, value: boolean) {
-    this.alarms = this.alarms.map((a) => (a === alarm ? { ...a, on: value } : a));
-  }
-
-  remove(alarm: any) {
-    this.alarms = this.alarms.filter((a) => a !== alarm);
-  }
-
-  timeOf(iso: string) {
-    return iso.substring(11, 16);
   }
 }
 `;
 
 const ALARM_SAMPLE_HTML = `<section>
   <appbar pin tone="tint" title="Alarm" back (back)="goBack()"></appbar>
-  <card>
-    <h3>New alarm</h3>
-    <datetime-picker label="Time" mode="time" [value]="draftTime" (change)="pickDraftTime($event)"></datetime-picker>
-    <input label="Label" placeholder="What is it for" [(ngModel)]="draftLabel">
-    <button (click)="saveAlarm()">Save alarm</button>
-  </card>
-  <card *ngFor="let alarm of alarms">
-    <section class="row">
-      <section class="grow">
-        <p class="time">{{ timeOf(alarm.time) }}</p>
-        <p class="muted">{{ alarm.label }}</p>
+  <section *ngIf="alarm.ringing">
+    <section class="ring-band">
+      <p class="ring-label">ALARM</p>
+      <p class="ring-time">{{ ringLabel }}</p>
+      <p class="ring-title">{{ alarm.title }}</p>
+      <section class="ring-actions">
+        <button color="danger" (click)="stop()">Stop</button>
+        <button color="neutral" (click)="snooze()">Snooze 5 min</button>
       </section>
-      <switch [checked]="alarm.on" (change)="toggle(alarm, $event)"></switch>
-      <button variant="text" (click)="remove(alarm)">Delete</button>
     </section>
-  </card>
-  <p class="foot" *ngIf="alarms.length === 0">No alarms. Set the first one above.</p>
+  </section>
+  <section *ngIf="!alarm.ringing">
+    <section class="band">
+      <section class="band-top">
+        <p class="eyebrow">ALARM</p>
+        <switch color="success" [checked]="draftEnabled" (change)="onSwitch($event)"></switch>
+      </section>
+      <p class="band-time">{{ timeLabel }}</p>
+      <p class="band-sub">{{ bandSub }}</p>
+    </section>
+    <card class="settings-card">
+      <datetime-picker label="When" mode="time" [value]="draftTime" (change)="setTime($event)"></datetime-picker>
+      <section class="set-row" (click)="openRepeat()">
+        <section class="set-ic"><icon name="calendar" color="primary"></icon></section>
+        <section class="set-main">
+          <p class="set-label">Repeat</p>
+          <p class="set-value">{{ daysLabel }}</p>
+        </section>
+        <section class="set-chev"><icon name="chevron-right" color="primary"></icon></section>
+      </section>
+      <input label="Alarm title" placeholder="Wake up" [(ngModel)]="titleDraft" (change)="applyTitle($event)">
+      <p *ngIf="titleDraft.length > 40">{{ 50 - titleDraft.length }} characters left.</p>
+      <button *ngIf="dirty" (click)="save()">Save alarm</button>
+    </card>
+    <p class="note">It rings on this page while the app is open, with vibration.</p>
+  </section>
+  <dialog [open]="repeatOpen" (close)="closeRepeat()" title="Repeat">
+    <section *ngFor="let r of dayRows" class="day-row" (click)="toggleDay(r.d)">
+      <p class="day-name">{{ r.name }}</p>
+      <section class="check" [class.check-done]="r.on">
+        <icon *ngIf="r.on" name="check" color="onPrimary"></icon>
+      </section>
+    </section>
+    <actions>
+      <button (click)="closeRepeat()">Done</button>
+    </actions>
+  </dialog>
 </section>
 `;
-
 
 /** A package.json name from a directory name: lowercase, npm-safe. */
 function packageNameOf(dirName: string): string {
@@ -703,6 +1562,7 @@ function initApp(dirArg: string): void {
       '@rangular-framework/ui': checkout
         ? fileDepOf(appDir, path.join(repoRoot, 'packages', 'ui'))
         : `^${cliVersion(repoRoot, checkout)}`,
+      '@react-native-async-storage/async-storage': '2.2.0',
       expo: '~58.1.1',
       'expo-document-picker': '~58.0.5',
       'expo-haptics': '~58.0.8',
@@ -715,6 +1575,7 @@ function initApp(dirArg: string): void {
     },
     devDependencies: {
       '@babel/core': '^7.25.2',
+      '@types/react': '~19.3.0',
       'babel-preset-expo': '~58.0.0',
       typescript: '~6.0.3',
     },
@@ -787,10 +1648,13 @@ export default function App() {
   write(path.join('src', 'samples.component.html'), SAMPLES_HTML);
   write(path.join('src', 'todo-sample.component.ts'), TODO_SAMPLE_TS);
   write(path.join('src', 'todo-sample.component.html'), TODO_SAMPLE_HTML);
+  write(path.join('src', 'todo.service.ts'), TODO_SERVICE_TS);
   write(path.join('src', 'iot-sample.component.ts'), IOT_SAMPLE_TS);
   write(path.join('src', 'iot-sample.component.html'), IOT_SAMPLE_HTML);
+  write(path.join('src', 'iot.service.ts'), IOT_SERVICE_TS);
   write(path.join('src', 'alarm-sample.component.ts'), ALARM_SAMPLE_TS);
   write(path.join('src', 'alarm-sample.component.html'), ALARM_SAMPLE_HTML);
+  write(path.join('src', 'alarm.service.ts'), ALARM_SERVICE_TS);
   write('.gitignore', 'node_modules\n.expo\ndist\n');
 
   // Compile the starter now, with the real compiler, so src/AppRoot.tsx
@@ -915,7 +1779,7 @@ Angular-style components in \`src/\`; the Rangular compiler turns them
 into React Native code, and Expo runs the result.
 
 Write Angular, Ship React Native.
-The vibe coding first framework for iOS and Android apps.
+The first framework built for vibe coding, for iOS and Android apps.
 Built for AI-driven software factories with rigorous verification at every step.
 Structured like Angular. Compiled light like React Native.
 

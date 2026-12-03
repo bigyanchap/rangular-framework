@@ -1337,10 +1337,19 @@ export function renderPreview(component: ComponentInfo, ast: TemplateRoot, data:
         const stopCss = (v: string | undefined, fallback: string): string =>
           v === undefined ? fallback : v.startsWith('#') ? v : `var(--role-${kebabRole(v)})`;
         const from = el.attrs['from'], via = el.attrs['via'], to = el.attrs['to'];
+        const bg = `background: linear-gradient(115deg, ${stopCss(from, t.colors.gradientFrom)}, ${stopCss(via, t.colors.gradientVia)} 52%, ${stopCss(to, t.colors.gradientTo)});`;
+        if (el.booleanAttrs.includes('bleed') && screenDepth > 0) {
+          // Full bleed (full-bleed round, 2026-12-03): the fill
+          // leaves the surface and covers the whole screen (the
+          // .screen box is position:relative), and the children
+          // render in a plain container floating on the wash.
+          // Outside a screen the gradient keeps its surface, the
+          // same fallback the app makes.
+          return `<div class="gradient-bleed-fill" style="${bg}"></div><div class="gradient-bleed"${dirStyle}>${inner}</div>`;
+        }
         if (from === undefined && via === undefined && to === undefined) {
           return `<div class="gradient"${dirStyle}>${inner}</div>`;
         }
-        const bg = `background: linear-gradient(115deg, ${stopCss(from, t.colors.gradientFrom)}, ${stopCss(via, t.colors.gradientVia)} 52%, ${stopCss(to, t.colors.gradientTo)});`;
         const styleAttr = dirStyle ? dirStyle.replace('style="', `style="${bg} `) : ` style="${bg}"`;
         return `<div class="gradient"${styleAttr}>${inner}</div>`;
       }
@@ -1662,6 +1671,11 @@ export function renderPreview(component: ComponentInfo, ast: TemplateRoot, data:
   .appbar-children { margin-top: ${t.spacing.sm}px; }
   .appbar-action { display: inline-flex; }
   .gradient { background: linear-gradient(115deg, ${t.colors.gradientFrom}, ${t.colors.gradientVia} 52%, ${t.colors.gradientTo}); color: var(--on-primary); --text: var(--on-primary); --text-muted: var(--on-primary); border-radius: ${t.radius.lg}px; padding: ${t.spacing.md}px; display: flex; flex-direction: column; gap: ${t.spacing.sm}px; }
+  /* Full bleed (full-bleed round, 2026-12-03): the fill covers
+     the whole .screen box, padding and safe strips included; the
+     children float on it in a plain container. */
+  .gradient-bleed-fill { position: absolute; inset: 0; }
+  .gradient-bleed { position: relative; display: flex; flex-direction: column; gap: ${t.spacing.sm}px; color: var(--on-primary); --text: var(--on-primary); --text-muted: var(--on-primary); }
   .section-head { display: flex; align-items: center; gap: ${t.spacing.sm}px; }
   .section-bar { width: 4px; height: 20px; border-radius: 2px; background: linear-gradient(180deg, ${t.colors.gradientVia}, ${t.colors.gradientTo}); flex: 0 0 4px; }
   .section-title { flex: 1; font-size: ${t.typography.title.fontSize}px; font-weight: 700; }
@@ -6866,7 +6880,19 @@ function __buildCore(el, scope, path, form) {
       return [f];
     }
     case 'header': return wrap('header', 'stack');
-    case 'gradient': return wrap('div', 'gradient');
+    case 'gradient': {
+      // Full bleed: the fill covers the whole screen box and the
+      // children float on it, the static renderer's shape. Outside
+      // a screen the gradient keeps its surface.
+      if (el.booleanAttrs.indexOf('bleed') >= 0 && __screenDepth > 0) {
+        var gstop = function (v, role) { return !v ? 'var(--role-' + role + ')' : (v.charAt(0) === '#' ? v : 'var(--role-' + v.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase() + ')'); };
+        var gfill = document.createElement('div');
+        gfill.className = 'gradient-bleed-fill';
+        gfill.style.background = 'linear-gradient(115deg, ' + gstop(__attr(el, 'from', scope), 'gradient-from') + ', ' + gstop(__attr(el, 'via', scope), 'gradient-via') + ' 52%, ' + gstop(__attr(el, 'to', scope), 'gradient-to') + ')';
+        return [gfill].concat(wrap('div', 'gradient-bleed'));
+      }
+      return wrap('div', 'gradient');
+    }
     case 'section': {
       var secLabel = __attr(el, 'label', scope);
       if (!secLabel) { var secWrap = wrap('section', 'stack'); __attachEvents(secWrap[0], el, scope); return secWrap; }

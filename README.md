@@ -6,12 +6,12 @@
 
 **Write Angular, Ship React Native.**
 
-The vibe coding first framework for mobile apps. **Built for
+The first framework built for vibe coding, for iOS and Android apps. **Built for
 AI-driven software factories with rigorous verification at every
 step.** **Structured like Angular. Compiled light like React
 Native.**
 
-**Current version: 1.1.1** (the four packages on npm under
+**Current version: 1.1.2** (the four packages on npm under
 @rangular-framework: cli, compiler, runtime, ui).
 
 **What you can count on**

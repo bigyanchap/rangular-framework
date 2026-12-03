@@ -1171,7 +1171,7 @@ function ButtonFill({ stops, radius }: any) {
  * must. This is the banner an app shell opens with, the header
  * band of a drawer, a highlighted card.
  */
-export function RgGradient({ children, style, from, via, to }: any) {
+export function RgGradient({ children, style, from, via, to, bleed }: any) {
   const t = useRgTheme();
   const styles = stylesFor(t);
   const onGradient: Theme = {
@@ -1194,6 +1194,22 @@ export function RgGradient({ children, style, from, via, to }: any) {
         to: gradientStop(to, t.colors) ?? t.colors.gradientTo,
       }
     : undefined;
+  // Full bleed (full-bleed round, 2026-12-03): with `bleed`, the
+  // fill leaves this surface and registers in the screen's
+  // backdrop slot, so the wash covers the whole screen, safe
+  // areas included, and the children render in a plain container
+  // in the scroll, floating on the wash. With no screen above,
+  // the gradient keeps its in-flow surface below.
+  const fill = bleed ? <GradientFill stops={stops} /> : null;
+  const fillKey = stops ? `gradient:${stops.from}|${stops.via}|${stops.to}` : 'gradient:theme';
+  const inBackdrop = useRgBackdrop(fill, !!bleed, fillKey);
+  if (bleed && inBackdrop) {
+    return (
+      <RgThemeContext.Provider value={onGradient}>
+        <View style={style}>{children}</View>
+      </RgThemeContext.Provider>
+    );
+  }
   return (
     <View style={[styles.gradient, style]}>
       <GradientFill stops={stops} />
@@ -1352,6 +1368,37 @@ function useRgBottom(tree: React.ReactNode): boolean {
   return slot !== null;
 }
 
+/**
+ * The backdrop slot (full-bleed round, 2026-12-03): the screen
+ * lends a page that declares a bleeding gradient a layer behind
+ * everything, covering the whole screen including the safe-area
+ * strips, the same lending pattern as the header and bottom
+ * slots. A gradient with `bleed` registers its fill here instead
+ * of drawing a rounded surface in the scroll, so the wash runs
+ * edge to edge, top to bottom and left to right, and the page's
+ * own blocks float on it. Registration is keyed on the fill's
+ * content, like the bottom slot. A gradient with no screen above
+ * it keeps its in-flow surface, the pinned bar's fallback rule.
+ */
+const RgBackdropSlotContext = createContext<{
+  register: (key: string, node: React.ReactNode) => void;
+  clear: (key: string) => void;
+} | null>(null);
+
+function useRgBackdrop(tree: React.ReactNode, active: boolean, keyHint?: string): boolean {
+  const slot = useContext(RgBackdropSlotContext);
+  // The fill is one component element whose props are an object,
+  // so the content key cannot see the stops; the caller passes a
+  // key built from them, so a theme change re-registers the fill.
+  const key = keyHint ?? (tree ? overlayKeyOf(tree) : '');
+  useLayoutEffect(() => {
+    if (!slot || !active || !tree) return;
+    slot.register(key, tree);
+    return () => slot.clear(key);
+  });
+  return slot !== null;
+}
+
 // The scroll fade (Option A round, 2026-11-17; gradient form,
 // phone round, 2026-11-18): content melts out under a pinned bar
 // through one SVG linear gradient of the header's colour. The
@@ -1473,6 +1520,25 @@ function RgScreenBody({ children, style, theme: mode, refreshing, onRefresh, onE
       if (bottomKeyRef.current === key) {
         bottomKeyRef.current = null;
         setBottomNode(null);
+      }
+    },
+  }).current;
+  // The backdrop slot state, the bottom slot's twin: a bleeding
+  // gradient registers its fill, and the screen draws it behind
+  // everything, the first layer inside the root view.
+  const [backdropNode, setBackdropNode] = useState<React.ReactNode>(null);
+  const backdropKeyRef = useRef<string | null>(null);
+  const backdropSlot = useRef({
+    register: (key: string, node: React.ReactNode) => {
+      if (backdropKeyRef.current !== key) {
+        backdropKeyRef.current = key;
+        setBackdropNode(node);
+      }
+    },
+    clear: (key: string) => {
+      if (backdropKeyRef.current === key) {
+        backdropKeyRef.current = null;
+        setBackdropNode(null);
       }
     },
   }).current;
@@ -1768,6 +1834,8 @@ function RgScreenBody({ children, style, theme: mode, refreshing, onRefresh, onE
         <RgOverlaySlotContext.Provider value={overlaySlot}>
         <RgBottomSlotContext.Provider value={bottomSlot}>
         <RgHeaderSlotContext.Provider value={headerSlot}>
+        <RgBackdropSlotContext.Provider value={backdropSlot}>
+          {backdropNode}
           {headerWash ? (
             <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 170 }}>
               <SoftFill />
@@ -1873,6 +1941,7 @@ function RgScreenBody({ children, style, theme: mode, refreshing, onRefresh, onE
               </View>
             </RgOverlayLiftContext.Provider>
           ) : null}
+        </RgBackdropSlotContext.Provider>
         </RgHeaderSlotContext.Provider>
         </RgBottomSlotContext.Provider>
         </RgOverlaySlotContext.Provider>

@@ -36,9 +36,9 @@ export default function GradientShell() {
           <RgText variant="heading">Write Angular. Run native.</RgText>
           <RgText variant="bodyLarge">One gradient surface, the brand band of the shell.</RgText>
         </RgGradient>
-        <RgGradient from="#fbcfe8" via="#c7d2fe" to="#bae6fd">
-          <RgText variant="heading" style={styles.dawnTitle}>Dawn, in three stops.</RgText>
-          <RgText variant="bodyLarge" style={styles.dawnSub}>A gradient can carry its own colours: from, via and to, each a hex colour or a colour role name.</RgText>
+        <RgGradient from="#fbcfe8" via="#c7d2fe" to="#bae6fd" bleed>
+          <RgText variant="heading" style={styles.dawnTitle}>Dawn, in three stops, wall to wall.</RgText>
+          <RgText variant="bodyLarge" style={styles.dawnSub}>A gradient can carry its own colours: from, via and to, each a hex colour or a colour role name. With bleed, this one's fill covers the whole screen behind everything on the page.</RgText>
         </RgGradient>
         <RgSection label="Your bookmarks" meta="1 saved">
           <RgRow avatarText="4" title="Buttons and events" subtitle="Tap, count, toast" avatar actionIcon={(savedFirst ? 'bookmark' : 'bookmark-outline')} onAction={() => toggleFirst()} />

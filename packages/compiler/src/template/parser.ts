@@ -67,12 +67,105 @@ export function parseTemplate(source: string): ParseResult {
     const at = pos();
     let raw = '';
     while (!eof() && source[i] !== '<') raw += advance(1);
-    // Pure layout whitespace between elements is not content.
-    if (raw.trim() === '') return undefined;
-    const leadingWs = raw.length - raw.trimStart().length;
+    if (raw === '') return undefined;
+    // Pure layout whitespace between elements is not content. The
+    // node is still returned, marked wsOnly, so the boundary-space
+    // pass in parseNodes can keep a single space where the
+    // whitespace separates two inline elements inside a text
+    // block; everywhere else the pass drops it, exactly as before.
+    if (raw.trim() === '') {
+      return { type: 'text', parts: [], pos: at, wsOnly: true };
+    }
     const trimmed = raw.trim();
-    void leadingWs;
-    return { type: 'text', parts: splitInterpolation(trimmed, at), pos: at };
+    return {
+      type: 'text',
+      parts: splitInterpolation(trimmed, at),
+      pos: at,
+      leadWs: /^\s/.test(raw),
+      tailWs: /\s$/.test(raw),
+    };
+  }
+
+  // The elements whose children form one text run: a heading, a
+  // paragraph, a label, a code block, a span, a button's label.
+  // Inside these, whitespace at a text run's edge, where the run
+  // touches an element sibling, is a real space the author typed
+  // ("Welcome to <span>Rangular</span>"), and Angular keeps one
+  // space there. Everywhere else (sections, cards, the root),
+  // edge whitespace is layout and is trimmed, as it always was.
+  const TEXT_FLOW_TAGS = new Set(['h1', 'h2', 'h3', 'p', 'label', 'span', 'code', 'button']);
+
+  function finishNodes(nodes: TemplateNode[], parentTag: string | undefined): TemplateNode[] {
+    const textFlow = parentTag !== undefined && TEXT_FLOW_TAGS.has(parentTag);
+    const isWsOnly = (n: TemplateNode): boolean => n.type === 'text' && !!(n as TextNode).wsOnly;
+    const kept: TemplateNode[] = [];
+    for (let idx = 0; idx < nodes.length; idx++) {
+      const node = nodes[idx];
+      if (isWsOnly(node)) {
+        if (textFlow) {
+          const prev = nodes.slice(0, idx).reverse().find((n) => !isWsOnly(n));
+          const next = nodes.slice(idx + 1).find((n) => !isWsOnly(n));
+          if (prev?.type === 'element' && next?.type === 'element') {
+            kept.push({ type: 'text', parts: [{ type: 'static', value: ' ' }], pos: (node as TextNode).pos });
+          }
+        }
+        continue;
+      }
+      kept.push(node);
+    }
+    if (!textFlow) {
+      for (const n of kept) {
+        if (n.type === 'text') {
+          delete (n as TextNode).leadWs;
+          delete (n as TextNode).tailWs;
+          delete (n as TextNode).wsOnly;
+        }
+      }
+      return kept;
+    }
+    // Text runs that ended up adjacent (a dropped comment can
+    // split one run into two) merge back into one; the seam takes
+    // a single space when either side carried whitespace.
+    const merged: TemplateNode[] = [];
+    for (const node of kept) {
+      const last = merged[merged.length - 1];
+      if (last && last.type === 'text' && node.type === 'text') {
+        const a = last as TextNode;
+        const b = node as TextNode;
+        if (a.tailWs || b.leadWs) {
+          const tail = a.parts[a.parts.length - 1];
+          if (tail && tail.type === 'static') tail.value += ' ';
+          else a.parts.push({ type: 'static', value: ' ' });
+        }
+        a.parts.push(...b.parts);
+        a.tailWs = b.tailWs;
+        continue;
+      }
+      merged.push(node);
+    }
+    // The boundary spaces themselves: one space at an edge that
+    // touched an element sibling through whitespace.
+    for (let idx = 0; idx < merged.length; idx++) {
+      const node = merged[idx];
+      if (node.type !== 'text') continue;
+      const text = node as TextNode;
+      const prev = merged[idx - 1];
+      const next = merged[idx + 1];
+      if (text.leadWs && prev?.type === 'element') {
+        const head = text.parts[0];
+        if (head && head.type === 'static') head.value = ' ' + head.value;
+        else text.parts.unshift({ type: 'static', value: ' ' });
+      }
+      if (text.tailWs && next?.type === 'element') {
+        const tail = text.parts[text.parts.length - 1];
+        if (tail && tail.type === 'static') tail.value += ' ';
+        else text.parts.push({ type: 'static', value: ' ' });
+      }
+      delete text.leadWs;
+      delete text.tailWs;
+      delete text.wsOnly;
+    }
+    return merged;
   }
 
   function skipComment(): void {
@@ -186,7 +279,7 @@ export function parseTemplate(source: string): ParseResult {
         if (!eof() && source[i] === '>') advance(1);
         if (untilTag === undefined) {
           diagnostics.push(error('TPL_CLOSE', `Unexpected closing tag </${closing}>`, at.line, at.column, `Remove the stray </${closing}> or add its opening <${closing}> before it`));
-          return nodes;
+          return finishNodes(nodes, untilTag);
         }
         if (closing !== untilTag) {
           diagnostics.push(error(
@@ -198,7 +291,7 @@ export function parseTemplate(source: string): ParseResult {
               : `Close <${untilTag}> with </${untilTag}>, check for a missing or mis-nested closing tag above`,
           ));
         }
-        return nodes;
+        return finishNodes(nodes, untilTag);
       }
       if (source[i] === '<') {
         const el = parseElement();
@@ -211,7 +304,7 @@ export function parseTemplate(source: string): ParseResult {
     if (untilTag !== undefined) {
       diagnostics.push(error('TPL_UNCLOSED', `Element <${untilTag}> is never closed`, openPos.line, openPos.column, `Add the missing closing tag </${untilTag}>`));
     }
-    return nodes;
+    return finishNodes(nodes, untilTag);
   }
 
   const children = parseNodes(undefined, { line: 1, column: 1 });

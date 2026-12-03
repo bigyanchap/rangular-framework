@@ -51,6 +51,16 @@ The scaffolded app must carry caret-range dependencies on the
 framework packages (published mode), and `rangular build` must compile
 its starter. Then remove the scratch app.
 
+The `npx expo start` step above is a gate, not a formality. Start
+the dev server and confirm the app actually loads: scan the QR code
+with Expo Go, or fetch the manifest the server answers with, and see
+the app come up. `npx expo-doctor`, `rangular verify` and
+`npx expo export` do not cover this: none of them boots the dev
+server, so a scaffold that cannot start can pass all three. Version
+1.1.1 shipped exactly that way (the scaffold missed `@types/react`,
+which the dev server demands at start). A release is not verified
+until the server has booted and served the app once.
+
 ## Versioning
 
 All four packages share one version and release together. A
