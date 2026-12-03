@@ -16,6 +16,17 @@ exist, picks between three ways to do one thing, can't tell whether its code
 worked, or reads documentation written as prose for humans when it needed a
 lookup table. This layer removes each failure mode.
 
+One fact about the framework shapes everything below: it is
+structured like Angular and compiled light like React Native. The
+source is organized the Angular way, components with their
+templates and services behind dependency injection, with one
+obvious place for each piece, which is what makes the code
+predictable to write and to read. The compiler then emits plain
+React Native code for exactly the components and services in the
+source, and no Angular framework runtime ships inside the
+generated app, so the bundle stays small and the generated file
+stays readable from top to bottom.
+
 ## The pieces (Stage 2.5)
 
 1. **`AGENTS.md`** at repo root: what Rangular is, repo map, build/test

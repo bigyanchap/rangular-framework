@@ -8,9 +8,10 @@
 
 The vibe coding first framework for mobile apps. **Built for
 AI-driven software factories with rigorous verification at every
-step.**
+step.** **Structured like Angular. Compiled light like React
+Native.**
 
-**Current version: 1.1.0** (the four packages on npm under
+**Current version: 1.1.1** (the four packages on npm under
 @rangular-framework: cli, compiler, runtime, ui).
 
 **What you can count on**
@@ -45,6 +46,14 @@ Rangular compiles it to React Native `.tsx`. The transpiler's target is React
 Native JavaScript/JSX; **Hermes compiles that JavaScript to bytecode itself**,
 so Rangular never emits bytecode, never forks Angular, and never parses
 TypeScript by hand (it uses the official TypeScript compiler API).
+
+Structured like Angular, compiled light like React Native. The
+structure is the Angular way of organizing an app: components with
+their templates, services behind dependency injection, one obvious
+place for each piece. The lightness comes from the compiler: it
+emits plain React Native code for exactly the components and
+services you wrote, and no Angular framework runtime ships inside
+the app, so the bundle the phone downloads and runs stays small.
 
 Polish is a system, not luck: simple blocks compile to pre-polished
 **Rangular Material** primitives driven by design tokens, see

@@ -260,6 +260,7 @@ const WELCOME_HTML = `<section>
       <p class="tag">Write Angular, Ship React Native.</p>
       <p class="line">The vibe coding first framework for iOS and Android apps.</p>
       <p class="line">Built for AI-driven software factories with rigorous verification at every step.</p>
+      <p class="line">Structured like Angular. Compiled light like React Native.</p>
       <button routerLink="/samples">Samples</button>
     </section>
   </gradient>
@@ -702,32 +703,20 @@ function initApp(dirArg: string): void {
       '@rangular-framework/ui': checkout
         ? fileDepOf(appDir, path.join(repoRoot, 'packages', 'ui'))
         : `^${cliVersion(repoRoot, checkout)}`,
-      expo: '~58.0.0',
+      expo: '~58.1.1',
       'expo-document-picker': '~58.0.5',
       'expo-haptics': '~58.0.8',
       'expo-image-picker': '~58.0.10',
       react: '19.3.0',
       'react-native': '0.88.1',
-      'react-native-safe-area-context': '~5.6.0',
+      'react-native-safe-area-context': '~5.11.1',
       'react-native-svg': '15.16.0',
       rxjs: '^7.8.2',
     },
     devDependencies: {
       '@babel/core': '^7.25.2',
       'babel-preset-expo': '~58.0.0',
-      typescript: '~5.9.2',
-    },
-    // Expo's 58.0.x patch family currently resolves fresh to a pair
-    // that cannot run together (@expo/cli 58.0.26 with
-    // @expo/metro-config 58.0.24 crashes on load, reading EXPO_DEBUG
-    // of undefined; proven 2026-11-30). These two pins hold the
-    // combination the tutorial's locked tree runs on, and a fresh
-    // scaffold plus npm install plus an Android export was proven
-    // green with exactly this set. Drop the pins when a later Expo
-    // patch family resolves consistently again.
-    overrides: {
-      '@expo/cli': '58.1.20',
-      '@expo/metro-config': '58.0.22',
+      typescript: '~6.0.3',
     },
   }, null, 2) + '\n');
   write('app.json', JSON.stringify({
@@ -924,6 +913,11 @@ catches each one.
 A real Expo app scaffolded by the Rangular framework (Stage 12). You write
 Angular-style components in \`src/\`; the Rangular compiler turns them
 into React Native code, and Expo runs the result.
+
+Write Angular, Ship React Native.
+The vibe coding first framework for iOS and Android apps.
+Built for AI-driven software factories with rigorous verification at every step.
+Structured like Angular. Compiled light like React Native.
 
 ## Run it on a phone
 

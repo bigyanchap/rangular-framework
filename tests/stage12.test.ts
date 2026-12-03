@@ -575,20 +575,26 @@ test('scaffold: init --app at an explicit path writes a real Expo app around gen
   assert.ok(run.stdout.includes('3. npx expo start'), 'step 3 is npx expo start');
   const pkg = JSON.parse(fs.readFileSync(path.join(appDir, 'package.json'), 'utf8'));
   assert.equal(pkg.name, 'my-app');
-  assert.equal(pkg.dependencies['expo'], '~58.0.0');
+  assert.equal(pkg.dependencies['expo'], '~58.1.1');
   assert.equal(pkg.dependencies['react'], '19.3.0');
   assert.equal(pkg.dependencies['react-native'], '0.88.1');
   assert.equal(pkg.dependencies['react-native-svg'], '15.16.0');
   assert.equal(pkg.dependencies['expo-image-picker'], '~58.0.10');
   assert.equal(pkg.dependencies['expo-document-picker'], '~58.0.5');
   assert.equal(pkg.devDependencies['babel-preset-expo'], '~58.0.0');
-  // The scaffold pins the two Expo packages whose fresh resolution
-  // is currently inconsistent in the 58.0.x patch family; the pins
-  // hold the proven pair (see the scaffold comment in cli.ts).
-  assert.deepEqual(pkg.overrides, {
-    '@expo/cli': '58.1.20',
-    '@expo/metro-config': '58.0.22',
-  });
+  // The three specs expo-doctor checks against the installed SDK
+  // (expo itself, react-native-safe-area-context, typescript) are
+  // pinned here as literal expectations: if the scaffold's specs
+  // drift from the SDK's expected line, this test is the tripwire
+  // that says so, and the fix is a scaffold alignment round.
+  assert.equal(pkg.dependencies['react-native-safe-area-context'], '~5.11.1');
+  assert.equal(pkg.devDependencies['typescript'], '~6.0.3');
+  // The scaffold carries no overrides. The 2026-11-30 pins on
+  // @expo/cli and @expo/metro-config were dropped in the 1.1.1
+  // alignment round: a fresh install now resolves a pair that
+  // loads and bundles (proven by an Android export), and doctor
+  // passes its overridden-dependencies check.
+  assert.equal(pkg.overrides, undefined);
   for (const dep of ['@rangular-framework/ui', '@rangular-framework/runtime']) {
     const spec = pkg.dependencies[dep] as string;
     assert.ok(spec.startsWith('file:'), `${dep} is a file: dependency`);
@@ -610,6 +616,13 @@ test('scaffold: init --app at an explicit path writes a real Expo app around gen
   assert.ok(appRoot.includes('Welcome to'), 'AppRoot.tsx is the starter, compiled');
   assert.ok(appRoot.includes('from="#fbcfe8"'), 'the welcome page carries the dawn gradient stops');
   assert.ok(appRoot.includes('Samples'), 'the welcome page routes to the samples');
+  assert.ok(appRoot.includes('Structured like Angular. Compiled light like React Native.'),
+    'the welcome page carries the fourth positioning line');
+  const appReadme = fs.readFileSync(path.join(appDir, 'README.md'), 'utf8');
+  assert.ok(appReadme.includes('Write Angular, Ship React Native.'),
+    'the app README carries the positioning stack');
+  assert.ok(appReadme.includes('Structured like Angular. Compiled light like React Native.'),
+    'the app README carries the fourth positioning line');
   assert.ok(appRoot.includes('Todo list'), 'the todo sample is compiled into the root');
   assert.ok(appRoot.includes('Internet of Things Sample'), 'the iot sample is compiled into the root');
   assert.ok(appRoot.includes('Save alarm'), 'the alarm sample is compiled into the root');
