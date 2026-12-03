@@ -1,6 +1,6 @@
 {
   "name": "rangular-framework",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "tags": [
     {
       "tag": "div",
@@ -503,6 +503,18 @@
         },
         {
           "name": "style",
+          "type": "any"
+        },
+        {
+          "name": "from",
+          "type": "any"
+        },
+        {
+          "name": "via",
+          "type": "any"
+        },
+        {
+          "name": "to",
           "type": "any"
         }
       ]
@@ -2967,6 +2979,10 @@
     {
       "code": "GEN_SWITCH_COLOR",
       "meaning": "A <switch> color is not one of the two colour roles (primary, success); the switch keeps the primary colour."
+    },
+    {
+      "code": "GEN_GRADIENT_STOP",
+      "meaning": "A <gradient> stop (from, via, to) is not a hex colour or a colour role name; the stop was dropped and the theme gradient stop is used instead."
     },
     {
       "code": "GEN_CHART_TYPE",

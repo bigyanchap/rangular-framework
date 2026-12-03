@@ -48,7 +48,14 @@
           "fontWeight": 700
         }
       },
-      "styles": {}
+      "styles": {
+        "dawn-sub": {
+          "color": "#3c4043"
+        },
+        "dawn-title": {
+          "color": "#1f1f1f"
+        }
+      }
     },
     "dark": {
       "roles": {
@@ -97,7 +104,14 @@
           "fontWeight": 700
         }
       },
-      "styles": {}
+      "styles": {
+        "dawn-sub": {
+          "color": "#3c4043"
+        },
+        "dawn-title": {
+          "color": "#1f1f1f"
+        }
+      }
     }
   }
 }

@@ -123,3 +123,15 @@ export class AppComponent {
   assert.equal(payload.ok, true);
   assert.ok(fs.readFileSync(out, 'utf8').includes('RgScreen'), 'the compiled output uses the primitives');
 });
+
+test('version sweep: the reader-facing files state the current version and carry no stale 0.1.2', () => {
+  const version = cliPkg.version as string;
+  const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+  const llms = fs.readFileSync(path.join(ROOT, 'llms.txt'), 'utf8');
+  assert.ok(readme.includes(`Current version: ${version}`), 'README.md states the current version near the top');
+  assert.ok(llms.includes(`Current version: ${version}`), 'llms.txt states the current version');
+  assert.ok(!readme.includes('0.1.2'), 'README.md carries no stale 0.1.2');
+  assert.ok(!llms.includes('0.1.2'), 'llms.txt carries no stale 0.1.2');
+  const design = fs.readFileSync(path.join(ROOT, 'RANGULAR_SYSTEM_DESIGN.md'), 'utf8');
+  assert.ok(design.includes(`version ${version}`), 'the system design states the current version');
+});

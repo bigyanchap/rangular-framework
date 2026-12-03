@@ -1329,7 +1329,21 @@ export function renderPreview(component: ComponentInfo, ast: TemplateRoot, data:
         return cls ? `<span class="${escapeHtml(cls)}"${dirStyle}>${inner}</span>` : `<span${dirStyle}>${inner}</span>`;
       }
       case 'card': return `<section class="card"${dirStyle}>${inner}</section>`;
-      case 'gradient': return `<div class="gradient"${dirStyle}>${inner}</div>`;
+      case 'gradient': {
+        // Custom stops (the dawn wash round): from, via and to as
+        // hex colours or colour role names paint the same gradient
+        // RgGradient draws in the app; an absent stop falls back to
+        // the theme stop, stop by stop.
+        const stopCss = (v: string | undefined, fallback: string): string =>
+          v === undefined ? fallback : v.startsWith('#') ? v : `var(--role-${kebabRole(v)})`;
+        const from = el.attrs['from'], via = el.attrs['via'], to = el.attrs['to'];
+        if (from === undefined && via === undefined && to === undefined) {
+          return `<div class="gradient"${dirStyle}>${inner}</div>`;
+        }
+        const bg = `background: linear-gradient(115deg, ${stopCss(from, t.colors.gradientFrom)}, ${stopCss(via, t.colors.gradientVia)} 52%, ${stopCss(to, t.colors.gradientTo)});`;
+        const styleAttr = dirStyle ? dirStyle.replace('style="', `style="${bg} `) : ` style="${bg}"`;
+        return `<div class="gradient"${styleAttr}>${inner}</div>`;
+      }
       case 'sheet': {
         const open = rawBound(el, 'open', scope);
         if (open !== undefined && !truthy(open)) return '';

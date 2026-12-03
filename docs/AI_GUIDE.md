@@ -1113,11 +1113,14 @@ See `examples/mailbox-pro/` and its recipe card.
   `#0b57d0`, `primaryContainer` is the light tint `#e8f0fe`,
   `success` is the Gmail green `#34a853`, and the brand gradient
   stops are blue (`#0849ad`, `#0b57d0`, `#4285f4`) in both themes.
-  The starter component is composed in the language (a gradient
-  band, a tint icon circle, a count pill, a success switch), and
-  `examples/dressed/` is the language recipe card: the patterns
-  are composition, plain sections and styles over the tokens, not
-  new primitives.
+  The scaffolded starter is a small routed app composed in the
+  language: a welcome page (the logo brand mark over a dawn
+  gradient carrying its own stops, a white panel, the
+  positioning lines, a Samples button), a samples list, and
+  three sample apps (todo list, internet of things, alarm), each
+  its own component, template and styles. `examples/dressed/` is
+  the design language recipe card: the patterns are composition,
+  plain sections and styles over the tokens, not new primitives.
   **`rangular init <name> --app`** scaffolds a real Expo app. A bare
   name (no path separators) creates the app at
   `<repoRoot>/apps/<name>` inside the Rangular checkout the CLI
@@ -1387,7 +1390,13 @@ stand out from their rows.
   shared SVG fill layer, also used by the gradient app bar and
   the section header bar), whose children read as on-primary
   content through a derived theme that swaps the text roles to
-  the on-primary colour.
+  the on-primary colour. A gradient can carry its own stops:
+  `from`, `via` and `to`, each a hex colour or a colour role
+  name, replace the theme stops stop by stop (a bound stop
+  resolves against the theme at runtime). A static stop that is
+  neither hex nor a role is a `GEN_GRADIENT_STOP` error. Text on
+  a light wash needs its own colours: style it explicitly, the
+  way the gradient-shell example styles its dawn band.
 
 - **The gradient pinned app bar.** `<appbar tone="gradient">`
   turns the pill into a full width gradient band with light

@@ -8,6 +8,7 @@ import { compileComponent } from '../packages/compiler/src/compile';
 import { parsePrimitives } from '../packages/compiler/src/catalog';
 import { TAG_MAP } from '../packages/compiler/src/codegen/generate';
 import { ELEMENT_PROPS } from '../packages/compiler/src/propTable';
+import { renderPreview } from '../packages/compiler/src/preview/renderPreview';
 
 // Verification fortification (2026-11-26): the checks that keep a
 // vibe-coded app honest. A handler naming a missing method and a prop
@@ -599,4 +600,38 @@ test('GEN_FIELD_REREAD reaches one level into a helper the method calls', () => 
   assert.equal(split.diagnostics.some((d) => d.code === 'GEN_FIELD_REREAD'), true, JSON.stringify(split.diagnostics));
   const clean = compile('<p>{{ n }}</p>', 'n = 0; go() { this.bump(); this.n = 1; } bump() { const m = this.n; this.n = m + 1; }');
   assert.equal(clean.diagnostics.some((d) => d.code === 'GEN_FIELD_REREAD'), false, JSON.stringify(clean.diagnostics));
+});
+
+test('gradient stops: from, via and to reach RgGradient as props, hex and role alike', () => {
+  const result = compile('<gradient from="#fbcfe8" via="accent" to="#bae6fd"><p>Hi</p></gradient>');
+  assert.equal(result.diagnostics.filter((d) => d.severity === 'error').length, 0, JSON.stringify(result.diagnostics));
+  assert.match(result.code!, /<RgGradient[^>]*from="#fbcfe8"/);
+  assert.match(result.code!, /<RgGradient[^>]*via="accent"/);
+  assert.match(result.code!, /<RgGradient[^>]*to="#bae6fd"/);
+});
+
+test('gradient stops: a stop that is neither hex nor a colour role is a GEN_GRADIENT_STOP error and is dropped', () => {
+  const result = compile('<gradient from="sunset"><p>Hi</p></gradient>');
+  const diag = result.diagnostics.find((d) => d.code === 'GEN_GRADIENT_STOP');
+  assert.ok(diag, JSON.stringify(result.diagnostics));
+  assert.equal(diag.severity, 'error');
+  assert.doesNotMatch(result.code!, /from="sunset"/);
+});
+
+test('gradient stops: a stop on any other block is an unknown prop error', () => {
+  const result = compile('<card from="#fbcfe8"><p>Hi</p></card>');
+  assert.ok(result.diagnostics.some((d) => d.code === 'GEN_UNKNOWN_PROP' && d.severity === 'error'), JSON.stringify(result.diagnostics));
+});
+
+test('gradient stops: the preview paints the same stops the app draws', () => {
+  const result = compile('<gradient from="#fbcfe8" via="accent" to="#bae6fd"><p>Hi</p></gradient>');
+  const html = renderPreview(result.component!, result.ast!);
+  assert.match(html, /linear-gradient\(115deg, #fbcfe8, var\(--role-accent\) 52%, #bae6fd\)/);
+});
+
+test('squircle: every borderRadius in the primitives is paired with borderCurve continuous', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'packages', 'ui', 'src', 'primitives.tsx'), 'utf8');
+  const offenders = source.split('\n').filter((line) => /borderRadius: (?!0,)/.test(line) && !line.includes('borderCurve') && !line.includes('styleObj'));
+  assert.deepEqual(offenders, []);
+  assert.ok((source.match(/borderCurve: 'continuous'/g) ?? []).length >= 60);
 });

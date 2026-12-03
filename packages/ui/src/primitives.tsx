@@ -204,7 +204,7 @@ function buildStyles(t: Theme) {
     appbar: {
       flexDirection: 'row', alignItems: 'center', gap: t.spacing.md,
       paddingHorizontal: t.spacing.lg, paddingVertical: 10,
-      backgroundColor: c.surfaceVariant, borderRadius: t.radius.full,
+      backgroundColor: c.surfaceVariant, borderRadius: t.radius.full, borderCurve: 'continuous',
     },
     // Gradient app bar (gradient shell round, 2026-11-17): the bar
     // becomes a full width band, square corners, the brand gradient
@@ -255,13 +255,13 @@ function buildStyles(t: Theme) {
     // the selected tab's icon sits in a primary container pill,
     // the Material 3 navigation bar indicator.
     navItemIconWrapSelected: {
-      backgroundColor: c.primaryContainer, borderRadius: t.radius.full,
+      backgroundColor: c.primaryContainer, borderRadius: t.radius.full, borderCurve: 'continuous',
       paddingHorizontal: 14, paddingVertical: 3,
     },
     // A selected row (Option A round, 2026-11-17): the drawer's
     // current place reads as a filled pill, not a plain row.
     rowSelected: {
-      backgroundColor: c.primaryContainer, borderRadius: t.radius.lg,
+      backgroundColor: c.primaryContainer, borderRadius: t.radius.lg, borderCurve: 'continuous',
     },
     // The search pill's leading button (Option A round,
     // 2026-11-17): a full 44px touch box, not just the glyph, so
@@ -273,7 +273,7 @@ function buildStyles(t: Theme) {
     // section may open with a round solid chip holding an icon
     // instead of the gradient bar, the Gmail section marker.
     sectionChip: {
-      width: 28, height: 28, borderRadius: 14, flexShrink: 0,
+      width: 28, height: 28, borderRadius: 14, borderCurve: 'continuous', flexShrink: 0,
       backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center',
     },
     appbarChildren: { marginTop: t.spacing.sm },
@@ -281,7 +281,7 @@ function buildStyles(t: Theme) {
     // rounded container the brand gradient fills; children sit in a
     // column with the rhythm gap and read as on-primary content.
     gradient: {
-      borderRadius: t.radius.lg, overflow: 'hidden',
+      borderRadius: t.radius.lg, borderCurve: 'continuous', overflow: 'hidden',
       padding: t.spacing.md, gap: t.spacing.sm, flexDirection: 'column',
     },
     // A plain container (section, div, header) is a stack: it stacks
@@ -303,7 +303,7 @@ function buildStyles(t: Theme) {
       flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm,
     },
     sectionBar: {
-      width: 4, height: 20, borderRadius: 2, overflow: 'hidden',
+      width: 4, height: 20, borderRadius: 2, borderCurve: 'continuous', overflow: 'hidden',
       position: 'relative', flexShrink: 0,
     },
     sectionTitle: {
@@ -333,7 +333,7 @@ function buildStyles(t: Theme) {
     appbarTitleCenter: { textAlign: 'center' },
     card: {
       backgroundColor: c.surfaceVariant, borderColor: c.border, borderWidth: 1,
-      borderRadius: t.radius.lg, padding: t.spacing.lg,
+      borderRadius: t.radius.lg, borderCurve: 'continuous', padding: t.spacing.lg,
       // Children stack with the one rhythm gap, so a heading, a
       // paragraph, a button and a counter line inside a card are
       // separated by the same space, the button spanning the card's
@@ -341,7 +341,7 @@ function buildStyles(t: Theme) {
       gap: t.spacing.md,
     },
     button: {
-      backgroundColor: c.primary, borderRadius: t.radius.full,
+      backgroundColor: c.primary, borderRadius: t.radius.full, borderCurve: 'continuous',
       minHeight: 48, paddingHorizontal: t.spacing.xxl,
       alignItems: 'center', justifyContent: 'center',
     },
@@ -361,7 +361,7 @@ function buildStyles(t: Theme) {
     // primary button. No fill, primary coloured label, left aligned,
     // same 48 high touch target.
     buttonText: {
-      backgroundColor: 'transparent', borderRadius: t.radius.full,
+      backgroundColor: 'transparent', borderRadius: t.radius.full, borderCurve: 'continuous',
       minHeight: 48, paddingHorizontal: t.spacing.sm,
       alignItems: 'flex-start', justifyContent: 'center',
     },
@@ -388,7 +388,7 @@ function buildStyles(t: Theme) {
       color: c.textMuted, marginBottom: t.spacing.xs,
     },
     inputField: {
-      borderWidth: 1, borderColor: c.outline, borderRadius: t.radius.sm,
+      borderWidth: 1, borderColor: c.outline, borderRadius: t.radius.sm, borderCurve: 'continuous',
       backgroundColor: c.surface, paddingHorizontal: t.spacing.md, paddingVertical: 10,
       fontSize: t.typography.bodyLarge.fontSize, color: c.text,
     },
@@ -399,7 +399,7 @@ function buildStyles(t: Theme) {
     // apps. The field inside carries no border of its own.
     inputPill: {
       flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm,
-      backgroundColor: c.surfaceVariant, borderRadius: t.radius.full,
+      backgroundColor: c.surfaceVariant, borderRadius: t.radius.full, borderCurve: 'continuous',
       paddingHorizontal: t.spacing.md, minHeight: 48,
       borderWidth: 1, borderColor: c.border,
     },
@@ -418,17 +418,17 @@ function buildStyles(t: Theme) {
     controlLabel: { flex: 1, fontSize: t.typography.body.fontSize, color: c.text },
     controlDisabled: { opacity: 0.38 },
     switchTrack: {
-      width: 52, height: 32, borderRadius: t.radius.full, borderWidth: 2,
+      width: 52, height: 32, borderRadius: t.radius.full, borderCurve: 'continuous', borderWidth: 2,
       justifyContent: 'center', flexShrink: 0,
     },
     switchTrackOff: { backgroundColor: c.surfaceVariant, borderColor: c.outline },
     switchKnob: {
-      width: 24, height: 24, borderRadius: t.radius.full,
+      width: 24, height: 24, borderRadius: t.radius.full, borderCurve: 'continuous',
       backgroundColor: c.onPrimary,
     },
     switchKnobOff: { backgroundColor: c.onSurfaceVariant },
     checkboxBox: {
-      width: 24, height: 24, borderRadius: t.radius.sm, borderWidth: 2,
+      width: 24, height: 24, borderRadius: t.radius.sm, borderCurve: 'continuous', borderWidth: 2,
       borderColor: c.outline, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
     },
     checkboxBoxOn: { backgroundColor: c.primary, borderColor: c.primary },
@@ -436,21 +436,21 @@ function buildStyles(t: Theme) {
       flexDirection: 'row', gap: t.spacing.xs, padding: t.spacing.xs,
       marginTop: t.spacing.sm,
       backgroundColor: c.surfaceVariant, borderColor: c.border, borderWidth: 1,
-      borderRadius: t.radius.full,
+      borderRadius: t.radius.full, borderCurve: 'continuous',
     },
     switcherSegment: {
-      flex: 1, minHeight: 40, borderRadius: t.radius.full,
+      flex: 1, minHeight: 40, borderRadius: t.radius.full, borderCurve: 'continuous',
       paddingHorizontal: t.spacing.md, alignItems: 'center', justifyContent: 'center',
     },
     switcherSegmentSelected: { backgroundColor: c.primaryContainer },
     switcherLabel: { color: c.text, fontSize: t.typography.label.fontSize },
     switcherLabelSelected: { color: c.onPrimaryContainer, fontWeight: '600' },
     radioOuter: {
-      width: 24, height: 24, borderRadius: t.radius.full, borderWidth: 2,
+      width: 24, height: 24, borderRadius: t.radius.full, borderCurve: 'continuous', borderWidth: 2,
       borderColor: c.outline, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
     },
     radioOuterSelected: { borderColor: c.primary },
-    radioDot: { width: 12, height: 12, borderRadius: t.radius.full, backgroundColor: c.primary },
+    radioDot: { width: 12, height: 12, borderRadius: t.radius.full, borderCurve: 'continuous', backgroundColor: c.primary },
     row: {
       // No horizontal padding of its own: a row takes its inset from
       // the container grid (screen padding, a card's padding, a tab
@@ -469,7 +469,7 @@ function buildStyles(t: Theme) {
     rowAction: { padding: t.spacing.xs, flexShrink: 0 },
     fab: {
       position: 'absolute', right: t.spacing.lg, bottom: t.spacing.xxl,
-      backgroundColor: c.primaryContainer, borderRadius: t.radius.lg,
+      backgroundColor: c.primaryContainer, borderRadius: t.radius.lg, borderCurve: 'continuous',
       paddingHorizontal: 18, paddingVertical: 13,
       ...t.elevation.level2,
     },
@@ -498,11 +498,11 @@ function buildStyles(t: Theme) {
       flexDirection: 'column', gap: t.spacing.md,
     },
     sheetHandle: {
-      alignSelf: 'center', width: 36, height: 4, borderRadius: t.radius.full,
+      alignSelf: 'center', width: 36, height: 4, borderRadius: t.radius.full, borderCurve: 'continuous',
       backgroundColor: c.outline, marginBottom: t.spacing.md,
     },
     dialogPanel: {
-      backgroundColor: c.surface, borderRadius: t.radius.xl,
+      backgroundColor: c.surface, borderRadius: t.radius.xl, borderCurve: 'continuous',
       padding: t.spacing.xl, ...t.elevation.level2,
       flexDirection: 'column', gap: t.spacing.md,
     },
@@ -531,7 +531,7 @@ function buildStyles(t: Theme) {
       alignItems: 'center', zIndex: 20,
     },
     snackbar: {
-      backgroundColor: c.toastSurface, borderRadius: t.radius.md,
+      backgroundColor: c.toastSurface, borderRadius: t.radius.md, borderCurve: 'continuous',
       borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.16)',
       paddingHorizontal: t.spacing.lg, paddingVertical: t.spacing.md,
       flexDirection: 'row', alignItems: 'center', gap: t.spacing.md,
@@ -548,7 +548,7 @@ function buildStyles(t: Theme) {
     // scroll horizontally inside the block, the way an editor
     // treats a line as one line.
     code: {
-      backgroundColor: c.codeSurface, borderRadius: t.radius.md,
+      backgroundColor: c.codeSurface, borderRadius: t.radius.md, borderCurve: 'continuous',
     },
     codeText: {
       color: c.codeText,
@@ -561,7 +561,7 @@ function buildStyles(t: Theme) {
     // centred between two hairlines, the iOS arrangement.
     pickerBox: {
       flexDirection: 'row', alignItems: 'center', gap: t.spacing.md,
-      borderWidth: 1, borderColor: c.outline, borderRadius: t.radius.sm,
+      borderWidth: 1, borderColor: c.outline, borderRadius: t.radius.sm, borderCurve: 'continuous',
       backgroundColor: c.surface, paddingHorizontal: t.spacing.md, paddingVertical: 10,
     },
     pickerValue: { flex: 1, fontSize: t.typography.bodyLarge.fontSize, color: c.text },
@@ -592,7 +592,7 @@ function buildStyles(t: Theme) {
     // Badge (Stage 11): one count dot shared by the three hosts
     // (button, row, icon); each host adjusts the offset in place.
     badgeDot: {
-      position: 'absolute', minWidth: 18, height: 18, borderRadius: t.radius.full,
+      position: 'absolute', minWidth: 18, height: 18, borderRadius: t.radius.full, borderCurve: 'continuous',
       backgroundColor: c.error, alignItems: 'center', justifyContent: 'center',
       paddingHorizontal: t.spacing.xs, zIndex: 2,
     },
@@ -603,7 +603,7 @@ function buildStyles(t: Theme) {
     autoPanel: {
       position: 'absolute', left: 0, right: 0, top: '100%', marginTop: t.spacing.xs,
       backgroundColor: c.surface, borderWidth: 1, borderColor: c.border,
-      borderRadius: t.radius.sm, zIndex: 10, ...t.elevation.level2,
+      borderRadius: t.radius.sm, borderCurve: 'continuous', zIndex: 10, ...t.elevation.level2,
     },
     autoOption: { paddingHorizontal: t.spacing.md, paddingVertical: 10 },
     autoOptionText: { fontSize: t.typography.body.fontSize, color: c.text },
@@ -653,20 +653,20 @@ function buildStyles(t: Theme) {
     // thumb, Material slider proportions.
     slider: { paddingVertical: t.spacing.md },
     sliderTrackArea: { height: 24, justifyContent: 'center' },
-    sliderTrack: { height: 4, borderRadius: t.radius.full, backgroundColor: c.surfaceVariant },
-    sliderFill: { position: 'absolute', left: 0, top: 10, height: 4, borderRadius: t.radius.full, backgroundColor: c.primary },
+    sliderTrack: { height: 4, borderRadius: t.radius.full, borderCurve: 'continuous', backgroundColor: c.surfaceVariant },
+    sliderFill: { position: 'absolute', left: 0, top: 10, height: 4, borderRadius: t.radius.full, borderCurve: 'continuous', backgroundColor: c.primary },
     sliderThumb: {
-      position: 'absolute', top: 2, width: 20, height: 20, borderRadius: t.radius.full,
+      position: 'absolute', top: 2, width: 20, height: 20, borderRadius: t.radius.full, borderCurve: 'continuous',
       backgroundColor: c.primary, marginLeft: -10, ...t.elevation.level1,
     },
     sliderDisabled: { opacity: 0.38 },
     // Progress (Stage 11): a 4px determinate bar; the spinner is an
     // SVG arc, sized on the icon scale.
     progressTrack: {
-      height: 4, borderRadius: t.radius.full, backgroundColor: c.surfaceVariant,
+      height: 4, borderRadius: t.radius.full, borderCurve: 'continuous', backgroundColor: c.surfaceVariant,
       marginTop: t.spacing.sm, overflow: 'hidden',
     },
-    progressFill: { height: 4, borderRadius: t.radius.full, backgroundColor: c.primary },
+    progressFill: { height: 4, borderRadius: t.radius.full, borderCurve: 'continuous', backgroundColor: c.primary },
     // Chips (Stage 11): pills in a wrapping row.
     chips: {
       flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm,
@@ -675,7 +675,7 @@ function buildStyles(t: Theme) {
     chip: {
       flexDirection: 'row', alignItems: 'center', gap: t.spacing.xs,
       backgroundColor: c.surfaceVariant, borderWidth: 1, borderColor: c.border,
-      borderRadius: t.radius.full, paddingHorizontal: t.spacing.md, paddingVertical: 6,
+      borderRadius: t.radius.full, borderCurve: 'continuous', paddingHorizontal: t.spacing.md, paddingVertical: 6,
     },
     chipLabel: { fontSize: t.typography.label.fontSize, color: c.text },
     // Stage 14: the components Angular Material ships that Rangular
@@ -688,7 +688,7 @@ function buildStyles(t: Theme) {
       alignItems: 'flex-end', paddingTop: 64, paddingRight: t.spacing.lg, zIndex: 10,
     },
     menuPanel: {
-      backgroundColor: c.surface, borderRadius: t.radius.md,
+      backgroundColor: c.surface, borderRadius: t.radius.md, borderCurve: 'continuous',
       paddingVertical: t.spacing.sm, minWidth: 200, ...t.elevation.level2,
     },
     menuItem: {
@@ -723,7 +723,7 @@ function buildStyles(t: Theme) {
     stepperHeader: { flexDirection: 'row', alignItems: 'flex-start' },
     stepHead: { alignItems: 'center', width: 72 },
     stepCircle: {
-      width: 32, height: 32, borderRadius: t.radius.full,
+      width: 32, height: 32, borderRadius: t.radius.full, borderCurve: 'continuous',
       borderWidth: 1, borderColor: c.outline,
       alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface,
     },
@@ -741,7 +741,7 @@ function buildStyles(t: Theme) {
     gridList: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 },
     gridTileCell: { padding: 4 },
     gridTile: {
-      backgroundColor: c.surfaceVariant, borderRadius: t.radius.lg,
+      backgroundColor: c.surfaceVariant, borderRadius: t.radius.lg, borderCurve: 'continuous',
       padding: t.spacing.md, flex: 1,
     },
     // Tree (Stage 14): node headers in the row rhythm, children
@@ -757,7 +757,7 @@ function buildStyles(t: Theme) {
     tooltipWrap: { position: 'relative' },
     tooltipBubble: {
       position: 'absolute', bottom: '100%', alignSelf: 'flex-start', marginBottom: t.spacing.xs,
-      backgroundColor: c.onSurface, borderRadius: t.radius.sm,
+      backgroundColor: c.onSurface, borderRadius: t.radius.sm, borderCurve: 'continuous',
       paddingHorizontal: t.spacing.md, paddingVertical: t.spacing.xs, zIndex: 20,
     },
     tooltipText: { color: c.background, fontSize: t.typography.caption.fontSize, textAlign: 'center' },
@@ -811,7 +811,7 @@ function buildStyles(t: Theme) {
     otpRow: { flexDirection: 'row', gap: t.spacing.sm },
     otpBox: {
       width: 44, height: 52, borderWidth: 1, borderColor: c.outline,
-      borderRadius: t.radius.sm, backgroundColor: c.surface,
+      borderRadius: t.radius.sm, borderCurve: 'continuous', backgroundColor: c.surface,
       alignItems: 'center', justifyContent: 'center',
     },
     otpBoxActive: { borderColor: c.primary, borderWidth: 2 },
@@ -823,7 +823,7 @@ function buildStyles(t: Theme) {
       backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.outline,
     },
     otpCheck: {
-      width: 38, height: 38, borderRadius: 19, backgroundColor: c.primary,
+      width: 38, height: 38, borderRadius: 19, borderCurve: 'continuous', backgroundColor: c.primary,
       alignItems: 'center', justifyContent: 'center',
     },
     // Carousel (Stage 15): pages plus a dots row.
@@ -831,14 +831,14 @@ function buildStyles(t: Theme) {
       flexDirection: 'row', justifyContent: 'center', gap: t.spacing.xs,
       paddingTop: t.spacing.sm,
     },
-    carouselDot: { width: 8, height: 8, borderRadius: t.radius.full, backgroundColor: c.outline },
+    carouselDot: { width: 8, height: 8, borderRadius: t.radius.full, borderCurve: 'continuous', backgroundColor: c.outline },
     carouselDotActive: { backgroundColor: c.primary },
     // Timeline (Stage 15): a rail column (dot plus connecting
     // line) beside the item body, in the row rhythm.
     timelineItem: { flexDirection: 'row', gap: t.spacing.md },
     timelineRail: { alignItems: 'center', width: 24 },
     timelineDot: {
-      width: 12, height: 12, borderRadius: t.radius.full,
+      width: 12, height: 12, borderRadius: t.radius.full, borderCurve: 'continuous',
       backgroundColor: c.primary, marginTop: 5,
     },
     timelineLine: { flex: 1, width: 2, backgroundColor: c.border, marginTop: t.spacing.xs },
@@ -858,14 +858,14 @@ function buildStyles(t: Theme) {
     // name, with the check disc that confirms the jump below.
     calendarTitlePill: {
       flexDirection: 'row', alignItems: 'center', gap: t.spacing.xs,
-      backgroundColor: c.primaryContainer, borderRadius: 999,
+      backgroundColor: c.primaryContainer, borderRadius: 999, borderCurve: 'continuous',
       paddingHorizontal: t.spacing.md, paddingVertical: t.spacing.xs,
     },
     calendarJumpRow: {
       flexDirection: 'row', justifyContent: 'flex-end', marginTop: t.spacing.sm,
     },
     calendarCheck: {
-      width: 38, height: 38, borderRadius: 19, backgroundColor: c.primary,
+      width: 38, height: 38, borderRadius: 19, borderCurve: 'continuous', backgroundColor: c.primary,
       alignItems: 'center', justifyContent: 'center',
     },
     calendarWeek: { flexDirection: 'row' },
@@ -884,7 +884,7 @@ function buildStyles(t: Theme) {
     calendarDay: { fontSize: t.typography.body.fontSize, color: c.text },
     calendarDayToday: { color: c.primary, fontWeight: '700' },
     calendarDaySelected: {
-      width: 36, height: 36, borderRadius: t.radius.full, backgroundColor: c.primary,
+      width: 36, height: 36, borderRadius: t.radius.full, borderCurve: 'continuous', backgroundColor: c.primary,
       alignItems: 'center', justifyContent: 'center',
     },
     calendarDaySelectedText: { color: c.onPrimary, fontWeight: '600' },
@@ -892,13 +892,13 @@ function buildStyles(t: Theme) {
     // in the screen background colour.
     avatarGroup: { flexDirection: 'row', alignItems: 'center' },
     avatarRing: {
-      borderWidth: 2, borderColor: c.background, borderRadius: t.radius.full,
+      borderWidth: 2, borderColor: c.background, borderRadius: t.radius.full, borderCurve: 'continuous',
     },
     // Empty state (Stage 15): a centred column, the icon in a
     // soft circle, one title, one line, then the action.
     emptyState: { alignItems: 'center', gap: t.spacing.md, paddingVertical: t.spacing.xxxl },
     emptyIconCircle: {
-      width: 72, height: 72, borderRadius: t.radius.full, backgroundColor: c.surfaceVariant,
+      width: 72, height: 72, borderRadius: t.radius.full, borderCurve: 'continuous', backgroundColor: c.surfaceVariant,
       alignItems: 'center', justifyContent: 'center',
     },
     emptyTitle: {
@@ -914,7 +914,7 @@ function buildStyles(t: Theme) {
     // note and an edit bar under it carries the move
     // steppers and Done.
     editorFrame: {
-      borderWidth: 1, borderColor: c.border, borderRadius: t.radius.md,
+      borderWidth: 1, borderColor: c.border, borderRadius: t.radius.md, borderCurve: 'continuous',
       overflow: 'hidden', backgroundColor: c.surface,
     },
     editorHead: {
@@ -923,7 +923,7 @@ function buildStyles(t: Theme) {
     },
     editorChipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.xs },
     editorChip: {
-      paddingHorizontal: t.spacing.sm, paddingVertical: 6, borderRadius: t.radius.sm,
+      paddingHorizontal: t.spacing.sm, paddingVertical: 6, borderRadius: t.radius.sm, borderCurve: 'continuous',
       borderWidth: 1, borderColor: c.border, backgroundColor: c.surface,
     },
     editorChipOn: { backgroundColor: c.primary, borderColor: c.primary },
@@ -931,7 +931,7 @@ function buildStyles(t: Theme) {
     editorChipLabelOn: { color: c.onPrimary },
     editorToolsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.xs, alignItems: 'center' },
     editorTool: {
-      minWidth: 36, height: 36, paddingHorizontal: 6, borderRadius: t.radius.sm,
+      minWidth: 36, height: 36, paddingHorizontal: 6, borderRadius: t.radius.sm, borderCurve: 'continuous',
       borderWidth: 1, borderColor: c.border, backgroundColor: c.surface,
       alignItems: 'center', justifyContent: 'center',
     },
@@ -951,18 +951,18 @@ function buildStyles(t: Theme) {
     editorBody: { padding: t.spacing.sm, gap: 2 },
     edBlockRow: {
       flexDirection: 'row', alignItems: 'flex-start', gap: t.spacing.sm,
-      paddingVertical: 4, paddingHorizontal: t.spacing.xs, borderRadius: t.radius.sm,
+      paddingVertical: 4, paddingHorizontal: t.spacing.xs, borderRadius: t.radius.sm, borderCurve: 'continuous',
     },
     edGutter: { width: 22, textAlign: 'center', color: c.textMuted, fontSize: 15, lineHeight: 22 },
     edCheckRing: {
-      width: 20, height: 20, borderRadius: t.radius.full, borderWidth: 2,
+      width: 20, height: 20, borderRadius: t.radius.full, borderCurve: 'continuous', borderWidth: 2,
       borderColor: CHECKLIST_COLOR, alignItems: 'center', justifyContent: 'center', marginTop: 1,
     },
     edCheckRingDone: { backgroundColor: CHECKLIST_COLOR },
     edTextBase: { flex: 1, fontSize: 15, lineHeight: 22, color: c.text },
     edTitleText: { fontSize: 22, lineHeight: 28, fontWeight: '800' },
     edHeadingText: { fontSize: 17, lineHeight: 24, fontWeight: '700' },
-    edQuoteBar: { width: 3, alignSelf: 'stretch', backgroundColor: c.primary, borderRadius: 2 },
+    edQuoteBar: { width: 3, alignSelf: 'stretch', backgroundColor: c.primary, borderRadius: 2, borderCurve: 'continuous' },
     edQuoteText: { fontStyle: 'italic', color: c.textMuted },
     edDoneText: { color: c.textMuted, textDecorationLine: 'line-through' },
     edPlaceholderText: { color: c.textMuted },
@@ -978,7 +978,7 @@ function buildStyles(t: Theme) {
     edMoveRow: { flexDirection: 'row', gap: 2 },
     edMoveBtn: { width: 28, height: 22, alignItems: 'center', justifyContent: 'center' },
     edDoneBtn: {
-      paddingHorizontal: t.spacing.md, paddingVertical: 6, borderRadius: t.radius.sm,
+      paddingHorizontal: t.spacing.md, paddingVertical: 6, borderRadius: t.radius.sm, borderCurve: 'continuous',
       backgroundColor: c.text,
     },
     edDoneLabel: { color: c.surface, fontWeight: '700', fontSize: t.typography.label.fontSize },
@@ -987,42 +987,42 @@ function buildStyles(t: Theme) {
     lightboxImage: { width: '100%', height: '72%' },
     lightboxClose: {
       position: 'absolute', top: t.spacing.xxl, right: t.spacing.lg, zIndex: 2,
-      backgroundColor: c.surface, borderRadius: t.radius.full, padding: t.spacing.sm,
+      backgroundColor: c.surface, borderRadius: t.radius.full, borderCurve: 'continuous', padding: t.spacing.sm,
     },
     lightboxCaption: { paddingHorizontal: t.spacing.lg, paddingTop: t.spacing.md, alignItems: 'center' },
     // Colour picker (Stage 15): a swatch chip in the field; in
     // the sheet, a row of preset swatches, a saturation and
     // value square beside a hue bar, and the hex row's disc.
     colorSwatchChip: {
-      width: 24, height: 24, borderRadius: t.radius.sm,
+      width: 24, height: 24, borderRadius: t.radius.sm, borderCurve: 'continuous',
       borderWidth: 1, borderColor: c.border,
     },
     swatchRow: { flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm, paddingVertical: t.spacing.sm },
-    swatchDot: { width: 26, height: 26, borderRadius: t.radius.full, borderWidth: 1, borderColor: c.border },
+    swatchDot: { width: 26, height: 26, borderRadius: t.radius.full, borderCurve: 'continuous', borderWidth: 1, borderColor: c.border },
     swatchSelected: { borderColor: c.primary, borderWidth: 3 },
     colorStage: { flexDirection: 'row', gap: t.spacing.md, paddingVertical: t.spacing.sm },
     svSquare: { flex: 1, height: 216, position: 'relative' },
     svClip: {
       position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-      borderRadius: t.radius.md, overflow: 'hidden',
+      borderRadius: t.radius.md, borderCurve: 'continuous', overflow: 'hidden',
     },
     svCursor: {
       position: 'absolute', width: 20, height: 20, marginLeft: -10, marginTop: -10,
-      borderRadius: t.radius.full, borderWidth: 3, borderColor: c.surface,
+      borderRadius: t.radius.full, borderCurve: 'continuous', borderWidth: 3, borderColor: c.surface,
       shadowColor: SV_BLACK, shadowOpacity: 0.35, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 2,
     },
     hueBar: { width: 30, height: 216, position: 'relative' },
     hueClip: {
       position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-      borderRadius: t.radius.full, overflow: 'hidden',
+      borderRadius: t.radius.full, borderCurve: 'continuous', overflow: 'hidden',
     },
     hueThumb: {
       position: 'absolute', left: -4, width: 38, height: 14, marginTop: -7,
-      borderRadius: t.radius.full, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border,
+      borderRadius: t.radius.full, borderCurve: 'continuous', backgroundColor: c.surface, borderWidth: 1, borderColor: c.border,
     },
     colorHexRow: { flexDirection: 'row', alignItems: 'flex-end', gap: t.spacing.md },
     colorDot: {
-      width: 36, height: 36, borderRadius: t.radius.full, borderWidth: 1, borderColor: c.border,
+      width: 36, height: 36, borderRadius: t.radius.full, borderCurve: 'continuous', borderWidth: 1, borderColor: c.border,
       marginBottom: t.spacing.sm,
     },
     // Breadcrumbs (Stage 15): a wrapping row of links joined by
@@ -1067,7 +1067,7 @@ function endReachedScrollHandler(onEndReached?: () => void) {
  * One shared definition: RgGradient, the gradient app bar and the
  * section header bar all draw this same fill.
  */
-function GradientFill() {
+function GradientFill({ stops }: { stops?: { from: string; via: string; to: string } }) {
   const t = useRgTheme();
   const c = t.colors;
   const rawId = React.useId();
@@ -1077,15 +1077,27 @@ function GradientFill() {
       <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
         <Defs>
           <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={c.gradientFrom} />
-            <Stop offset="0.52" stopColor={c.gradientVia} />
-            <Stop offset="1" stopColor={c.gradientTo} />
+            <Stop offset="0" stopColor={stops?.from ?? c.gradientFrom} />
+            <Stop offset="0.52" stopColor={stops?.via ?? c.gradientVia} />
+            <Stop offset="1" stopColor={stops?.to ?? c.gradientTo} />
           </LinearGradient>
         </Defs>
         <Rect x="0" y="0" width="100" height="100" fill={`url(#${id})`} />
       </Svg>
     </View>
   );
+}
+
+/** One gradient stop as a template writes it: a hex colour used as
+ * written, or a colour role name resolved against the theme. An
+ * unresolvable value yields undefined and the caller falls back to
+ * the theme stop; the compiler reports bad static values itself
+ * (GEN_GRADIENT_STOP), so this only guards bound values. */
+function gradientStop(value: any, colors: any): string | undefined {
+  if (typeof value !== 'string' || value.length === 0) return undefined;
+  if (value.startsWith('#')) return value;
+  const resolved = colors[value];
+  return typeof resolved === 'string' ? resolved : undefined;
 }
 
 /**
@@ -1134,7 +1146,7 @@ function ButtonFill({ stops, radius }: any) {
   const rawId = React.useId();
   const id = 'rgbtn' + rawId.replace(/[^a-zA-Z0-9]/g, '');
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius ?? t.radius.full, overflow: 'hidden' }}>
+    <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius ?? t.radius.full, borderCurve: 'continuous', overflow: 'hidden' }}>
       <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
         <Defs>
           <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
@@ -1159,7 +1171,7 @@ function ButtonFill({ stops, radius }: any) {
  * must. This is the banner an app shell opens with, the header
  * band of a drawer, a highlighted card.
  */
-export function RgGradient({ children, style }: any) {
+export function RgGradient({ children, style, from, via, to }: any) {
   const t = useRgTheme();
   const styles = stylesFor(t);
   const onGradient: Theme = {
@@ -1172,9 +1184,19 @@ export function RgGradient({ children, style }: any) {
       onSurfaceVariant: t.colors.onPrimary,
     },
   };
+  // Custom stops (the dawn wash round): from, via and to as hex
+  // colours or colour role names replace the theme's brand stops,
+  // stop by stop; an absent or unresolvable stop keeps the theme's.
+  const stops = (from !== undefined || via !== undefined || to !== undefined)
+    ? {
+        from: gradientStop(from, t.colors) ?? t.colors.gradientFrom,
+        via: gradientStop(via, t.colors) ?? t.colors.gradientVia,
+        to: gradientStop(to, t.colors) ?? t.colors.gradientTo,
+      }
+    : undefined;
   return (
     <View style={[styles.gradient, style]}>
-      <GradientFill />
+      <GradientFill stops={stops} />
       <RgThemeContext.Provider value={onGradient}>
         {children}
       </RgThemeContext.Provider>
@@ -1888,7 +1910,7 @@ export function RgAppbar({ title, search, menu, avatar, onMenu, titleAlign, tone
     </Pressable>
   ) : <RgIcon name="chevron-left" size={24} color={iconRole} />) : null;
   const avatarNode = avatar ? (
-    <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.avatar, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: 28, height: 28, borderRadius: 14, borderCurve: 'continuous', backgroundColor: c.avatar, alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ color: c.onAvatar, fontSize: 12, fontWeight: '600' }}>{String(avatar).charAt(0)}</Text>
     </View>
   ) : null;
@@ -2366,7 +2388,7 @@ export function RgInput({ value, onChangeText, onBlur, onFocus, placeholder, lab
             </Pressable>
           ) : null}
           {avatarText ? (
-            <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: t.colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 32, height: 32, borderRadius: 16, borderCurve: 'continuous', backgroundColor: t.colors.primary, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ color: t.colors.onPrimary, fontSize: 14, fontWeight: '700' }}>{String(avatarText).charAt(0)}</Text>
             </View>
           ) : null}
@@ -2859,7 +2881,7 @@ export function RgRow({ title, subtitle, detail, time, avatar, avatarText, avata
             {icon ? (
         <RgIcon name={icon} size={22} color="textMuted" />
       ) : avatar ? (
-        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: tonePair ? tonePair.bg : c.primary, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 40, height: 40, borderRadius: 20, borderCurve: 'continuous', backgroundColor: tonePair ? tonePair.bg : c.primary, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ color: tonePair ? tonePair.fg : c.onPrimary, fontSize: avatarLabel.length > 2 ? 11 : avatarLabel.length > 1 ? 13 : 16, fontWeight: '600' }}>{avatarLabel}</Text>
         </View>
       ) : null}
@@ -4266,18 +4288,18 @@ export function RgSkeleton({ shape = 'line', width, height, size, style }: any) 
   let dims: Record<string, unknown>;
   if (shape === 'circle') {
     const diameter = Number.isFinite(d) && d > 0 ? d : 40;
-    dims = { width: diameter, height: diameter, borderRadius: t.radius.full };
+    dims = { width: diameter, height: diameter, borderRadius: t.radius.full, borderCurve: 'continuous' };
   } else if (shape === 'block') {
     dims = {
       width: Number.isFinite(w) && w > 0 ? w : '100%',
       height: Number.isFinite(h) && h > 0 ? h : 96,
-      borderRadius: t.radius.lg,
+      borderRadius: t.radius.lg, borderCurve: 'continuous',
     };
   } else {
     dims = {
       width: Number.isFinite(w) && w > 0 ? w : '100%',
       height: Number.isFinite(h) && h > 0 ? h : 14,
-      borderRadius: t.radius.sm,
+      borderRadius: t.radius.sm, borderCurve: 'continuous',
     };
   }
   return <Animated.View style={[styles.skeleton, dims, { opacity: pulse }, style]} />;
@@ -4753,14 +4775,14 @@ export function RgAvatar({ text, src, size, style }: any) {
     return (
       <Image
         source={{ uri: String(src) }}
-        style={[{ width: d, height: d, borderRadius: t.radius.full }, style]}
+        style={[{ width: d, height: d, borderRadius: t.radius.full, borderCurve: 'continuous' }, style]}
       />
     );
   }
   return (
     <View
       style={[{
-        width: d, height: d, borderRadius: t.radius.full, backgroundColor: c.avatar,
+        width: d, height: d, borderRadius: t.radius.full, borderCurve: 'continuous', backgroundColor: c.avatar,
         alignItems: 'center', justifyContent: 'center',
       }, style]}
     >
@@ -4798,7 +4820,7 @@ export function RgAvatarGroup({ max, children, style }: any) {
       {overflow > 0 ? (
         <View
           style={[styles.avatarRing, shown.length > 0 && { marginLeft: -10 }, {
-            width: d, height: d, borderRadius: t.radius.full, backgroundColor: c.surfaceVariant,
+            width: d, height: d, borderRadius: t.radius.full, borderCurve: 'continuous', backgroundColor: c.surfaceVariant,
             alignItems: 'center', justifyContent: 'center',
           }]}
         >

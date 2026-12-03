@@ -56,3 +56,42 @@ All four packages share one version and release together. A
 change to generated code or to the scaffold's dependency shape
 is a breaking change for generated apps and takes at least a
 minor bump while the version is 0.x.
+
+## Every place the version lives (the bump checklist)
+
+A version bump is not done until every spot below names the new
+version. A stale version in a reader-facing file reads as the
+current one to a stranger: version 0.1.2 survived in tutorial
+files long after it stopped being true, and was found in a
+package-lock.json on a test laptop. A guard test in
+tests/publish.test.ts fails when the README or llms.txt does not
+state the package version, or when either still carries 0.1.2.
+
+Framework repo:
+
+- The root package.json and all four packages/*/package.json.
+- The root package-lock.json (run npm install after the bump;
+  it rewrites the lock's version fields).
+- catalog.json (regenerate the catalog after the bump; its
+  version field follows the CLI package).
+- README.md, near the top: the "Current version" line.
+- llms.txt, in the opening paragraph: "Current version: X.Y.Z".
+- RANGULAR_SYSTEM_DESIGN.md: the state line near the top and
+  the closing line.
+
+Tutorial repo (rangular-tutorial):
+
+- vendor/rangular-ui/package.json and
+  vendor/rangular-runtime/package.json, and the vendored source
+  copies refreshed from the framework packages they mirror.
+- The tutorial package-lock.json (run npm install after the
+  vendor bump; it rewrites the recorded vendor versions).
+- The home screen's drawer line naming the framework version
+  (src/home.component.html).
+- The tutorial README's line naming the framework version.
+
+Dated stage-history records (the stage sections of the README,
+the round headings in docs/AI_GUIDE.md, the FAQs) keep the
+version that was current when they were written. They are
+history, not statements of the current version, and stay as
+written.

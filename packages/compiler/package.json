@@ -7,7 +7,7 @@
   "main": "dist/compiler/src/index.js",
   "name": "@rangular-framework/compiler",
   "types": "dist/compiler/src/index.d.ts",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "files": [
     "dist"
   ],

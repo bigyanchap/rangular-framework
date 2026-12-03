@@ -10,10 +10,13 @@ The vibe coding first framework for mobile apps. **Built for
 AI-driven software factories with rigorous verification at every
 step.**
 
+**Current version: 1.1.0** (the four packages on npm under
+@rangular-framework: cli, compiler, runtime, ui).
+
 **What you can count on**
 
 - Mobile Apps Development with AI agents is more deterministic now.
-- Nothing fails silently: 87 coded diagnostics, each with a written fix.
+- Nothing fails silently: 88 coded diagnostics, each with a written fix.
 - A handler that names a missing method is a compile error.
 - A prop that does not exist is a compile error, with the near match named.
 - A state read that would see a stale value is named before it ships.
@@ -925,63 +928,36 @@ tabs, with a regression test.
 
 ## Stage 15: beyond Angular
 
-Version 0.1.2. The stage itself shipped as 0.1.1; 0.1.2 marks the
-file picker dependency fix that on-device testing found the same
-day (both Expo picker packages are required dependencies, and the
-scaffold now writes them into every new app). A second audit (2026-11-13) listed the pieces real
-apps use constantly that Angular itself, core, Material and CDK
-together, never shipped, and that Rangular also lacked: twenty
-items in three tiers, all built in this stage, each with compiler
-support, preview parity in both renderers, tests, an example and a
-recipe card. The tour examples are `examples/feed/` (Tier 1),
-`examples/forms-plus/` (Tier 2) and `examples/insights/` (Tier 3).
+Stage 15 added the pieces real apps use every day that Angular
+itself never shipped: twenty blocks in three groups, each one
+working the same way in the app and in the browser preview.
 
-Tier 1, screen and list patterns. **Bottom navigation**,
-`<bottom-nav [index] (change)>` of `<nav-item icon label>`
-destinations with `routerLink`, `(click)` and `badge` support; the
-screen pins it under the scrolling content. **Pull to refresh**:
-`[refreshing]`, `(refresh)` and `(endReached)` on `<screen>` and
-`<list>`, wired to React Native's RefreshControl and the FlatList
-end callback in the app; the preview shows a spinner row for the
-flag and documented tap cues for the two events, the slider tick
-pattern. **Skeleton** placeholders (`shape` line, block or circle)
-pulse inside any container. **Swipe actions** are
-`<row-action icon color (click)>` declarations inside a row,
-revealed by a gesture in the app and a handle in the preview.
+**Moving around a screen.** A bottom navigation bar for the
+main sections of an app. Pull to refresh on lists, with more
+rows loading as the user reaches the end. Skeleton placeholders
+that hold a screen's shape while its content loads. Swipe
+actions on list rows: slide a row sideways to reveal buttons
+such as Delete.
 
-Tier 2, controls on the Stage 6 contract. The **file and image
-picker** emits `{ name, uri, size, type }` arrays through
-`(change)`; both expo-image-picker and expo-document-picker are
-required dependencies of any app using `@rangular-framework/ui`, because
-Metro resolves the picker's literal requires when the app bundles
-(the scaffold writes both into the app's `package.json`, and Expo
-Go carries both), stated plainly in its recipe card. The **input
-mask** is a `mask` attribute on `<input>` with a three character
-pattern language (`9` digit, `A` letter, `*` any); the masked
-string is the model value. **Rating** is a number in and out with
-icon set stars. **OTP** is one control, one digit string, `length`
-4 to 8. **Carousel** pages its projected children on the stepper's
-index contract.
+**Asking for input.** A file and image picker. An input mask
+that formats a value as the user types, for phone numbers,
+dates and codes. A star rating control. A one-time code field
+(OTP) of 4 to 8 boxes. A carousel that pages through cards or
+images.
 
-Tier 3, display. **Timeline** items on a rail, a **calendar** month
-view as a screen element (not the wheel picker; `[value]` and
-`(change)` carry an ISO day), **avatar** and **avatar-group** with
-a +N overflow, **empty state**, **charts** (bar, line, pie over
-`{ label, value }` points, one small geometry engine shared by the
-app and both previews; scope: one series, no axes, no animation),
-a **rich text editor** whose value is markdown style marked text
-with a Bold, Italic and List toolbar (a marked-up text field with
-helpers, not a WYSIWYG engine, stated plainly in its recipe card),
-**image** (the catalog's first image tag; declared size is the
-contract and the doctor enforces it) with a **lightbox** overlay,
-**masonry** as a `mode` of grid-list (the same tags and tiles,
-dealt into column stacks), a **colour picker** over a shared data
-palette with a custom hex row, and **breadcrumbs** with chevron
-icon separators. Two new diagnostics: `GEN_CHART_TYPE` (error) and
-`GEN_OTP_LENGTH` (warning); declaration nesting covers the new
-groups, and the badge gained a fourth host, the nav item. The
-catalog now stands at 74 tags, 68 primitives and 62 diagnostic
-codes.
+**Showing information.** A timeline. A month calendar. Avatars,
+single or in an overlapping group with a +N overflow. An empty
+state for a list that has nothing in it yet. Simple charts: bar,
+line and pie. A rich text field with Bold, Italic and List.
+Images with a full-screen viewer. A masonry layout that deals
+tiles into columns of different heights. A colour picker.
+Breadcrumbs that show where the user is.
+
+Two limits, stated plainly: charts draw one series, with no
+axes and no animation; and the rich text field stores lightly
+marked-up text, like markdown, rather than acting as a full
+word processor.
+
 
 ## The tutorial round (2026-11-13)
 

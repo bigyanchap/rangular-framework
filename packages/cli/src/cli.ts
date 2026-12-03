@@ -188,62 +188,405 @@ function cliVersion(root: string, checkout: boolean): string {
   return '0.3.1';
 }
 
-const STARTER_TS = `import { Component } from \'@angular/core\';
+const STARTER_TS = `import { Component } from '@angular/core';
 
+/**
+ * The root component: a screen and the router outlet. Every page
+ * of the starter is its own component in src/, named in
+ * app.routes.ts: the welcome page, the samples list, and the
+ * three sample apps (todo list, internet of things, alarm).
+ */
 @Component({
-  selector: \'app-root\',
-  templateUrl: \'./app.component.html\',
+  selector: 'app-root',
+  templateUrl: './app.component.html',
+})
+export class AppComponent {}
+`;
+
+const STARTER_HTML = `<screen>
+  <router-outlet></router-outlet>
+</screen>
+`;
+
+const STARTER_ROUTES_TS = `import { Routes } from '@angular/router';
+import { WelcomeComponent } from './welcome.component';
+import { SamplesComponent } from './samples.component';
+import { TodoSampleComponent } from './todo-sample.component';
+import { IotSampleComponent } from './iot-sample.component';
+import { AlarmSampleComponent } from './alarm-sample.component';
+
+export const routes: Routes = [
+  { path: '', component: WelcomeComponent },
+  { path: 'samples', component: SamplesComponent },
+  { path: 'samples/todo', component: TodoSampleComponent },
+  { path: 'samples/iot', component: IotSampleComponent },
+  { path: 'samples/alarm', component: AlarmSampleComponent },
+  { path: '**', component: WelcomeComponent },
+];
+`;
+
+const WELCOME_TS = `import { Component } from '@angular/core';
+
+/**
+ * The welcome page: the framework logo over the dawn wash, the
+ * positioning lines, and one button into the samples. The wash
+ * is a <gradient> carrying its own stops (from, via, to); the
+ * panel is a plain white section, and every line carries its
+ * own colour, because text on a gradient reads as on-primary
+ * unless a style says otherwise.
+ */
+@Component({
+  selector: 'app-welcome',
+  templateUrl: './welcome.component.html',
   styles: [\`,
-    /* doctor: allow-hex (the starter band colours are the deliberate brand palette) */
-    .band-title { font-size: 20px; font-weight: 700; color: #ffffff; }
-    .band-sub { font-size: 14px; color: #d3e3fd; }
-    .row { flex-direction: row; align-items: center; gap: 12px; }
-    .ic { width: 44px; height: 44px; border-radius: 9999px; background-color: #e8f0fe; align-items: center; justify-content: center; }
-    .grow { flex: 1; }
-    .muted { font-size: 14px; color: #5f6368; }
-    .pill { background-color: #e8f0fe; border-radius: 9999px; padding: 8px; }
-    .pill-text { font-size: 12px; font-weight: 700; color: #0b57d0; }
+    /* doctor: allow-hex (the dawn wash and the panel ink are the deliberate brand palette) */
+    .dawn { padding: 20px; min-height: 720px; }
+    .panel { background-color: #ffffff; border-radius: 20px; padding: 24px; gap: 12px; }
+    .logo-row { align-items: center; }
+    .title { font-size: 32px; font-weight: 700; color: #1f1f1f; text-align: center; }
+    .red { color: #b3261e; }
+    .tag { font-size: 20px; font-weight: 700; color: #1f1f1f; text-align: center; }
+    .line { font-size: 14px; color: #3c4043; text-align: center; }
   \`],
 })
-export class AppComponent {
-  title = \'Welcome to Rangular\';
-  lightOn = true;
-  taps = 0;
+export class WelcomeComponent {}
+`;
 
-  onLight(value: boolean) {
-    this.lightOn = value;
+const WELCOME_HTML = `<section>
+  <gradient class="dawn" from="#fbcfe8" via="#c7d2fe" to="#bae6fd">
+    <section class="panel">
+      <section class="logo-row"><icon name="logo" size="76"></icon></section>
+      <h1 class="title">Welcome to <span class="red">Rangular</span></h1>
+      <p class="tag">Write Angular, Ship React Native.</p>
+      <p class="line">The vibe coding first framework for iOS and Android apps.</p>
+      <p class="line">Built for AI-driven software factories with rigorous verification at every step.</p>
+      <button routerLink="/samples">Samples</button>
+    </section>
+  </gradient>
+</section>
+`;
+
+const SAMPLES_TS = `import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+
+/**
+ * The samples list: three small, complete apps, each on its own
+ * page with its own component, template and styles. Tapping a
+ * card routes to the sample. The dawn band at the top carries
+ * the welcome page's wash into this page.
+ */
+@Component({
+  selector: 'app-samples',
+  templateUrl: './samples.component.html',
+  styles: [\`,
+    /* doctor: allow-hex (the dawn tints are the deliberate brand palette) */
+    .dawn-band { padding: 16px; }
+    .band-line { font-size: 14px; color: #1f1f1f; }
+    .sample-row { flex-direction: row; align-items: flex-start; gap: 12px; }
+    .sample-main { flex: 1; }
+    .sample-ic { width: 44px; height: 44px; border-radius: 9999px; background-color: #fce7f3; align-items: center; justify-content: center; }
+    .sample-chev { width: 28px; height: 28px; border-radius: 9999px; background-color: #e0e7ff; align-items: center; justify-content: center; }
+    .muted { font-size: 14px; color: #5f6368; }
+    .foot { font-size: 14px; color: #5f6368; padding: 16px; }
+  \`],
+})
+export class SamplesComponent {
+  constructor(private router: Router) {}
+
+  goBack() {
+    this.router.navigate(['/']);
   }
 
-  start() {
-    this.taps++;
+  goTodo() {
+    this.router.navigate(['/samples/todo']);
+  }
+
+  goIot() {
+    this.router.navigate(['/samples/iot']);
+  }
+
+  goAlarm() {
+    this.router.navigate(['/samples/alarm']);
   }
 }
 `;
 
-const STARTER_HTML = `<screen>
-  <appbar title="Rangular"></appbar>
-  <gradient>
-    <p class="band-title">{{ title }}</p>
-    <p class="band-sub">You wrote Angular. This screen is React Native.</p>
+const SAMPLES_HTML = `<section>
+  <appbar pin tone="tint" title="Samples" back (back)="goBack()"></appbar>
+  <gradient class="dawn-band" from="#fbcfe8" via="#c7d2fe" to="#bae6fd">
+    <p class="band-line">Small, complete apps, each built with the pieces the framework teaches. Open one and use it.</p>
   </gradient>
-  <card>
-    <section class="row">
-      <section class="ic"><icon name="home" color="primary"></icon></section>
-      <section class="grow">
-        <h3>Your first screen</h3>
-        <p class="muted">It opens dressed. Make it yours.</p>
+  <card (click)="goTodo()">
+    <section class="sample-row">
+      <section class="sample-ic"><icon name="check" color="primary"></icon></section>
+      <section class="sample-main">
+        <h3>Todo list</h3>
+        <p class="muted">A task list with a note for each task. Add what needs doing, tick it off as you go, and watch the day clear.</p>
       </section>
-      <section class="pill"><p class="pill-text">1 screen</p></section>
+      <section class="sample-chev"><icon name="chevron-right" color="primary"></icon></section>
     </section>
-    <section class="row">
-      <p class="grow">Ceiling light</p>
-      <switch color="success" [checked]="lightOn" (change)="onLight($event)"></switch>
-    </section>
-    <button (click)="start()">Get started</button>
-    <p *ngIf="taps > 0">Started {{ taps }} times</p>
   </card>
-</screen>
+  <card (click)="goIot()">
+    <section class="sample-row">
+      <section class="sample-ic"><icon name="home" color="primary"></icon></section>
+      <section class="sample-main">
+        <h3>Internet of Things Sample</h3>
+        <p class="muted">A small smart home that lives in this app: a card for each room and a switch for every device. The switches change this page only. No real device is controlled.</p>
+      </section>
+      <section class="sample-chev"><icon name="chevron-right" color="primary"></icon></section>
+    </section>
+  </card>
+  <card (click)="goAlarm()">
+    <section class="sample-row">
+      <section class="sample-ic"><icon name="schedule" color="primary"></icon></section>
+      <section class="sample-main">
+        <h3>Alarm</h3>
+        <p class="muted">Alarms with a time wheel and a label. Set one, switch it on or off, delete it when it is done. The simple version: no sound, no notification.</p>
+      </section>
+      <section class="sample-chev"><icon name="chevron-right" color="primary"></icon></section>
+    </section>
+  </card>
+  <p class="foot">Every sample on this page was written in Angular style and compiled by Rangular into the React Native app you are holding.</p>
+</section>
 `;
+
+const TODO_SAMPLE_TS = `import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+
+/**
+ * The todo list sample: add a task with a note, tick it off,
+ * delete it. List changes are assignments (a spread on add, a
+ * map on toggle, a filter on delete), the framework's rule for
+ * list state.
+ */
+@Component({
+  selector: 'app-todo-sample',
+  templateUrl: './todo-sample.component.html',
+  styles: [\`,
+    .row { flex-direction: row; align-items: center; gap: 12px; }
+    .grow { flex: 1; }
+    .muted { font-size: 14px; color: #5f6368; }
+    .done-text { color: #5f6368; }
+    .count { font-size: 14px; font-weight: 700; color: #0b57d0; padding: 16px; }
+  \`],
+})
+export class TodoSampleComponent {
+  tasks: { title: string; note: string; done: boolean }[] = [
+    { title: 'Read the framework guide', note: 'Start with the routing section', done: true },
+    { title: 'Build my first screen', note: 'One card, one button, one list', done: false },
+    { title: 'Run it on a phone', note: 'Scan the QR code with Expo Go', done: false },
+  ];
+  draftTitle = '';
+  draftNote = '';
+
+  constructor(private router: Router) {}
+
+  goBack() {
+    this.router.navigate(['/samples']);
+  }
+
+  addTask() {
+    const title = this.draftTitle.trim();
+    if (!title) return;
+    this.tasks = [...this.tasks, { title, note: this.draftNote.trim(), done: false }];
+    this.draftTitle = '';
+    this.draftNote = '';
+  }
+
+  toggle(task: any, value: boolean) {
+    this.tasks = this.tasks.map((t) => (t === task ? { ...t, done: value } : t));
+  }
+
+  remove(task: any) {
+    this.tasks = this.tasks.filter((t) => t !== task);
+  }
+
+  doneCount() {
+    return this.tasks.filter((t) => t.done).length;
+  }
+}
+`;
+
+const TODO_SAMPLE_HTML = `<section>
+  <appbar pin tone="tint" title="Todo list" back (back)="goBack()"></appbar>
+  <card>
+    <h3>Add a task</h3>
+    <input label="Task" placeholder="What needs doing" [(ngModel)]="draftTitle">
+    <input label="Note" placeholder="A line about it" [(ngModel)]="draftNote">
+    <button (click)="addTask()">Add task</button>
+  </card>
+  <p class="count">{{ doneCount() }} of {{ tasks.length }} done</p>
+  <card *ngFor="let task of tasks">
+    <section class="row">
+      <checkbox [checked]="task.done" (change)="toggle(task, $event)"></checkbox>
+      <section class="grow">
+        <p [class.done-text]="task.done">{{ task.title }}</p>
+        <p class="muted" *ngIf="task.note">{{ task.note }}</p>
+      </section>
+      <button variant="text" (click)="remove(task)">Delete</button>
+    </section>
+  </card>
+  <p class="muted" *ngIf="tasks.length === 0">Nothing here. Add the first task above.</p>
+</section>
+`;
+
+const IOT_SAMPLE_TS = `import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+
+/**
+ * The internet of things sample: a small smart home that lives
+ * in this page. A card for each room, a switch for every device,
+ * a count of what is on. Flipping a switch rebuilds the rooms
+ * list by assignment, the framework's rule for list state.
+ */
+@Component({
+  selector: 'app-iot-sample',
+  templateUrl: './iot-sample.component.html',
+  styles: [\`,
+    .row { flex-direction: row; align-items: center; gap: 12px; }
+    .grow { flex: 1; }
+    .muted { font-size: 14px; color: #5f6368; }
+    .pill { background-color: #e8f0fe; border-radius: 9999px; padding: 8px; }
+    .pill-text { font-size: 12px; font-weight: 700; color: #0b57d0; }
+    .foot { font-size: 14px; color: #5f6368; padding: 16px; }
+  \`],
+})
+export class IotSampleComponent {
+  rooms = [
+    {
+      title: 'Living room',
+      devices: [
+        { name: 'Ceiling light', on: true },
+        { name: 'Fan', on: false },
+        { name: 'Television', on: false },
+      ],
+    },
+    {
+      title: 'Kitchen',
+      devices: [
+        { name: 'Kettle', on: false },
+        { name: 'Exhaust fan', on: true },
+        { name: 'Under-cabinet light', on: true },
+      ],
+    },
+  ];
+
+  constructor(private router: Router) {}
+
+  goBack() {
+    this.router.navigate(['/samples']);
+  }
+
+  toggle(room: any, device: any, value: boolean) {
+    const devices = room.devices.map((d: any) => (d === device ? { ...d, on: value } : d));
+    this.rooms = this.rooms.map((r) => (r === room ? { ...r, devices } : r));
+  }
+
+  onCount(room: any) {
+    return room.devices.filter((d: any) => d.on).length;
+  }
+}
+`;
+
+const IOT_SAMPLE_HTML = `<section>
+  <appbar pin tone="tint" title="Internet of Things Sample" back (back)="goBack()"></appbar>
+  <card *ngFor="let room of rooms">
+    <section class="row">
+      <h3 class="grow">{{ room.title }}</h3>
+      <section class="pill"><p class="pill-text">{{ onCount(room) }} on</p></section>
+    </section>
+    <section class="row" *ngFor="let d of room.devices">
+      <section class="grow">
+        <p>{{ d.name }}</p>
+        <p class="muted">{{ d.on ? 'On' : 'Off' }}</p>
+      </section>
+      <switch color="success" [checked]="d.on" (change)="toggle(room, d, $event)"></switch>
+    </section>
+  </card>
+  <p class="foot">The switches change this page only. No real device is controlled.</p>
+</section>
+`;
+
+const ALARM_SAMPLE_TS = `import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+
+/**
+ * The alarm sample: set an alarm with the time wheel and a
+ * label, switch it on or off, delete it. The simple version:
+ * the alarms live on this page, with no sound and no
+ * notification.
+ */
+@Component({
+  selector: 'app-alarm-sample',
+  templateUrl: './alarm-sample.component.html',
+  styles: [\`,
+    .row { flex-direction: row; align-items: center; gap: 12px; }
+    .grow { flex: 1; }
+    .muted { font-size: 14px; color: #5f6368; }
+    .time { font-size: 20px; font-weight: 700; }
+    .foot { font-size: 14px; color: #5f6368; padding: 16px; }
+  \`],
+})
+export class AlarmSampleComponent {
+  alarms = [
+    { time: '2026-01-01T06:30:00', label: 'Morning practice', on: true },
+    { time: '2026-01-01T21:30:00', label: 'Wind down', on: false },
+  ];
+  draftTime = '2026-01-01T07:00:00';
+  draftLabel = '';
+
+  constructor(private router: Router) {}
+
+  goBack() {
+    this.router.navigate(['/samples']);
+  }
+
+  pickDraftTime(value: string) {
+    this.draftTime = value;
+  }
+
+  saveAlarm() {
+    const label = this.draftLabel.trim() || 'Alarm';
+    this.alarms = [...this.alarms, { time: this.draftTime, label, on: true }];
+    this.draftLabel = '';
+  }
+
+  toggle(alarm: any, value: boolean) {
+    this.alarms = this.alarms.map((a) => (a === alarm ? { ...a, on: value } : a));
+  }
+
+  remove(alarm: any) {
+    this.alarms = this.alarms.filter((a) => a !== alarm);
+  }
+
+  timeOf(iso: string) {
+    return iso.substring(11, 16);
+  }
+}
+`;
+
+const ALARM_SAMPLE_HTML = `<section>
+  <appbar pin tone="tint" title="Alarm" back (back)="goBack()"></appbar>
+  <card>
+    <h3>New alarm</h3>
+    <datetime-picker label="Time" mode="time" [value]="draftTime" (change)="pickDraftTime($event)"></datetime-picker>
+    <input label="Label" placeholder="What is it for" [(ngModel)]="draftLabel">
+    <button (click)="saveAlarm()">Save alarm</button>
+  </card>
+  <card *ngFor="let alarm of alarms">
+    <section class="row">
+      <section class="grow">
+        <p class="time">{{ timeOf(alarm.time) }}</p>
+        <p class="muted">{{ alarm.label }}</p>
+      </section>
+      <switch [checked]="alarm.on" (change)="toggle(alarm, $event)"></switch>
+      <button variant="text" (click)="remove(alarm)">Delete</button>
+    </section>
+  </card>
+  <p class="foot" *ngIf="alarms.length === 0">No alarms. Set the first one above.</p>
+</section>
+`;
+
 
 /** A package.json name from a directory name: lowercase, npm-safe. */
 function packageNameOf(dirName: string): string {
@@ -448,6 +791,17 @@ export default function App() {
 `);
   write(path.join('src', 'app.component.ts'), STARTER_TS);
   write(path.join('src', 'app.component.html'), STARTER_HTML);
+  write(path.join('src', 'app.routes.ts'), STARTER_ROUTES_TS);
+  write(path.join('src', 'welcome.component.ts'), WELCOME_TS);
+  write(path.join('src', 'welcome.component.html'), WELCOME_HTML);
+  write(path.join('src', 'samples.component.ts'), SAMPLES_TS);
+  write(path.join('src', 'samples.component.html'), SAMPLES_HTML);
+  write(path.join('src', 'todo-sample.component.ts'), TODO_SAMPLE_TS);
+  write(path.join('src', 'todo-sample.component.html'), TODO_SAMPLE_HTML);
+  write(path.join('src', 'iot-sample.component.ts'), IOT_SAMPLE_TS);
+  write(path.join('src', 'iot-sample.component.html'), IOT_SAMPLE_HTML);
+  write(path.join('src', 'alarm-sample.component.ts'), ALARM_SAMPLE_TS);
+  write(path.join('src', 'alarm-sample.component.html'), ALARM_SAMPLE_HTML);
   write('.gitignore', 'node_modules\n.expo\ndist\n');
 
   // Compile the starter now, with the real compiler, so src/AppRoot.tsx
@@ -576,10 +930,14 @@ into React Native code, and Expo runs the result.
     npm install
     npx expo start
 
-Then scan the QR code with Expo Go. Your component is
-\`src/app.component.ts\` (with its template
-\`src/app.component.html\`); the compiled output Expo loads is
-\`src/AppRoot.tsx\`, generated from it at scaffold time.
+Then scan the QR code with Expo Go. The starter has five pages,
+each its own component in \`src/\`: the welcome page
+(\`welcome.component.ts\`), the samples list
+(\`samples.component.ts\`), and three small sample apps (todo
+list, internet of things, alarm). \`src/app.component.ts\` is
+the root: a screen and the router outlet, with the pages named
+in \`src/app.routes.ts\`. The compiled output Expo loads is
+\`src/AppRoot.tsx\`, generated from the root at scaffold time.
 
 ${recompileSection}
 
@@ -610,16 +968,15 @@ ${metroBullet}
 
 ## Back behaviour
 
-The starter has one screen, so there is nothing to go back to. When
-an app grows a router (see the routing section of the repo's
-docs/AI_GUIDE.md), navigation inside the app is complete:
-routerLink and the Router service work. The Android hardware back
-button is not wired to the Rangular navigator in this version: the
-compiled root module keeps its navigator private, so App.tsx cannot
-call back() on it honestly, and this scaffold does not pretend
-otherwise. In-app back affordances (a Back button that navigates to
-the previous screen explicitly) work today; exporting the navigator
-for hardware back is future work.
+The starter ships with a router (see the routing section of the
+repo's docs/AI_GUIDE.md): navigation inside the app is complete,
+routerLink and the Router service work, and every page carries a
+back control that navigates to its parent page explicitly. The
+Android hardware back button is not wired to the Rangular
+navigator in this version: the compiled root module keeps its
+navigator private, so App.tsx cannot call back() on it honestly,
+and this scaffold does not pretend otherwise. Exporting the
+navigator for hardware back is future work.
 
 ## What was verified
 
@@ -632,7 +989,10 @@ not run in the environment that wrote this scaffold; your first
   if (checkout && isBareName && !process.cwd().startsWith(repoRoot)) {
     console.log(`Note: a bare name places the app under the Rangular repo's apps folder (${appDir}), not the current directory.`);
   }
-  console.log(`Run it: cd ${appDir} && npm install && npx expo start`);
+  console.log('Steps to run:');
+  console.log(`  1. cd ${appDir}`);
+  console.log('  2. npm install');
+  console.log('  3. npx expo start');
   printMaintainerNote();
 }
 

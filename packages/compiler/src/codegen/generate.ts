@@ -1,6 +1,7 @@
 import { ICON_NAMES, ICON_PATHS, BRAND_MARKS, ICON_SIZES, DEFAULT_ICON_SIZE } from '../../../ui/src/icons';
 import { PICKER_MODES } from '../../../ui/src/datetime';
 import { CHART_TYPES } from '../../../ui/src/chart';
+import { colours } from '../../../ui/src/tokens';
 import { CarriedImportBinding, ComponentInfo, DirectiveInfo, PipeInfo, ServiceInfo } from '../class/parseComponent';
 import { DirectiveStyleAssign, directiveStyles } from '../class/parseDirective';
 import { ResolvedRoute } from '../class/parseRoutes';
@@ -3077,6 +3078,29 @@ class Generator {
           ));
         }
       }
+      // A gradient's custom stops (from, via, to) are hex colours or
+      // colour role names; anything else is a GEN_GRADIENT_STOP error
+      // and the stop is dropped, so the theme stop takes its place.
+      // Bound stops ([from] and friends) pass through and resolve at
+      // runtime against the theme, the [color] binding rule.
+      const dropStops = new Set<string>();
+      if (el.tag.toLowerCase() === 'gradient') {
+        for (const stopName of ['from', 'via', 'to']) {
+          const stopValue = el.attrs[stopName];
+          if (stopValue === undefined) continue;
+          const isHex = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(stopValue);
+          const isRole = Object.prototype.hasOwnProperty.call(colours.light, stopValue);
+          if (!isHex && !isRole) {
+            diagnostics.push(error(
+              'GEN_GRADIENT_STOP',
+              `<gradient> ${stopName} '${stopValue}' is not a hex colour or a colour role; the stop was dropped and the theme gradient stop is used`,
+              el.pos.line, el.pos.column,
+              'Write the stop as a hex colour (from="#fbcfe8") or a colour role name (via="accent")',
+            ));
+            dropStops.add(stopName);
+          }
+        }
+      }
       for (const [name, value] of Object.entries(el.attrs)) {
         if (name === 'class') continue;
         // A static style attribute is diagnosed by the binding scan
@@ -3090,6 +3114,7 @@ class Generator {
         if (consumedByDirective.has(name)) continue;
         if (name === 'badge' && dropBadge) continue;
         if (name === 'tooltip' && dropTooltip) continue;
+        if (dropStops.has(name)) continue;
         // A button's type is forms machinery (Stage 8): type="submit"
         // is consumed by the submit rewrite below, never a prop.
         if (isButtonEl && name === 'type') continue;

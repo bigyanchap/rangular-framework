@@ -12,6 +12,10 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'app-gradient-shell',
   templateUrl: './gradient-shell.component.html',
+  styles: [`
+    .dawn-title { color: #1f1f1f; }
+    .dawn-sub { color: #3c4043; }
+  `],
 })
 export class GradientShellComponent {
   q = '';
@@ -33,3 +37,4 @@ export class GradientShellComponent {
 - A row's `avatarText` overrides the avatar circle's letter, and its `actionIcon` plus `(action)` give the row a trailing button beside its own press.
 - A section with a `label` opens with a header row: a short gradient bar, the label, and an optional `meta` line at the right.
 - The bookmark and bookmark-outline icons are the saved and unsaved states of the same action; the app binds the name, the icon carries the state.
+- A `<gradient>` can carry its own stops: `from`, `via` and `to`, each a hex colour or a colour role name, replace the theme's brand stops stop by stop. A stop that is neither is a `GEN_GRADIENT_STOP` error. Text on a light wash needs its own colours, so the dawn band styles its title and line in dark ink.
