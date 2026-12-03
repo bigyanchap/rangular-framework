@@ -1,6 +1,6 @@
 # Pinpoint Map: An Angular-like language that transpiles to React Native
 
-Prepared for Bigyan, 2026-11-12. This is the learning-engine exercise run by hand: goal in, exact map out.
+Prepared 2026-11-12. This document maps one goal, an Angular-like language that transpiles to React Native, into the exact set of things that must be learned or built to reach it, in order.
 
 ## The goal, stated precisely
 
@@ -17,16 +17,16 @@ Build a small framework (call it the working name only) where a developer writes
 7. **Style translation**, a CSS subset → React Native StyleSheet (no cascade; flex behaves differently).
 8. **Tooling**, a small CLI, Metro bundling, source maps, and error messages that point back to the source template line, not to generated code.
 
-## Your current position (diagnosis from your real work)
+## Starting position (the skills this map assumes)
 
-Already yours, no learning needed:
+Already in place, no learning needed:
 
-- **Angular from the inside as a user**, components, templates, DI, services, RxJS, change detection (Corteva Angular 15, LogicLync). This is the source language of the project; you already speak it.
-- **TypeScript**, daily working depth.
-- **The target platform**, React Native / Expo is your daily work in Awaken Me: components, hooks, styling, navigation, native builds. You know exactly what the output must look like.
+- **Angular from the inside as a user**: components, templates, DI, services, RxJS, change detection. This is the source language of the project.
+- **TypeScript**, at daily working depth.
+- **The target platform**: React Native and Expo at daily working depth: components, hooks, styling, navigation, native builds. What the output must look like is already known.
 - **HTML/CSS**, long-standing.
 
-The interesting fact about this goal: **both ends of the bridge are already yours. The entire gap is the middle, the compiler.**
+The interesting fact about this goal: **both ends of the bridge are already covered. The entire gap is the middle, the compiler.**
 
 ## The gap, in the exact order to learn it
 
@@ -88,4 +88,4 @@ Golden-file tests: source in, expected output out, compared exactly, the same un
 - **M6**, An injected service and lifecycle hooks.
 - **M7**, CLI, source maps, real error messages, and one demo: rewrite one small day-planner component (a day-plan row, say) in the new language and run it.
 
-Rough estimate, labelled as an estimate: a working v1 (M0-M7) is a 6-10 week part-time project for you, precisely because the two ends are already yours and only the middle is new. Of the three example goals, this one has the smallest true gap and almost no research frontier, the design choices (how much of Angular to clone, how much to simplify) are the only real invention, maybe 5% of the work.
+Rough estimate, labelled as an estimate: a working v1 (M0-M7) is a 6-10 week part-time project for one developer who already holds both ends, precisely because only the middle is new. Of the three example goals this map was drawn from, this one has the smallest true gap and almost no research frontier: the design choices (how much of Angular to clone, how much to simplify) are the only real invention, maybe 5 percent of the work.

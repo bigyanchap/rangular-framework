@@ -31,11 +31,13 @@ rangular init my-habit-app --app
 ```
 
 One command creates the project folder and writes the app. The
-starter inside is a working Hello World: `src/app.component.ts`
-with its template in `src/app.component.html`, already compiled to
-`src/AppRoot.tsx` and ready to run. Creating does not install the
-app's dependencies; that is the separate step 4, stated plainly so
-the order never surprises anyone.
+starter inside is a small working app: a welcome page and a
+samples page with three sample pages (a todo list, a smart home
+panel and an alarm), in `src/app.component.ts` with its template
+in `src/app.component.html`, already compiled to `src/AppRoot.tsx`
+and ready to run. Creating does not install the app's
+dependencies; that is the separate step 4, stated plainly so the
+order never surprises anyone.
 
 ### 3. Go into the app
 
@@ -67,7 +69,7 @@ npx expo start
 ```
 
 Expo prints a QR code in the terminal. Scan it with Expo Go and
-Hello World is on your phone.
+the starter app is on your phone.
 
 ### 7. Make the first edit
 

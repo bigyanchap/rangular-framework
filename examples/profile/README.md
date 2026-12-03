@@ -1,6 +1,6 @@
 # Recipe: Profile, composition, a toggle, and a list of posts
 
-**Intent**: A profile card screen: avatar, name and bio, a follow button that toggles between Follow and Following, and a list of three posts. This example is also the Stage 2.5 proof test: it was written by a fresh AI agent using only the AI-layer docs (AGENTS.md, llms.txt, catalog, recipe cards), no compiler source, and compiled with zero diagnostics on the first attempt.
+**Intent**: A profile card screen: avatar, name and bio, a follow button that toggles between Follow and Following, and a list of three posts.
 
 **Source**
 

@@ -1,10 +1,11 @@
 # Publishing to npm
 
-The four packages are publish-shaped since 0.2.0: each builds its
-own dist, scoped packages carry `publishConfig` access public,
-and the CLI declares typescript as its runtime dependency. This
-document is the release runbook. Nothing here has been run yet;
-the first publish happens on the maintainer's word.
+The four packages have been publish-shaped since 0.2.0: each
+builds its own dist, scoped packages carry `publishConfig` access
+public, and the CLI declares typescript as its runtime
+dependency. This document is the release runbook. It has been
+used for every release since 1.0; publishing itself is done by
+the maintainer.
 
 ## Prerequisites
 

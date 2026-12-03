@@ -110,11 +110,12 @@ array, the one provideRouter consumes, never
 RouterModule.forRoot. The newest template syntax is not in the
 subset either: no @if / @for blocks and no @defer, *ngIf and
 *ngFor are the form, and Signal Forms and resource() are out in
-favour of the classic forms and HttpClient. State is plain
-class fields. RxJS is not bundled;
-HTTP offers a small subscribe form, and services use promises in
-.then form. Pure-logic TypeScript libraries work inside services,
-which is where most business logic lives anyway.
+favour of the classic forms and HttpClient. State is plain class
+fields, and signals are supported. RxJS is the real package:
+HttpClient returns real Observables, and services can use the
+full operator library, exactly as in Angular. Pure-logic
+TypeScript libraries work inside services, which is where most
+business logic lives anyway.
 
 **15. Which template features are missing that I will hit first?**
 Three, all documented and taught with their workarounds: ngIf else
@@ -231,7 +232,7 @@ like overlay anchoring and safe-area seams, which is why releases
 are also checked on a phone.
 
 **29. Is anything real built with it?**
-Yes: the tutorial app itself, 95 lessons each with a live demo,
+Yes: the tutorial app itself, 100 lessons each with a live demo,
 built entirely in Rangular and being prepared for the App Store and
 Play Store. The framework's examples also dogfood real shapes, like
 the day-plan row example modelled on a real app's list row.
@@ -268,11 +269,10 @@ lists what the framework does not do, and docs written for agents
 as well as people, so maintenance knowledge lives in the repo.
 
 **34. Is it production ready?**
-It is at 0.2.0, pre-1.0, and labelled that way. It is ready for new
-small and medium apps whose needs fit the catalog, and the tutorial
-app is the standing proof. Known gaps are tracked openly; the
-current first gap is StatusBar control, and the planned work after
-it is more Tier 2 recipe cards for heavy integrations.
+Yes, within its stated scope. The framework is past 1.0, and it
+is ready for new small and medium apps whose needs fit the
+catalog; the tutorial app is the standing proof. Known gaps are
+tracked openly in BY_DESIGN.md and in the roadmap.
 
 **35. How do gaps get closed? What counts as done?**
 A capability is done only when it ships with all five: compiler

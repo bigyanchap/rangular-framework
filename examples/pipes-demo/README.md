@@ -96,12 +96,12 @@ Built-in pipes become calls to the runtime `pipe()` helper, so the app, the comp
 - **Currency**: `currency:'USD'` prefixes the symbol and formats with two fraction digits by default. Known symbols: USD $, EUR €, GBP £, INR ₹, NPR Rs. An unknown code prints the code itself, like `XYZ 49.50`. Pass `'code'` as the second argument to force the code, and a digitsInfo as the third to change the digits.
 - **keyvalue** turns an object into `{ key, value }` entries sorted by key, which is what makes it usable in `*ngFor`. The loop variable has no `id`, so the generated key falls back to the index.
 - **A custom pipe is an import.** The component file imports the pipe class the same way it imports a child component or a service; the compiler registers the `@Pipe` name from that import. An unregistered name is a `PIPE_UNKNOWN` error that lists every known pipe.
-- **Preview boundary**: the preview's static first paint evaluates a custom pipe only when `transform` is a single `return` of one expression written in the template expression subset (so `||`, not `??`). The interactive preview page and the app run the full translated body, so a richer transform still works there and in the app; in the static paint it renders empty.
+- **Preview boundary**: the preview's first static render, the HTML it produces before any interaction, evaluates a custom pipe only when `transform` is a single `return` of one expression written in the template expression subset (so `||`, not `??`). The interactive preview page and the app run the full translated body, so a richer transform still works there and in the app; in the static paint it renders empty.
 - **The async pipe** subscribes for you: `{{ stream$ | async }}` shows the latest emitted value, starting at null. In generated code each distinct streamed expression gets a state slot and an effect that subscribes on mount and unsubscribes on unmount; the streamed expression is captured at mount, so bind async to a stable field or service stream, not to an expression that builds a new observable per render.
 
 **Common mistakes**
 
 - **Forgetting the import.** Defining the pipe class is not enough; the component must import it, exactly like a child component.
 - **Inventing a pipe name.** `| shout` when no pipe is registered under that name stops the build with `PIPE_UNKNOWN`; the error lists the names that do exist.
-- **Expecting locale magic.** There is no locale input in v1: grouping is commas, months are English abbreviations, and the currency symbol table is the five codes above.
+- **Expecting automatic locale handling.** This version has no locale input: grouping is commas, months are English abbreviations, and the currency symbol table is the five codes above.
 - **Slicing a number.** `slice` works on strings and arrays and passes anything else through unchanged.

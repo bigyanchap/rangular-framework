@@ -17,7 +17,7 @@ An AI-driven software factory has one recurring problem: generated
 code that almost works, failing silently in ways a human reviewer
 finds late. Rangular is built against that problem.
 
-- **Verification at every step.** 86 coded diagnostics with written
+- **Verification at every step.** 88 coded diagnostics with written
   fixes, strict mode on by default in scaffolded apps, a polish
   linter (`rangular doctor`), one headless gate (`rangular verify`) whose
   verdict is an exit code and whose findings arrive as JSON, and a

@@ -56,10 +56,11 @@ file every scaffolded app ships.
   `rangular build` and `rangular doctor`, so a named trap cannot drift into
   a release by being overlooked.
 - **`rangular verify`.** One gate, four stages: the strict build, the
-  doctor polish checks, your test suite, and a render of the
-  root component. The verdict is the exit code, and `--json`
-  prints every finding as data, so an AI loop can read the
-  result and fix what it names.
+  doctor checks (doctor is the framework's polish checker: it flags
+  raw colours, off-scale values and similar style problems), your
+  test suite, and a render of the root component. The verdict is
+  the exit code, and `--json` prints every finding as data, so an
+  AI loop can read the result and fix what it names.
 - **`rangular fix`.** The mechanical repairs are done for you:
   off-scale style values snap back to the design scale,
   unsupported CSS properties are removed with a note, and a
@@ -72,7 +73,7 @@ file every scaffolded app ships.
 
 Each of these is a coded diagnostic. The code is a stable
 contract: once shipped, a code is never renamed or reused for a
-different meaning. The full catalog holds 87 codes; these are
+different meaning. The full catalog holds 88 codes; these are
 the ones that stand between a vibe coder and a silent runtime
 failure.
 
@@ -178,8 +179,9 @@ uses routing (a Router or ActivatedRoute injection, a
 routerLink, or an outlet in a child template), a routes file
 declares the pages, and the root template never hosts a
 `<router-outlet>`. The shape looks complete, and it compiled
-clean. It is not theory: the guardrail test on 2026-11-29
-built exactly this page, and it crashed on its first run.
+clean. It is not theory: this exact shape was built during
+development and crashed on its first run, which is why the
+check exists.
 
 The guardrail: in a routed app the generated root screen
 reads the current route for its scroll key, and only the
@@ -202,8 +204,9 @@ the outlet.
 The trap: a `<screen>` written inside another screen's
 template. On Android, two vertical scrollers on one page fight
 over the scroll, and the page flickers at a steady cadence in
-one scroll zone. This is not theory: the tutorial's Lesson 25
-did exactly this, and the flicker is what found it.
+one scroll zone. This is not theory: an early version of the
+Rangular Tutorial app nested a screen this way, and the flicker
+it caused is what brought the problem to light.
 
 The guardrail: two layers. The compiler names a screen nested
 in the same template, and the runtime renders any nested
@@ -249,8 +252,9 @@ framework prevents them in the primitives themselves.
   embedded and safe, and stays silent by design; only a screen
   nested in the same template is named.
 - Timers created in event handlers are not checked. They run
-  once, with that event's own render, which is the
-  delayed-completion shape the framework's own lessons use.
+  once, with that event's own render, which is the normal shape
+  for delayed work started by a tap, such as closing a panel
+  after a short delay.
 
 ## The loop
 

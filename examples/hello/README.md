@@ -77,4 +77,4 @@ const styles = StyleSheet.create({
 
 - **Putting bare text inside a layout block.** Text must live in a text block (`p`, `span`, `h1`-`h3`). Text placed directly inside `<div>`/`<section>` is emitted verbatim inside a `View`, which React Native cannot render, put it in `<p>` instead.
 - **Expecting CSS to cascade or inherit.** It doesn't: a rule matches only elements with that tag or class, and parent styles never flow to children. Style each text block itself (or use a `.class` on it, like `.card-note` here).
-- **Hand-editing `hello.component.tsx` or `preview.html`.** They are generated golden files. Change the `.ts`/`.html` and regenerate with the CLI `build` / `preview` commands, or the golden test will fail.
+- **Hand-editing `hello.component.tsx` or `preview.html`.** They are generated files that the test suite compares against the expected output. Change the `.ts` and `.html` sources and regenerate with the CLI `build` and `preview` commands, or the comparison test will fail.

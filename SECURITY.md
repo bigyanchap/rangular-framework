@@ -4,7 +4,7 @@ Rangular is a compiler: it reads source files and writes generated code
 and a preview page. This file records the security audit of that surface,
 what was tested, what was found, and what was fixed.
 
-**Audit date:** 2026-11-12 (after Stage 5, before the v1 push).
+**Audit date:** 2026-11-12, before the first public release.
 **Scope:** the compiler (`packages/compiler`), the CLI
 (`packages/cli`), the runtime helpers (`packages/runtime`), the shipped
 UI source (`packages/ui`), and the generated preview page.
@@ -96,7 +96,7 @@ outside the project into build output, previews or source maps.
    treatment element selectors already had.
    (`packages/compiler/src/style/css.ts`)
 
-### Checked and not findings
+## Checked and found safe
 
 - **Dangerous primitives:** no `eval`, no `new Function`, no
   `child_process` anywhere in the product packages. The preview's
@@ -110,7 +110,8 @@ outside the project into build output, previews or source maps.
   ordinary entry (verified). `ReactiveService` keeps listeners in a
   `Set`. Fetched JSON from `HttpClient` is handed to the subscriber
   as a whole value, never merged into shared state. The one
-  `Object.assign` in the codebase (doctor's style merge) only ever
+  `Object.assign` in the codebase (in the doctor command, the polish
+  checker, where it merges style objects) only ever
   copies the fixed, compiler-validated CSS property set.
 - **Dependencies and scripts:** the whole repo depends only on
   `typescript` (runtime) and `@types/node` (dev). The root
@@ -140,14 +141,17 @@ outside the project into build output, previews or source maps.
   `--source-map`, and the path boundary now guarantees those contents
   come from inside the project.
 
-## Stage 12 re-audit (2026-11-12)
+## Second audit (2026-11-12)
 
-The closing re-audit re-ran the Stage 5 adversarial method against the
-current compiler, covering the original fixture classes (still green)
-plus every surface Stages 6 to 12 added. Each item below was run
-through the real compiler or CLI with a hostile fixture; the outputs
-are the evidence, and the fixtures are pinned as regression tests in
-`tests/security.test.ts` and `tests/stage12.test.ts`.
+The second audit repeated the first audit's method, attacking the
+compiler with hostile fixtures, against the current compiler: the
+original fixture classes (still green) plus every surface added
+since the first audit (controls, icons, forms, routing, pickers,
+data display, pipes, directives, projection and the app scaffold).
+Each item below was run through the real compiler or CLI with a
+hostile fixture; the outputs are the evidence, and the fixtures
+are pinned as regression tests in `tests/security.test.ts` and
+`tests/stage12.test.ts`.
 
 ### Fixed in this audit
 

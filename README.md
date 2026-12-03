@@ -139,13 +139,12 @@ tag, or an out-of-subset style property leaks into generated code.
 
 ## Learn it: the tutorial is also the documentation
 
-The [Rangular Tutorial](https://github.com/bigyanchap/rangular-tutorial)
-app teaches the framework in 95 lessons, each with a live demo and the
-full working code in its Implementations section. It is a tutorial
-first, and it doubles as the framework's documentation: when the
-learning is done, the same pages stay beside you as reference while
-you build. The tutorial is itself built with the Rangular framework,
-and it is available on Android and iOS.
+The Rangular Tutorial app teaches the framework in 100 lessons, each
+with a live demo and the full working code in its Implementations
+section. It is a tutorial first, and it doubles as the framework's
+documentation: when the learning is done, the same pages stay beside
+you as reference while you build. The tutorial is itself built with
+the Rangular framework, and it is available on Android and iOS.
 
 ## Install and your first app
 
@@ -187,8 +186,9 @@ of the compiled screen, and it is interactive: buttons run the
 component's real translated methods, `*ngIf` / `*ngFor` respond to state,
 child components render and emit, services are shared live. The committed
 `examples/hello/hello.component.tsx` and `examples/hello/preview.html`
-are the golden outputs of the commands above; the golden-file tests keep
-them honest.
+are the expected outputs of the commands above; tests compare the
+compiler's output against them on every run, so a change in behaviour
+shows up as a test failure.
 
 ## Make an app
 
@@ -271,7 +271,7 @@ flowchart TB
 | M5 | Child components, `@Input` / `@Output` | ✅ Done (Stage 3) |
 | M6 | Injected service + lifecycle + HttpClient | ✅ Done (Stage 3) |
 | - | **Stage 4: Polish lock-in** - complete token set (light + dark), themed primitives, CSS snapping (`STYLE_OFF_SCALE`), preview Light/Dark toggle, showcase example | ✅ Done |
-| M7 | CLI, source maps, error messages, Awaken Me dogfood | ✅ Done (Stage 5) |
+| M7 | CLI, source maps, error messages, one real app row modelled as an example | ✅ Done (Stage 5) |
 | - | **Stage 6: Controls**, Material style switch, checkbox, segmented page switcher and radio group, settings example | ✅ Done |
 | - | **Stage 7: Icons**, one `<icon>` block over a curated set of 27 Material style icons, compile time name validation, icons example | ✅ Done |
 | - | **Stage 8: Forms**, the `<input>` block (`RgInput`), `[(ngModel)]` two-way binding with attribute validators and template refs, a lightweight `<form (submit)>` element, reactive `FormGroup` / `FormControl` / `Validators`, signup-form and profile-form examples | ✅ Done |
@@ -285,7 +285,7 @@ flowchart TB
 | Package | What it is |
 |---|---|
 | `@rangular-framework/compiler` | Template parser + expression (Pratt) parser, `@Component` extractor (TypeScript compiler API), CSS-subset parser, RN code generator, HTML preview renderer |
-| `@rangular-framework/runtime` | Pure-TypeScript helpers for generated apps: `EventEmitter`, `signal()`, DI `Container`, `ReactiveService` (service reactivity base), `HttpClient` (Observable-lite over fetch), `pipe()`, forms classes (`Validators`, `validateValue`, `FormControl`, `FormGroup`), routing classes (`RgNavigator`, `matchRoute`, `Router`, `ActivatedRoute`), snackbar service (`SnackBar`, `SnackBarRef`) |
+| `@rangular-framework/runtime` | Pure-TypeScript helpers for generated apps: `EventEmitter`, `signal()`, DI `Container`, `ReactiveService` (service reactivity base), `HttpClient` (real RxJS Observables over fetch), `pipe()`, forms classes (`Validators`, `validateValue`, `FormControl`, `FormGroup`), routing classes (`RgNavigator`, `matchRoute`, `Router`, `ActivatedRoute`), snackbar service (`SnackBar`, `SnackBarRef`) |
 | `@rangular-framework/ui` | Rangular Material: `tokens.ts` (pure TS), `icons.ts` (the curated icon set as SVG path data), `datetime.ts` (the picker's value model and wheel specifications, pure TS) + shipped-source RN primitives (`RgScreen`, `RgAppbar`, `RgCard`, `RgButton`, `RgText`, `RgList`, `RgRow`, `RgFab`, `RgSwitch`, `RgCheckbox`, `RgSwitcher`, `RgOption`, `RgRadioGroup`, `RgRadio`, `RgIcon`, `RgInput`, `RgOutlet`, `RgSheet`, `RgDialog`, `RgActions`, `RgSnackbar`, `RgDateTimePicker`, `RgTabs`, `RgTab`, `RgAccordion`, `RgPanel`, `RgTable`, `RgColumn`, `RgSlider`, `RgProgressBar`, `RgSpinner`, `RgChips`, `RgChip`) |
 | `@rangular-framework/cli` | `rangular build`, `rangular ast`, `rangular preview`, `rangular catalog`, `rangular watch`, `rangular init`, `rangular doctor` (build/preview/doctor accept `--json`; build accepts `--source-map`) |
 
@@ -299,8 +299,9 @@ flowchart TB
 
 - [docs/PINPOINT_MAP.md](docs/PINPOINT_MAP.md), the design map: the goal
   stated precisely, the finished thing in blocks, and where the work is.
-- [docs/LEARNING_LIST.md](docs/LEARNING_LIST.md), the exact 77 things to
-  learn to build Rangular (groups A-H), and nothing more.
+- [docs/LEARNING_LIST.md](docs/LEARNING_LIST.md), the list of topics a
+  developer needs to understand how Rangular is built, grouped by
+  subject.
 - [docs/BLOCK_DIAGRAM.md](docs/BLOCK_DIAGRAM.md), the architecture in
   five layers, with the Mermaid diagram (also inline above).
 - [docs/UI_POLISH.md](docs/UI_POLISH.md), how generated UI stays
@@ -315,8 +316,9 @@ flowchart TB
 - [docs/FAQs.md](docs/FAQs.md), the public questions and answers:
   what the framework is, the subset and its limits, blessed
   patterns, the borderline, and the honest comparisons.
-- [docs/ROADMAP.md](docs/ROADMAP.md), the approved plan for Stages 6
-  to 12, each stage grounded in the Angular feature it mirrors.
+- [docs/ROADMAP.md](docs/ROADMAP.md), the plan that added controls,
+  icons, forms, routing, pickers and data display, each item grounded
+  in the Angular feature it mirrors.
 - [docs/PUBLISHING.md](docs/PUBLISHING.md), the npm release runbook:
   prerequisites, the publish commands, and how a publish is
   verified from a clean directory.
@@ -358,11 +360,13 @@ through them) **without guessing**, see [docs/AI_GUIDE.md](docs/AI_GUIDE.md):
   `examples/directives-demo/README.md`,
   `examples/projection-demo/README.md`: Intent /
   Source / What it compiles to / Rules used / Common mistakes.
-- **Proof test (Stage 2.5)**, `examples/profile/` was written by a fresh
-  AI agent given only AGENTS.md, llms.txt, the catalog and the recipe
-  cards (no compiler source): it compiled with zero diagnostics on the
-  first attempt, and every gap it reported was fixed in the docs
+- **Proof test**, `examples/profile/` was written by a fresh AI agent
+  given only AGENTS.md, llms.txt, the catalog and the recipe cards (no
+  compiler source): it compiled with zero diagnostics on the first
+  attempt, and every gap it reported was fixed in the docs
   (supported-expression list, avatar/row semantics, composition rules).
+  This is the project's evidence that the documentation is complete
+  enough to build from.
 - **Machine-readable errors**, `rangular build --json` prints a single
   JSON object (`{ ok, outFile?, diagnostics[] }`) on stdout; every
   diagnostic carries a concrete `fix:` suggestion.
@@ -371,15 +375,16 @@ through them) **without guessing**, see [docs/AI_GUIDE.md](docs/AI_GUIDE.md):
   what is not supported yet, with stages) and from React (no JSX, no
   hooks in source; classes + HTML templates).
 
-## Stage 2: events, state, `*ngIf` / `*ngFor`
+## Events, state, `*ngIf` / `*ngFor`
 
-Two more examples live beside `hello`, same CLI commands, same golden rule:
+Two more examples live beside `hello`, built with the same CLI commands
+and checked against committed expected outputs:
 
-- `examples/counter/`, **M3.** A field assigned inside any method becomes
+- `examples/counter/`, A field assigned inside any method becomes
   React state (`count` → `const [count, setCount] = useState(0)`); fields
   never assigned stay plain `const`. Methods become const arrow functions,
   and `(click)` bindings become `onPress` props.
-- `examples/inbox/`, **M4.** A `*ngFor` row over a literal `mails` array
+- `examples/inbox/`, A `*ngFor` row over a literal `mails` array
   becomes a keyed `.map(...)`, and the `*ngIf` empty state becomes
   `{cond && (...)}`.
 
@@ -412,18 +417,19 @@ built-in pipes `uppercase`, `lowercase`, `titlecase`, `json`), no
 
 ## Stage 3: child components, services, lifecycle, HttpClient
 
-Two more examples, same CLI commands, same golden rule:
+Two more examples, built with the same CLI commands and checked against
+committed expected outputs:
 
-- `examples/favourite/`, **M5.** A parent screen renders three
+- `examples/favourite/`, A parent screen renders three
   `<quote-card>` children with `*ngFor`; each child takes `@Input() quote`
   / `@Input() author` and has `@Output() favourited`. Tapping a child's
   Save button emits, and the parent's "Saved: N" appbar count goes up.
-- `examples/shared-inbox/`, **M6.** A `MailService` holds the inbox;
+- `examples/shared-inbox/`, A `MailService` holds the inbox;
   the parent screen (list + "Mark all read") and a child `<unread-badge>`
   inject the *same* instance, so one tap updates the list and the badge.
   The badge's `loaded` flag is set by `ngOnInit`.
 
-**Child components (M5).** Resolution follows the entry component's
+**Child components.** Resolution follows the entry component's
 relative imports, transitively: an imported `@Component` class is a known
 child, keyed by its `selector`. `@Input` fields become props, the
 literal initializer is the default when the parent omits the binding,
@@ -434,7 +440,7 @@ the parent's `(saved)="handler($event)"` receives the emitted value as
 `$event`. Import cycles are a `CMP_IMPORT_CYCLE` warning (classes on the
 cycle still resolve); a duplicated selector is `CMP_DUP_SELECTOR`.
 
-**Services and DI (M6).** `@Injectable({ providedIn: 'root' })` classes
+**Services and DI.** `@Injectable({ providedIn: 'root' })` classes
 compile to real classes extending the runtime's `ReactiveService`, in the
 same generated file as the components. A module-level `__container`
 holds one singleton per service (registrations dependency-ordered;
@@ -454,14 +460,13 @@ preview runs a component's `ngOnInit` once when its instance is created;
 the static first paint shows pre-init state on purpose.
 
 **HttpClient.** The runtime ships an `HttpClient` whose `get(url)`
-returns an Observable-lite (`{ subscribe(next?, error?) }`) over `fetch`
-(the fetch implementation is injectable, so tests never touch the
-network). It is registered in the generated container and injected like
+returns a real RxJS Observable over `fetch` (the fetch implementation
+is injectable, so tests never touch the network). It is registered in the generated container and injected like
 any service. The supported component-side shape is exactly
 `this.http.get(url).subscribe((data) => { this.field = data; });`,
 block-bodied arrow, assignments inside. An expression-bodied assignment
 degrades to `METHOD_UNSUPPORTED` instead of emitting wrong code. In
-previews, `HttpClient` is a stub whose `get()` never emits.
+previews, `HttpClient` never sends requests, so `get()` never emits.
 
 **One file out.** Services, child components and the entry component all
 compile into the entry's single generated `.tsx`, that is what makes
@@ -476,10 +481,10 @@ One more example:
 
 - `examples/showcase/`, the token system on one screen: every text
   variant, a card, primary and disabled buttons, an avatar list, a
-  badge, a FAB, and styles written entirely on the token scales. Its
-  preview is the eye-check for this stage: flip the Light/Dark toggle
-  in the preview chrome and the same screen renders from the dark
-  token set.
+  badge, a FAB, and styles written entirely on the token scales. Open
+  its preview and flip the Light/Dark toggle in the preview frame: the
+  same screen renders from the dark token set, which is the quickest
+  way to see the theme system work.
 
 **The token set is complete.** Colour roles (primary, onPrimary,
 primaryContainer, onPrimaryContainer, secondary, surface,
@@ -509,14 +514,15 @@ value. An off-scale value compiles with the snapped value and earns a
 becomes 12). On-scale values and 0 pass silently. Colours are never
 snapped.
 
-## Stage 5: CLI completion, source maps, doctor, dogfood
+## Stage 5: CLI completion, source maps, doctor
 
-The final v1 stage is about the working day around the compiler.
+This stage completed the tools around the compiler: the full command
+set, source maps, and the doctor command described below.
 
 **The CLI, complete.** One line per command:
 
 - `rangular build <component.ts> --out <file.tsx> [--json] [--source-map]`: compile one component to React Native TSX.
-- `rangular ast <template.html>`: print a template AST (M0).
+- `rangular ast <template.html>`: print a template AST.
 - `rangular preview <component.ts> --out <file.html> [--json]`: render the interactive dev preview.
 - `rangular catalog [--out <dir>]`: regenerate `catalog.json` and `catalog.md` from the code.
 - `rangular watch <component.ts> --out <file.tsx>`: compile now, then recompile on every change to the component, its template, or its imports (the watch set re-resolves after each compile). Prints a timestamped OK or the diagnostics; Ctrl+C stops it cleanly.
@@ -549,25 +555,24 @@ changing anything), `DOC_RAW_TEXT` (loose text directly inside
 error-severity rule). Exit code is 1 only when an error finding
 exists; warnings alone exit 0. One escape exists on purpose: a CSS
 comment containing `doctor: allow-hex` in a style text disables the
-hex check for that file's styles, for deliberate brand colours (the
-dogfood example's Awaken Me gold is the case in point).
+hex check for that file's styles, for deliberate brand colours
+that sit outside the token set.
 
-**Visual goldens, in snapshot form.** There is no device screenshot
-pipeline in this repo yet, so each example carries a
+**Style snapshots stand in for screenshots.** Each example carries a
 `styles.snapshot.json`: the preview's resolved key styles per element
 role for both themes, plus the example's own parsed component styles,
 all derived from the same token data the preview renders from. A test
-regenerates every snapshot and fails on drift that was not
-deliberately approved by updating the snapshot. Structural and style
-goldens stand in for screenshot goldens until a device pipeline
-exists.
+regenerates every snapshot and fails if the styles drift from what
+was approved. Until the project has an automated way to screenshot
+real devices, these snapshots are how style changes are reviewed.
 
-**Dogfood.** `examples/dinacharya-row/` models one real Awaken Me
-Dinacharya block row: the 34 by 34 check square (flat gold `#d9a441`
-with a check mark when done, bronze outline when not), the title, the
-time range, and the quiet pieces line ("3 pieces, 2 done"). Tapping
-the featured row toggles it, in the preview and in the generated code.
-Its recipe card states plainly what matches the real app and what is
+**A real app row as an example.** The `examples/day-plan-row/` example
+models one row from a real app built with Rangular: a daily-routine
+checklist row with a 34 by 34 check square (flat gold `#d9a441` with
+a check mark when done, bronze outline when not), the title, the time
+range, and a quiet progress line ("3 pieces, 2 done"). Tapping the
+featured row toggles it, in the preview and in the generated code. Its
+recipe card states plainly what matches the real app and what is
 simplified.
 
 ## Stage 6: controls
@@ -615,8 +620,8 @@ One more example:
   error role.
 
 **Icons.** `<icon name="search">` draws one of 78 Material
-Symbols glyphs (rounded, filled, weight 400; the icon standard
-since 2026-11-21), stored as SVG path data in
+Symbols glyphs (rounded, filled, weight 400), stored as SVG path
+data in
 `packages/ui/src/icons.ts`.
 `size` is 20, 24 or 28 (default 24) and `color` names a theme colour
 role; with no color the icon takes the theme text colour. The
@@ -771,12 +776,12 @@ emits `(close)`. `<dialog [open]="confirmOpen"
 (close)="closeConfirm()" title="Delete this reminder?">` is
 MatDialog the same way, a centred card whose buttons usually sit
 in an `<actions>` row. Without `[open]` an overlay renders
-statically and warns `GEN_OVERLAY_OPEN`. Stage 10 also settled a
-repo wide rule from the code: template event bindings never hold
-assignments, because the expression grammar has no assignment
-operator. `(close)="sheetOpen = false"` warns
-`GEN_EVENT_ASSIGNMENT` and is dropped; the pattern is a method
-that assigns inside the class.
+statically and warns `GEN_OVERLAY_OPEN`. One rule applies
+everywhere: template event bindings never hold assignments,
+because the expression grammar has no assignment operator.
+`(close)="sheetOpen = false"` warns `GEN_EVENT_ASSIGNMENT` and
+is dropped; the pattern is a method that assigns inside the
+class.
 
 The snack bar keeps the Material service shape: inject the
 built-in `SnackBar` in a component and call
@@ -814,8 +819,8 @@ direct panels coordinate single-open, like mat-accordion with
 header="Messages">` declarations: the name (Material's
 matColumnDef name; `key` is an alias, because React reserves
 `key`) reads that property of each row object. No column
-templates in this version (sorting and pagination arrived in
-Stage 14), and empty data
+templates in this version. Tables do support sorting and
+pagination, described under Stage 14 below, and empty data
 shows nothing unless the table carries `emptyText`.
 
 **Autocomplete** is an `<input>` with `[options]` bound to a
@@ -878,27 +883,29 @@ piece in generated code and in the interactive preview.
 
 **App readiness** is the `init --app` scaffold above, verified
 structurally and by compilation in the test suite. The **closing
-security re-audit** re-ran the Stage 5 adversarial method over the
-Stage 6 to 12 surface: one High found and fixed (a static
-`minlength` / `maxlength` attribute was emitted raw into the
-generated validators call and could inject code; static validator
-arguments are now digits-only data, with `GEN_VALIDATOR_ARG` for
-anything else), and icon names, routerLink strings, routes file
-contents, pattern attributes, datetime values, autocomplete options,
-badge values, custom pipe names, projection children and scaffold
-paths each fixture-tested clean. The full record is in
-[SECURITY.md](SECURITY.md). The exact limits of everything in this
+security re-audit** then attacked the compiler again with hostile
+fixtures across everything added since the first audit: one High
+found and fixed (a static `minlength` / `maxlength` attribute was
+emitted raw into the generated validators call and could inject
+code; static validator arguments are now digits-only data, with
+`GEN_VALIDATOR_ARG` for anything else), and icon names, routerLink
+strings, routes file contents, pattern attributes, datetime
+values, autocomplete options, badge values, custom pipe names,
+projection children and scaffold paths each fixture-tested clean.
+The full record is in [SECURITY.md](SECURITY.md). The exact limits
+of everything in this
 stage are the Pipes, Attribute directives, Content projection and
 Expo app scaffold sections of [docs/AI_GUIDE.md](docs/AI_GUIDE.md).
 
 ## Stage 14: the missing Material pieces
 
-An audit against the Angular Material component list (2026-11-13)
-found ten pieces missing. They are built now, each with compiler
-support, tests, an example and a recipe card, in two tour examples:
+A check against the Angular Material component list found ten
+pieces missing. They are built now, each with compiler support,
+tests, an example and a recipe card, in two tour examples:
 `examples/app-shell/` (drawer, menu, stepper, divider) and
 `examples/explorer/` (select, tree, grid list, sortable paged
-table, tooltip).
+table, tooltip). (There is no Stage 13 section in this README:
+that stage's smaller pieces are covered in the catalog.)
 
 **Menu** is an overlay with the sheet contract:
 `<menu [open]="menuOpen" (close)="closeMenu()">` holds
@@ -959,10 +966,10 @@ marked-up text, like markdown, rather than acting as a full
 word processor.
 
 
-## The tutorial round (2026-11-13)
+## Additions the tutorial needed
 
-Three pieces the Rangular Tutorial app asked for, built in the
-framework first. The app bar title can now center truly:
+Three pieces were added because the Rangular Tutorial app needed
+them. The app bar title can now center truly:
 `<appbar titleAlign="center">` lays the bar out in three zones
 (a fixed width left zone, the centered title, a balancing right
 zone), so the title sits at the centre of the bar even with a
@@ -975,8 +982,8 @@ card at bottom centre, dark in both themes, with a subtle grain
 (a real SVG noise texture in the HTML previews; in React
 Native, which has no texture asset, a five percent white sheen
 and a hairline border approximate it, recorded in
-docs/AI_GUIDE.md). The catalog now stands at 75 tags, 69
-primitives and 62 diagnostic codes.
+docs/AI_GUIDE.md). The catalog now stands at 76 tags, 70
+primitives and 88 diagnostic codes.
 
 ## v1 is complete
 

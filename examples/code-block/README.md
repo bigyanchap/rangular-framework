@@ -59,6 +59,7 @@ horizontally there too.
   line is one line, and the block scrolls horizontally, in the
   app and in the preview alike.
 - **Hand-editing `code-block.component.tsx` or `preview.html`.**
-  They are generated golden files. Change the `.ts`/`.html` and
-  regenerate with the CLI `build` / `preview` commands, or the
-  golden test will fail.
+  They are generated files that the test suite compares against
+  the expected output. Change the `.ts` and `.html` sources and
+  regenerate with the CLI `build` and `preview` commands, or the
+  comparison test will fail.

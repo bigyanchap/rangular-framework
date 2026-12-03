@@ -1,8 +1,8 @@
 # Rangular: the exact learning list
 
-Angular code, transpiled to React Native. Prepared for Bigyan, 2026-11-12, following the pinpoint map (`angular-to-react-native-pinpoint-map.md`).
+Angular code, transpiled to React Native. Prepared 2026-11-12, following the pinpoint map in docs/PINPOINT_MAP.md.
 
-**77 things. Total.** Everything else this project needs, you already have: Angular itself, the TypeScript language, HTML/CSS, and React Native components/hooks/styling from Awaken Me. Depths: **Build** = construct it · **Use** = work through its API · **See** = understand the picture only.
+**77 things. Total.** The list assumes the reader already knows Angular itself, the TypeScript language, HTML and CSS, and everyday React Native components, hooks and styling. Depths: **Build** = construct it · **Use** = work through its API · **See** = understand the picture only.
 
 ## A. Compiler core (1-14): all Build
 
@@ -101,7 +101,7 @@ Angular code, transpiled to React Native. Prepared for Bigyan, 2026-11-12, follo
 72. **Golden-file testing** (Use), source in, expected output compared exactly.
 73. **AST unit tests** (Build), asserting tree shapes for tricky templates.
 74. **Integration smoke tests** (Use), generated apps running in Expo.
-75. **Dogfooding** (Build), one Awaken Me component ported as the acceptance test.
+75. **Dogfooding** (Build), one component from a real production app ported as the acceptance test.
 76. **npm publishing** (Use), package exports, peerDependencies on react / react-native.
 77. **Documentation by example** (Build), a one-page "Angular vs Rangular" cheat sheet.
 

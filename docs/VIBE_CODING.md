@@ -13,8 +13,11 @@ AI, not for the AI.
 2. **Describe.** Tell the AI what the app should do, screen by
    screen. It writes Angular-style components: classes, templates,
    services. If you know Angular, you can read everything it writes.
-3. **Verify.** The AI runs `rangular verify`. Strict build, doctor,
-   tests, render check, one verdict. Every problem arrives as a
+3. **Verify.** The AI runs `rangular verify`. One command runs the
+   strict build, the doctor (a linter that checks polish rules
+   compilation cannot judge, such as raw colours and small tap
+   targets), the app's tests and a render check, and returns one
+   verdict. Every problem arrives as a
    coded diagnostic with a written fix, so the AI repairs its own
    work without you reading compiler output.
 4. **Look.** `rangular preview` renders the app as a web page at phone

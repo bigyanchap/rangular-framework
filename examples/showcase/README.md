@@ -1,6 +1,6 @@
 # Recipe: Showcase, the token system and theming
 
-**Intent**: One screen that exercises the whole Rangular Material token system: every text variant, a card, primary and disabled buttons, an avatar list with times, a badge, and a FAB. It is the Stage 4 eye-check screen: open its preview, flip the Light/Dark toggle, and the same screen renders from the dark token set.
+**Intent**: One screen that exercises the whole Rangular Material token system: every text variant, a card, primary and disabled buttons, an avatar list with times, a badge, and a FAB. Use it as a visual check: open its preview, switch the Light/Dark toggle, and the same screen renders from the dark token set.
 
 **Source**
 
@@ -80,9 +80,9 @@ Key lines of the generated `showcase.component.tsx`:
 - **Tokens are the only values.** Spacing scale: 4, 8, 12, 16, 20, 24, 32. Radius scale: 8, 12, 16, 20, full (9999). Type scale: caption 12, body 14, bodyLarge 16, label 14 (weight 600), title 20, heading 24, display 32, each with a fixed line height. Colour is picked by role (primary, surface, surfaceVariant, onSurface, onSurfaceVariant, primaryContainer, error, outline, and the rest), never by taste per screen.
 - **Every colour role exists in light AND dark.** `themes.light` and `themes.dark` carry the same role names with mode values. The old names still work as aliases: `text` is `onSurface`, `textMuted` is `onSurfaceVariant`, `danger` is `error`.
 - **Theme choice, the one obvious way.** Put `theme="dark"` on `<screen>` and the whole subtree renders dark: it compiles to `<RgScreen theme="dark">`, and RgScreen provides the theme through context to every primitive under it. No attribute means light. Any subtree can also be wrapped in `RgThemeProvider` in generated-app code.
-- **The preview has a Light/Dark toggle.** It sits in the chrome above the phone frame and flips the preview between the two token sets. The component keeps its declared theme as the starting point; the toggle is a preview affordance, not an app feature.
+- **The preview has a Light/Dark toggle.** It sits in the toolbar above the phone frame and switches the preview between the two token sets. The component keeps its declared theme as the starting point; the toggle is a preview tool, not an app feature.
 - **CSS values snap to the scales.** In component `styles`, spacing properties (margin, padding, gap, top/left/right/bottom), `border-radius` and `font-size` resolve to the nearest scale value at compile time. Off-scale example: `margin-bottom: 13px` warns with `STYLE_OFF_SCALE` and the generated style uses 12. On-scale values pass silently, 0 always passes, and colours are never snapped.
-- **Primitives never hard-code colour.** Every primitive reads its colours from the active theme through `useRgTheme()`. A test greps `primitives.tsx` and fails if a hex colour ever appears there.
+- **Primitives never hard-code colour.** Every primitive reads its colours from the active theme through `useRgTheme()`. No primitive file may contain a hex colour; the test suite checks this.
 
 **Common mistakes**
 

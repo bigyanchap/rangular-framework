@@ -71,6 +71,6 @@ There is no directive object at runtime. The compiler reads the directive class,
 
 **Common mistakes**
 
-- **Putting behaviour in the directive.** A directive that listens for taps or changes text is outside the v1 subset and earns `DIR_UNSUPPORTED`. Put behaviour in the component for now.
+- **Putting behaviour in the directive.** A directive that listens for taps or changes text is outside the supported subset and earns `DIR_UNSUPPORTED`. Put behaviour in the component.
 - **Naming the attribute after the class.** The attribute is the selector's bracket name (`appHighlight`), not the class name (`HighlightDirective`).
 - **Expecting the directive on a child component.** `<app-panel appHighlight="yellow">` warns and applies nothing; style the child's own elements inside the child, or wrap the child in a `<div>` and direct the wrapper.

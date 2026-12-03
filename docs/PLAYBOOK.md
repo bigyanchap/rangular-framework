@@ -127,7 +127,7 @@ Done means: reproduction fixed with runtime evidence, regression test green, and
 
 For structure changes with no behaviour change.
 
-1. Freeze behaviour with golden outputs and a full suite baseline first.
+1. Freeze behaviour first: save the current generated output for the affected examples as golden files (reference outputs the tests compare against), and record a full suite baseline.
 2. State what structure changes and what behaviour must not change.
 3. Work in small verifiable units. After each unit, tests and goldens stay green, or a golden change is intended and named in that unit.
 4. Subtract before you add. Delete dead code and single caller wrappers first.
@@ -221,7 +221,7 @@ Pickup, at the start of the next session:
 2. Adopt any commit another contributor made, untouched. Re-run the tests against the fetched state.
 3. Restate the goal and the next step before proceeding.
 
-Done means: a new session, human or agent, can continue without guessing and without overwriting anyone else work.
+Done means: a new session, human or agent, can continue without guessing and without overwriting anyone else's work.
 
 ## Playbook 11: Branch Cleanup
 

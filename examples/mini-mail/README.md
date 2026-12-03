@@ -80,7 +80,7 @@ export class MailDetailComponent {
 }
 ```
 
-The inbox and the detail share one `MailService` (the Stage 3 singleton), so the detail looks the mail up by id instead of receiving it as an input.
+The inbox and the detail share one `MailService`, a single shared instance, so the detail looks the mail up by id instead of receiving it as an input.
 
 **What it compiles to**
 
@@ -128,17 +128,17 @@ export default function MiniMail() {
 }
 ```
 
-Matching is the runtime's `matchRoute`: entries are tried in declaration order, `:id` captures one segment as a string, the empty path follows its redirect, and `**` catches everything else. The generated app and the preview run the same rules (the preview's matcher is a hand mirror, parity-tested over a table of paths).
+Matching is the runtime's `matchRoute`: entries are tried in declaration order, `:id` captures one segment as a string, the empty path follows its redirect, and `**` catches everything else. The generated app and the preview run the same rules. The preview carries its own copy of the matcher, and tests check both against the same table of paths.
 
 **Rules used**
 
 - **One discovery rule.** The routes file is `app.routes.ts` next to the root component, or the file named by `rangular build --routes <file>`. It is read whenever it exists. Using an outlet, a routerLink or a Router/ActivatedRoute injection without one is a `GEN_ROUTES_MISSING` error.
 - **Route components are ordinary components.** They are imported by the routes file, compiled like child components, and rendered by the outlet with no props. Data arrives through injected services and `ActivatedRoute`, never through `@Input`s from the shell.
-- **Parameters are strings.** `snapshot.params.id` is `'3'`, never `3`; convert before comparing with numeric ids (`Number(id)`, as the service does here). `paramMap` is an Observable-lite that emits the current params on subscribe.
-- **Same-component parameter changes remount.** The outlet keys each route component by the concrete path, so moving from `/mail/2` to `/mail/3` destroys and recreates the component and `ngOnInit` runs again with the new snapshot. This is a stated v1 simplification of Angular, which reuses the component and pushes the new value through `paramMap`.
-- **Navigation from code is root-relative in v1.** `router.navigate(['/inbox'])` and `router.navigateByUrl('/inbox')` write to the one navigator; command arrays are joined with `/`. Relative-to-current-route navigation is not in this version.
-- **Back is the navigator's job.** `RgNavigator.back()` pops the stack and returns false at the root. The preview shows a dashed "Preview navigation" bar with a Back button at depth 2 or more; that bar is preview chrome only, standing in for the phone's back affordance. Wiring the hardware back button belongs to the app shell and lands with the Expo scaffold in Stage 12. The bar never appears in generated code.
-- **Not in this version.** Child routes and nested outlets, guards (`canActivate` and friends), resolvers, lazy loading (`loadComponent`, `loadChildren`), and `routerLinkActive`. A route entry using one of them is a `GEN_ROUTE_UNSUPPORTED` error naming the feature. `data` and `title` keys are accepted and ignored.
+- **Parameters are strings.** `snapshot.params.id` is `'3'`, never `3`; convert before comparing with numeric ids (`Number(id)`, as the service does here). `paramMap` is a real RxJS Observable that emits the plain params object (read as `params.id`); it supports `subscribe` and the full operator library.
+- **Same-component parameter changes remount.** The outlet keys each route component by the concrete path, so moving from `/mail/2` to `/mail/3` destroys and recreates the component and `ngOnInit` runs again with the new snapshot. This is a simplification in this version of Angular's behaviour, which reuses the component and pushes the new value through `paramMap`.
+- **Navigation from code is root-relative in this version.** `router.navigate(['/inbox'])` and `router.navigateByUrl('/inbox')` write to the one navigator; command arrays are joined with `/`. Relative-to-current-route navigation is not in this version.
+- **Back is the navigator's job.** `RgNavigator.back()` pops the stack and returns false at the root. The preview shows a dashed "Preview navigation" bar with a Back button at depth 2 or more. That bar belongs to the preview only and stands in for the phone's back button. Wiring the hardware back button belongs to the app shell that the Expo scaffold generates. The bar never appears in generated code.
+- **Not in this version.** Child routes and nested outlets, guards (such as `canActivate`), resolvers, lazy loading (`loadComponent`, `loadChildren`), and `routerLinkActive`. A route entry using one of them is a `GEN_ROUTE_UNSUPPORTED` error naming the feature. `data` and `title` keys are accepted and ignored.
 
 **Common mistakes**
 

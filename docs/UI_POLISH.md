@@ -1,6 +1,6 @@
 # Rangular: How to make sure it creates a polished UI
 
-Prepared for Bigyan, 2026-11-12. Companion to `rangular-block-diagram.md`.
+How the framework makes sure generated apps look polished, not just correct. Companion to docs/BLOCK_DIAGRAM.md.
 
 ## The hard truth first
 
@@ -14,9 +14,9 @@ Remove any one and polish leaks away.
 
 ## 1. Design tokens: the compiler only speaks in tokens
 
-> **Status: delivered in Stage 4.** The token set is complete in
+> **Status: delivered.** The token set is complete in
 > `@rangular-framework/ui` tokens (every colour role in light and dark, the
-> spacing/radius/type scales, three elevation presets), the primitives
+> spacing, radius and type scales, three elevation presets), the primitives
 > read only tokens (a test fails if a hex value appears in
 > `primitives.tsx`), and the style translator snaps spacing, radius
 > and font-size values to the scales with a `STYLE_OFF_SCALE` warning.
@@ -53,10 +53,7 @@ Developers don't get raw `View`/`Text` for common jobs. Rangular ships
 | `<rg-sheet>` / `<rg-dialog>` | Bottom sheet / centre dialog | One shared gradient, handle, accent language |
 | `<rg-text variant="title\|body\|caption">` | Text | Type-scale step, font scaling respected |
 
-This is your own Awaken Me rule applied to a framework: **consistency is the
-only way to win hearts**, one button component used 100 times beats 100
-hand-styled buttons, every time. A new app looks polished on day one because
-it is assembled from parts that already are.
+The principle is consistency: one button component used 100 times beats 100 hand-styled buttons, every time. A new app looks polished on day one because it is assembled from parts that already are.
 
 ## 3. Compiler defaults & normalisation: fix web habits automatically
 
@@ -75,19 +72,18 @@ Same discipline as golden-file tests, one level up:
 
 - **Showcase app:** a generated gallery rendering every primitive and token in light + dark, on the smallest phone width and at the largest Display Zoom / font scale. If it looks right there, it looks right everywhere.
 
-> **Status: the showcase half is delivered in Stage 4.**
-> `examples/showcase/` renders the variants, card, buttons, list,
-> badge and FAB on one screen, in light and dark through the preview
-> Light/Dark toggle, at the preview's fixed phone width.
->
-> **Status update, Stage 5:** the `rangular doctor` linter below is
-> delivered, and the golden idea is delivered in snapshot form: each
-> example carries a `styles.snapshot.json` with the preview's resolved
-> key styles per element role for both themes, regenerated and
-> compared by a test. True screenshot goldens (a device or emulator
-> pipeline) and Display Zoom proofing remain future work; the snapshot
-> form stands in for them until that pipeline exists.
-- **Screenshot golden tests:** each showcase screen (and each dogfood component) is screenshotted in CI/emulator and diffed against the approved image. A visual change fails the test until a human approves the new screenshot, exactly like approving a golden file.
+> **Status: the showcase half is delivered.** `examples/showcase/`
+> renders the variants, card, buttons, list, badge and FAB on one
+> screen, in light and dark through the preview Light/Dark toggle,
+> at the preview's fixed phone width. The `rangular doctor` linter
+> below is also delivered, and the golden idea is delivered in
+> snapshot form: each example carries a `styles.snapshot.json` with
+> the preview's resolved key styles per element role for both
+> themes, regenerated and compared by a test. True screenshot
+> goldens (a device or emulator pipeline) and Display Zoom proofing
+> remain future work; the snapshot form stands in for them until
+> that pipeline exists.
+- **Screenshot golden tests:** each showcase screen (and each component the project uses in its own apps) is screenshotted in CI or an emulator and diffed against the approved image. A visual change fails the test until a human approves the new screenshot, exactly like approving a golden file.
 - **Polish linter (`rangular doctor`):** static checks on the generated app: magic numbers outside tokens, touch targets under 44, text outside Text, contrast below 4.5:1, radius/spacing values off-scale, images without dimensions. Reported like compiler errors, with the original Angular source line.
 
 > **Delivered as:** `rangular doctor` with four honestly computable
@@ -97,21 +93,19 @@ Same discipline as golden-file tests, one level up:
 > implemented (it needs rendered colour pairs, not source text), and
 > the image dimension rule waits for an image tag to exist in the tag
 > contract; there is none in v1.
-- **The acceptance test stays the same one:** the day-plan row, rewritten in Rangular, screenshotted side-by-side with the real one at true phone size. Polish is proven when you can't tell which is which at a glance.
+- **The acceptance test stays the same one:** one real list row from a production app, rewritten in Rangular, screenshotted side by side with the original at true phone size. Polish is proven when you can't tell which is which at a glance.
 
-## What this adds to the 77 things
+## What this adds to the learning list
 
-Nothing new to *learn*: it reuses items 58-63 (styling translation) and 72-75
-(testing/dogfooding). It does add three build items inside those groups:
+Nothing new to *learn*: it reuses items 58-63 (styling translation) and 72-75 (testing and dogfooding) of docs/LEARNING_LIST.md. It does add three build items inside those groups:
 
 1. The token resolver + snapping diagnostics in the style translator.
 2. The `@rangular-framework/ui` primitive kit (a third small package beside compiler + runtime).
 3. The screenshot-golden harness + `rangular doctor` linter.
 
-## Addendum (Bigyan's clarification, 2026-11-12): even the simple blocks must be polished by default
+## Addendum (2026-11-12): even the simple blocks must be polished by default
 
-Requirement in his words: the basic UI built from simple blocks itself should
-look polished, like Angular's own website or Gmail.
+Requirement: the basic UI built from simple blocks itself should look polished, like Angular's own website or Gmail.
 
 **Yes, and the proof is that this is exactly how Gmail / Angular sites get
 their polish.** It does not come from HTML or Angular itself (raw browser
@@ -146,10 +140,9 @@ content hierarchy the developer never expressed; a theme override layer sits
 on top of the defaults for that (which is also what Google does, angular.dev
 is Material tokens with a custom theme, not raw Material).
 
-## The preview is a promise (Bigyan's principle, 2026-11-12)
+## The preview is a promise (2026-11-12)
 
-In his words: any code that is successful as a mobile responsive must
-be successful as an app.
+The principle, stated plainly: any code that is successful as a mobile responsive must be successful as an app.
 
 Meaning, as a design rule for Rangular: if compiled code renders and
 behaves correctly at phone width in the preview, the same generated
@@ -176,9 +169,7 @@ What parity means in practice today:
 
 ## Addendum (default polish pass, 2026-11-12)
 
-Bigyan ran the scaffolded starter app on his phone and judged it
-unpolished. He was right, and the diagnosis found real system gaps,
-not taste issues:
+The scaffolded starter app was run on a phone and judged unpolished. The judgement was right, and the diagnosis found real system gaps, not taste issues:
 
 - The preview applied the type scale to headings and paragraphs,
   but generated code compiled them to plain React Native `Text`

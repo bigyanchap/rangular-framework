@@ -1,9 +1,8 @@
 # Rangular: Block Diagram
 
-**Angular code, transpiled to React Native.**
-Prepared for Bigyan, 2026-11-12. Companion to `angular-to-react-native-pinpoint-map.md` and `rangular-learning-list.md` (the 77 things).
+**Angular code, transpiled to React Native.** Companion to docs/PINPOINT_MAP.md and docs/LEARNING_LIST.md (the 77-item learning list).
 
-**The one line to remember:** Rangular's target is React Native JavaScript / JSX, never bytecode. Hermes makes the bytecode itself. You build only the middle; both ends already exist, and you already know both.
+**The one line to remember:** Rangular's target is React Native JavaScript and JSX, never bytecode. Hermes makes the bytecode itself. The framework is only the middle of the pipeline: the source language (Angular-style code) and the target toolchain (React Native) already exist.
 
 ## The diagram
 

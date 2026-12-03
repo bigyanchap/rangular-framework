@@ -1,6 +1,6 @@
 # Recipe: App Shell, the frame pieces
 
-**Intent**: One screen that proves the Stage 14 frame pieces together: a drawer (Angular Material's sidenav) opened from the app bar menu button, a menu of actions for one message with a divider before the destructive item, and a three step checkout stepper whose Continue button moves it from the class.
+**Intent**: One screen shows the app frame pieces together: a drawer (the Angular Material sidenav pattern) opened from the app bar menu button, a menu of actions for one message with a divider before the destructive item, and a three step checkout stepper. The Continue button changes the step from the component class.
 
 **Source**
 
@@ -87,8 +87,8 @@ Key lines of the generated `app-shell.component.tsx`:
 
 **Rules used**
 
-- **Menu and drawer are overlays, with the sheet and dialog contract.** `<menu [open]="..." (close)="...">` and `<drawer [open]="..." (close)="...">` are driven by a boolean field, exactly like Stage 10 overlays; with no `[open]` binding they render statically open and the compiler warns `GEN_OVERLAY_OPEN`. A backdrop tap fires `(close)`. The menu panel hangs at the top right; the drawer is a full height panel from the left.
-- **Choosing a menu item closes the menu.** A `<menu-item>` tap runs its own `(click)` handler and then the menu's `(close)`, the way Material menus dismiss on selection; the coordination lives inside RgMenu, so the template stays plain items. An item may lead with an `icon="..."` from the Stage 7 set. Only `<menu-item>` and `<divider>` belong inside `<menu>`; anything else warns `GEN_CONTROL_NESTING`, as does a `<menu-item>` outside a menu.
+- **Menu and drawer are overlays, with the sheet and dialog contract.** `<menu [open]="..." (close)="...">` and `<drawer [open]="..." (close)="...">` are driven by a boolean field, exactly like sheets and dialogs, which use the same open and close pattern; with no `[open]` binding they render statically open and the compiler warns `GEN_OVERLAY_OPEN`. A backdrop tap fires `(close)`. The menu panel hangs at the top right; the drawer is a full height panel from the left.
+- **Choosing a menu item closes the menu.** A `<menu-item>` tap runs its own `(click)` handler and then the menu's `(close)`, the way Material menus dismiss on selection; the coordination lives inside RgMenu, so the template stays plain items. An item may lead with an `icon="..."` from the built in icon set. Only `<menu-item>` and `<divider>` belong inside `<menu>`; anything else warns `GEN_CONTROL_NESTING`, as does a `<menu-item>` outside a menu.
 - **Only meaningful buttons, applied to the app bar.** The `menu` attribute on `<appbar>` draws the menu icon, and the `(menu)` event is what makes it a real control: here it opens the drawer. An app bar with a menu icon and no `(menu)` handler is drawing a dead control; do not ship one.
 - **The stepper follows the controls contract.** `[index]` in, `(change)` out with the new index as `$event`, like tabs. Each `<step label="...">` owns its page content, rendered only while selected; steps before the current one show a check in the header. Without `[index]` the stepper holds its own position. A `<step>` outside `<stepper>`, or anything else inside one, warns `GEN_CONTROL_NESTING`. There is no linear mode in this version: any header can be tapped, and the class drives the position when it needs to (the Continue button here).
 - **A divider is one hairline.** `<divider>` draws a single border coloured line across its container: between menu items, between screen sections, anywhere a quiet separation is wanted. It takes no content and no events.

@@ -177,7 +177,7 @@ export function renderCatalogMarkdown(catalog: Catalog): string {
   lines.push('');
   lines.push('## Primitives and their props');
   lines.push('');
-  lines.push('Props are parsed from `packages/ui/src/primitives.tsx`; the primitives are shipped source typed `any`, so every prop type is `any` today.');
+  lines.push('Props are parsed from `packages/ui/src/primitives.tsx`; the primitives are shipped source typed `any`, so every prop type is listed as `any`.');
   lines.push('');
   for (const p of catalog.primitives) {
     lines.push(`### ${p.name}`);

@@ -73,7 +73,7 @@ The `FormGroup` field is a stable instance, not state: the generated component h
 
 **Rules used**
 
-- **The group is built in the class.** Controls, initial values and validators are class code (`new FormGroup({ ... })`), imported from `@angular/forms` in the source. The compiler re-homes those names to the runtime classes; the source never changes.
+- **The group is built in the class.** Controls, initial values and validators are class code (`new FormGroup({ ... })`), imported from `@angular/forms` in the source. The compiler rewrites those names so they resolve to the runtime classes; the source never changes.
 - **`formControlName` is a static attribute.** It names a control of the enclosing form's group. An unknown name is a `GEN_FORM_CONTROL` error listing the group's controls, and an input with `formControlName` outside a `[formGroup]` form is the same error. Writing it as `[formControlName]` warns with the fix.
 - **Validators live on the control, not the template.** In reactive forms the template declares no validator attributes; `formControlName` inputs take their validity from the `FormControl` construction. Attribute validators belong to template-driven ngModel inputs.
 - **Error access needs no refs.** `profileForm.get('email').invalid`, `.touched` and `.errors` evaluate in template expressions, in the generated code and in the preview, because the instance is real in all three.

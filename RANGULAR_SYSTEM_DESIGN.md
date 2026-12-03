@@ -433,8 +433,8 @@ The screen scrolls by exactly the focused field's overlap,
 so the field's bottom rests 20px above the keyboard, and
 overlays re-measure against the keyboard at intervals
 while it settles. Text fields carry no input accessory
-view; the single exception is the OTP input on iOS, whose
-check disc dismisses the keyboard, because a code field
+view; the single exception is the one-time code (OTP) input
+on iOS, whose check disc dismisses the keyboard, because a code field
 with the keyboard up has no other honest dismissal path.
 Safe area uses react-native-safe-area-context: the screen
 root is a provider, and the body pads itself from the
@@ -449,8 +449,8 @@ template AST: a static HTML render, and an interactive
 render whose runtime is a JavaScript string the compiler
 emits alongside it. Both live in one file
 (renderPreview.ts) and both must change together; a change
-to the interactive runtime changes every example's golden
-preview, and the goldens are regenerated and committed,
+to the interactive runtime changes every example's committed
+preview file, and those files are regenerated and committed,
 so a preview drift is a diff a reviewer can see.
 
 Parity is tested, not hoped for. The chart model that
@@ -476,7 +476,7 @@ code, a severity (error or warning), a message that states
 the consequence, and a written fix. Codes are never
 renamed or reused once shipped; that stability promise is
 what lets an AI agent, a CI job and a human all key on the
-same names. The current registry holds 87 codes.
+same names. The current registry holds 88 codes.
 
 **Validation before generation.** A closure in the
 generator walks the template AST and checks, among others:
@@ -613,18 +613,18 @@ in primitives.tsx (the OTP accessory, the embedded screen,
 the slider's local coordinates). Example apps under
 examples/ each ship the same five parts: compiler support,
 tests, the tiny example itself, its generated output and
-preview goldens, and a recipe card. A capability without
-all five does not ship.
+committed preview files, and a recipe card. A capability
+without all five does not ship.
 
 The integration test is a real app: the Rangular Tutorial,
 100 lessons with live demos, is built with the framework
 and must pass `rangular verify` clean under strict mode, with
 byte-identical generated output, before a framework change
-is called delivered. Device behaviour is the final gate
-and is deliberately not automated away: the framework's
-maintainer tests on physical phones, and a gate pass plus
-a push has never been treated as proof of a native
-behaviour.
+is accepted. Device behaviour is the final check and is
+deliberately not automated away: the framework's maintainer
+tests on physical phones, because an automated pass cannot
+prove how a native behaviour feels and performs on a real
+device.
 
 ---
 

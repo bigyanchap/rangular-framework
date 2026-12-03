@@ -101,7 +101,7 @@ export default function Favourite() {
 - **@Input → prop.** `[quote]="q.text"` passes the evaluated expression; a plain attribute (`label="Hi"`) passes the string. When the parent omits a binding, the child's literal initializer is the default, it appears right in the generated signature (`quote = ''`).
 - **@Output → callback prop named `on` + Capitalised name.** A field initialised with `new EventEmitter<T>()` and decorated `@Output()` becomes the prop `onFavourited`. Inside the child, `this.favourited.emit(x)` compiles to `onFavourited?.(x)`, the `?.` means an unbound output is a no-op, exactly like an unsubscribed EventEmitter.
 - **$event is the emitted value.** `(favourited)="recordFavourite($event)"` compiles to `onFavourited={($event) => recordFavourite($event)}`. A bare handler name also works: `(favourited)="recordFavourite"` passes the method itself.
-- Children compose with everything from Stage 2: `*ngFor` over child tags (with the usual `item?.id ?? i` key), `*ngIf`, the child's own state and methods.
+- Children compose with the list and conditional features used in the counter and inbox recipes: `*ngFor` over child tags (with the usual `item?.id ?? i` key), `*ngIf`, the child's own state and methods.
 - The preview renders children recursively: inputs evaluate in the parent scope, and a child emit runs the parent handler and re-renders, tap Save in `preview.html` and the appbar count goes up.
 
 **Common mistakes**
@@ -109,4 +109,4 @@ export default function Favourite() {
 - **Forgetting the import.** A `<quote-card>` tag whose class is not imported (directly or transitively) from the entry component is not a known child: like any unknown dashed tag it is passed through as-is and will not resolve in the generated app. Import the child class in the component file that uses it.
 - **Emitting through the generated prop name.** In source you always write `this.favourited.emit(x)`, never `this.onFavourited(...)`. The `onX` name exists only in generated code.
 - **Expecting the parent to re-render from a mutated input object.** Inputs are values passed at render time; the child gets a new prop when the parent re-renders. To tell the parent something changed, emit an @Output, don't mutate the input object and hope.
-- **Putting `*ngIf` and `*ngFor` on the child tag together.** Still one structural directive per element (Stage 2 rule), nest: wrap the child in an element carrying the other directive.
+- **Putting `*ngIf` and `*ngFor` on the child tag together.** Still one structural directive per element; nest them. Wrap the child in an element carrying the other directive.

@@ -70,12 +70,13 @@ the repo's actual behaviour today (through Stage 12), not aspirations.
 | `@Injectable({ providedIn: 'root' })` services + constructor injection | Wired (Stage 3): services are reactive singletons in a generated container; constructor *parameter properties* (`constructor(private mail: MailService)`) are the injection form; services may inject services |
 | Third-party module imports (npm packages, in a component, child, root service or `@Pipe` file) | Wired: the import is carried into the generated module, specifier and bindings as written (default, named with aliases, namespace, type-only, side-effect), merged across the contributing files and carried once, so generated code may use the imported names freely. A binding whose local name the generated module already defines is dropped with a `GEN_IMPORT_COLLISION` warning. See the Third-party imports section below |
 | Lifecycle hooks (`ngOnInit`, `ngOnDestroy`) | Wired (Stage 3): `ngOnInit` runs once after first render, `ngOnDestroy` on unmount, `useEffect(..., [])` and its cleanup in generated code |
-| `HttpClient.get(url)` returning an Observable you `subscribe` to | Wired with a subset (Stage 3): an Observable-lite with `subscribe(next?, error?)` only; the supported component shape is `this.http.get(url).subscribe((data) => { this.field = data; });`. The writing verbs ride the same shape (0.6.5): `post(url, body)` and `put(url, body)` send the body as JSON, `delete(url)` sends no body |
+| `HttpClient.get(url)` returning an Observable you `subscribe` to | Wired (Stage 3): the runtime client wraps `fetch` and parses responses as JSON; `get(url)` returns a real RxJS Observable. The writing verbs ride the same shape (0.6.5): `post(url, body)` and `put(url, body)` send the body as JSON, `delete(url)` sends no body |
+| RxJS (operators, Subjects, `pipe`) | Supported: RxJS is the real package, so the full RxJS surface (operators, Subjects, `pipe`) is available, exactly as in Angular. The `async` pipe is wired (Stage 12): generated code subscribes in an effect and renders the latest value; the streamed expression is captured at mount, so stream a stable field or service property, not a fresh method call |
 | Angular Material selection controls | Wired (Stage 6): `switch` mirrors `mat-slide-toggle`, `checkbox` mirrors `mat-checkbox`, `switcher` with `option` mirrors `mat-button-toggle-group`, and `radio-group` with `radio` mirrors `mat-radio-group`; all use `[checked]` or `[value]` in and `(change)` out with the next value as `$event` |
 | Template-driven forms (`[(ngModel)]`, validators as attributes, `#name="ngModel"` refs) | Wired (Stage 8) on `<input>` only: `[(ngModel)]` writes back through the field's state setter, the explicit `[ngModel]` plus `(ngModelChange)` pair works, `required` / `minlength` / `maxlength` / `email` / `pattern` attributes validate with Angular's error shapes, and refs expose `valid` / `invalid` / `touched` / `dirty` / `pristine` / `untouched` / `errors` to template expressions. See the Forms section below for the exact limits |
 | Reactive forms (`FormGroup`, `FormControl`, `Validators` from `@angular/forms`) | Wired (Stage 8): the classes are runtime classes, a group field is a stable ref-held instance, `[formGroup]` plus `formControlName` binds controls, and `profileForm.get('email')` evaluates in template expressions. See the Forms section below |
 | `<form (submit)="save()">` | Wired (Stage 8) as a lightweight form element: a `<button type="submit">` inside calls the handler after marking every ngModel input touched (and `markAllAsTouched()` on a reactive group). There is no NgForm object |
-| Routing (`Routes` array, `<router-outlet>`, `routerLink`, `ActivatedRoute`, `Router`) | Wired (Stage 9) in the modern standalone form: the compiler mirrors the `export const routes: Routes = [...]` array that `provideRouter(routes)` consumes, not the historical `RouterModule.forRoot` module form. The root component hosts one `<router-outlet>`; route components are ordinary components imported by the routes file; `routerLink` (string or array form) on a `<button>` or `<row>` compiles to a navigation press; `ActivatedRoute.snapshot.params` and its `paramMap` Observable-lite, and `Router.navigate` / `navigateByUrl`, are runtime classes. See the Routing section below for the exact limits |
+| Routing (`Routes` array, `<router-outlet>`, `routerLink`, `ActivatedRoute`, `Router`) | Wired (Stage 9) in the modern standalone form: the compiler mirrors the `export const routes: Routes = [...]` array that `provideRouter(routes)` consumes, not the historical `RouterModule.forRoot` module form. The root component hosts one `<router-outlet>`; route components are ordinary components imported by the routes file; `routerLink` (string or array form) on a `<button>` or `<row>` compiles to a navigation press; `ActivatedRoute.snapshot.params` and its `paramMap` Observable, and `Router.navigate` / `navigateByUrl`, are runtime classes. See the Routing section below for the exact limits |
 | Date picker, bottom sheet, dialog and snack bar (`<datetime-picker>`, `<sheet>`, `<dialog>`, `<actions>`, `SnackBar`) | Wired (Stage 10) as documented native adaptations of the Angular Material surface: the picker is one block with iOS style wheels, opening in a centred modal on every platform; datetime runs as two separate steps, the date modal then the time modal; MatBottomSheet and MatDialog become declarative `[open]` plus `(close)` blocks whose children render inside the panel; MatSnackBar keeps the service form through the built-in `SnackBar` injection, `open(message, actionLabel, durationMs)` and a returned ref with `onAction`. Event bindings never hold assignments. See the Pickers and overlays section below for the exact limits |
 | Data display (`<tabs>`, `<accordion>`, `<panel>`, `<table>`, `<slider>`, `<progress-bar>`, `<spinner>`, `<chips>`, `<chip>`, badge) | Wired (Stage 11) as adaptations of the Angular Material surface: mat-tab-group becomes `<tabs [index] (change)>` with `<tab label>` children that own their content; mat-expansion-panel becomes a self-managed `<panel>` and mat-accordion a single-open `<accordion>`; mat-table becomes `<table [data]>` with `<column name header>` declarations (identifier columns only, no templates, sorting or pagination); mat-autocomplete becomes `[options]` plus `(optionSelected)` on `<input>` (string options only, no `displayWith`); mat-slider, mat-progress-bar and mat-progress-spinner keep their shapes with snap, clamp and size rules; mat-chip becomes `<chip>` in a `<chips>` row; matBadge becomes a `badge` attribute on `<button>`, `<row>` and `<icon>` only. See the Data display section below for the exact limits |
 
@@ -88,7 +89,6 @@ the repo's actual behaviour today (through Stage 12), not aspirations.
 | Component constructor *bodies* | Translated like a method body since 0.6.5: the statements run once in the mount effect, before `ngOnInit`, which is Angular's order. Constructor parameter properties remain the DI declarations | Wired (0.6.5) |
 | Animations (`@angular/animations`, `:enter`/`:leave`) | Not supported anywhere in the compiler | Post-v1 |
 | SSR / hydration | Not supported, output is a React Native app, there is no server rendering | Not planned |
-| Full RxJS surface (operators, Subjects, Observables from other sources) | Not supported. Only the Observable-lite exists (`subscribe(next?, error?)`, no operators). The `async` pipe is wired (Stage 12): generated code subscribes in an effect and renders the latest value; the streamed expression is captured at mount, so stream a stable field or service property, not a fresh method call | Later stage |
 | `*ngIf` with `else` / `then` | Detected, warns `GEN_NGIF_ELSE_TODO`, element emitted unconditionally. Workaround: two elements, `*ngIf="cond"` and `*ngIf="!(cond)"` | Later stage |
 | Built-in control flow (`@if`, `@for`, `@switch`) and `@defer` | Not supported. Templates use the structural directives `*ngIf` and `*ngFor`; there are no lazy template blocks | Not planned |
 | Signals as component state (`signal()`, `computed()`, `effect()`, `untracked()`) | Supported since 0.7.0 with Angular's syntax and semantics: read by calling, `set` / `update` to write, automatic dependency tracking, lazy cached `computed`, effects created in the constructor or `ngOnInit` destroyed with the component. A signal write re-renders the components whose views read it (component granularity, not per-binding). See the Signals section below | Supported (0.7.0) |
@@ -484,7 +484,8 @@ Angular.
   child injecting it received undefined and crashed on
   `route.snapshot`; the tutorial's ActivatedRoute lesson caught it.
   `route.snapshot.params` is a plain object of strings, and
-  `route.paramMap` is an Observable-lite that emits the current
+  `route.paramMap` is a real RxJS Observable that emits the
+  current
   params on subscribe and again on each navigation while subscribed.
   **Simplification, stated plainly:** in Angular, navigating from
   `/mail/2` to `/mail/3` reuses the component and pushes the new
@@ -528,8 +529,8 @@ See `examples/mini-mail/` and its recipe card.
 
 ## Pickers and overlays (Stage 10)
 
-**Product rule, from Bigyan: the date-time picker looks and behaves
-like the iOS wheel picker on every platform.** It never renders a
+**Product rule: the date-time picker looks and behaves like the
+iOS wheel picker on every platform.** It never renders a
 calendar grid, a clock face or an Android style material date or
 time dialog. The field row opens the wheels centred in a dialog
 card; the selected value sits in the middle row,
@@ -916,10 +917,9 @@ See `examples/mailbox-pro/` and its recipe card.
   mount and unsubscribes on unmount; the expression is captured at
   mount, so stream a stable field or a service property assigned in
   the service's constructor (the supported shape), not an expression
-  that builds a new observable per render. There are no RxJS
-  operators; the value must be an Observable-lite (an object with
-  `subscribe`), which is what `HttpClient` returns and what a service
-  can hold. In the preview the page keeps one subscription per
+  that builds a new observable per render. The value must be an
+  Observable (an object with `subscribe`), which is what
+  `HttpClient` returns and what a service can hold. In the preview the page keeps one subscription per
   observable object and re-renders on emission; the preview's
   HttpClient stub never emits, so an HttpClient stream reads as
   `null` there (the app is where the data arrives). The runtime
@@ -1360,9 +1360,8 @@ framework first so the app only consumes them.
   which are markup and interpolation to the parser. The
   `code-block` example is its recipe card.
 
-- **The toast.** The SnackBar's default look is now the toast
-  Bigyan specified: a translucent black card at bottom centre,
-  dark in both themes. The `toastSurface` token carries its own
+- **The toast.** The SnackBar's default look is now a toast: a
+  translucent black card at bottom centre, dark in both themes. The `toastSurface` token carries its own
   85 percent alpha (`#000000d9`); `toastText` and `toastAction`
   are chosen to read on near black. The service API did not
   change: `open(message, actionLabel?, durationMs?)`, `onAction`.
@@ -1444,10 +1443,9 @@ stand out from their rows.
 
 ## The Gmail light round (2026-11-17)
 
-Bigyan's phone verdict on the gradient shell: try the Gmail light
-design instead, and fix four behaviours he hit on the device. The
-gradient shell stays in the catalog; this round adds the light
-shell beside it and the behaviour fixes under both.
+This round adds a light app shell beside the gradient shell,
+following the Gmail design, and fixes four behaviours found
+during device testing. The gradient shell stays in the catalog.
 
 - App bar `tone="plain"`: a full width white band with a soft
   shadow. A bar with no title, no search text and no slot content
@@ -1481,15 +1479,14 @@ shell beside it and the behaviour fixes under both.
   primitives.tsx; lessons QA round, 2026-11-19). Every text
   field (both input forms and the editor) carries
   returnKeyType="done" and dismisses on submit. Fields carry no
-  input accessory: an iOS Done accessory added in the Gmail
-  light round was removed at Bigyan's word on 2026-11-19,
-  because the stock keyboard's own return key already
-  dismisses. One scoped exception, at his word on 2026-11-24:
-  the OTP control's number pad has no return key, so its hidden
-  field carries an iOS accessory holding a check disc that
-  dismisses the keyboard, and the OTP reports its field to the
-  same lift, so the boxes rest above the keyboard like any
-  field. The browser preview has no software keyboard and
+  input accessory: an iOS Done accessory added in the Gmail light
+  round was removed on 2026-11-19, because the stock keyboard's
+  own return key already dismisses. One scoped exception,
+  decided on 2026-11-24: the OTP control's number pad has no
+  return key, so its hidden field carries an iOS accessory
+  holding a check disc that dismisses the keyboard. The OTP
+  reports its field to the same lift, so the boxes rest above
+  the keyboard like any field. The browser preview has no software keyboard and
   draws none of this; that is the stated grain, the behaviour
   is native-only.
 - Route scroll: in a routed app the generated root keys the
@@ -1585,7 +1582,7 @@ Found on a phone, invisible on the web: a dialog declared inside a screen's scro
 
 ## The Option A round (2026-11-17, version 0.1.3)
 
-The tutorial redesign round, picked from mockups after a phone critique of the Gmail light build: the title sat below the search bar, a fake account initial sat in the bar for a user who never signed in, a seam ran between the status area and the bar, the drawer started below the bar with no current place marked, and the menu at the pill's left end missed half its taps because its touch box was only the glyph. The framework answers, all in the shell family: an app bar tone `tint` (a flat surfaceVariant band) whose pinned bar lends its background colour to the screen, which paints its safe area strip with it, so the status area and the bar read as one surface; a second right side bar action (`actionIcon2`, `(action2)`); a `[progress]` percent line at the bar's bottom edge; a `fade` attribute on `<screen>` that melts the scrolling content out under the pinned bar as a smooth gradient of the bar's colour (first built as strips; the phone showed banding, and the gradient replaced them in 0.1.5); a bottom slot in RgScreen, so a `<bottom-nav>` declared in a routed page pins under the scroll like a direct child, its selected icon in a primary container pill; a `[selected]` pill on `<row>` for the drawer's current place; the search pill's leading button grown to a full 44px touch box; the app bar's own icon buttons grown to a 40px touch box (the phone gate found them at exactly the 24px glyph); named avatar tones on `<row>` (`avatarTone="green"` and family, beside `varied`); and a `chart` icon (31 in the set). The tutorial rebuild on top of it (entry, path home, saved and progress tabs, about, lesson) is the round's integration test, and `examples/path-shell` is its recipe card. Preview grain: the preview is one static screen, so the fade veil and the two slots are runtime placement only; the tint band, the progress line, the second action and the selected pills paint in both preview renderers.
+This round reworked the app shell after device testing of the Gmail light build found five faults: the title sat below the search bar, the bar showed an account initial for a user who never signed in, a visible seam ran between the status area and the bar, the drawer started below the bar with no current place marked, and the menu button at the left of the search pill had a touch box no larger than its glyph. The framework answers, all in the shell family: an app bar tone `tint` (a flat surfaceVariant band) whose pinned bar lends its background colour to the screen, which paints its safe area strip with it, so the status area and the bar read as one surface; a second right side bar action (`actionIcon2`, `(action2)`); a `[progress]` percent line at the bar's bottom edge; a `fade` attribute on `<screen>` that melts the scrolling content out under the pinned bar as a smooth gradient of the bar's colour (first built as strips; the phone showed banding, and the gradient replaced them in 0.1.5); a bottom slot in RgScreen, so a `<bottom-nav>` declared in a routed page pins under the scroll like a direct child, its selected icon in a primary container pill; a `[selected]` pill on `<row>` for the drawer's current place; the search pill's leading button grown to a full 44px touch box; the app bar's own icon buttons grown to a 40px touch box (the phone gate found them at exactly the 24px glyph); named avatar tones on `<row>` (`avatarTone="green"` and family, beside `varied`); and a `chart` icon (31 in the set). The tutorial rebuild on top of it (entry, path home, saved and progress tabs, about, lesson) is the round's integration test, and `examples/path-shell` is its recipe card. Preview grain: the preview is one static screen, so the fade veil and the two slots are runtime placement only; the tint band, the progress line, the second action and the selected pills paint in both preview renderers.
 
 ## The react-native import fix (2026-11-17, version 0.1.4)
 
@@ -1597,16 +1594,16 @@ The tutorial app's first SQLite build ran on a real phone and found three native
 
 ## The lessons QA round (2026-11-19, version 0.3.1)
 
-Bigyan walked the tutorial's lessons on his phone and reported; each item landed the same day.
+These fixes came from a full walk of the tutorial's lessons on a phone. Each item landed the same day.
 
-- A field low on the screen stayed under the keyboard when typing started. KeyboardAvoidingView alone resizes the screen but never scrolls the focused field into place. RgScreen now lends its ScrollView ref through a context, and RgInput and RgEditor ask the scroll responder on focus to rest the field's bottom 20px above the keyboard's top (his measure), after a short wait for the keyboard frame to land.
-- The iOS Done accessory is gone, at his word: the stock keyboard's own return key dismisses, and every field already carries returnKeyType done with dismiss on submit. The keyboard contract above states the new truth.
-- The toast rested 32px above the bottom edge, inside the floating bottom bar's space. The snackbar host now rests at 100px (his measure), and the native grain approximation became a soft white gradient over the card, strongest at the top edge, closer to the noise the previews draw.
+- A field low on the screen stayed under the keyboard when typing started. KeyboardAvoidingView alone resizes the screen but never scrolls the focused field into place. RgScreen now lends its ScrollView ref through a context, and RgInput and RgEditor ask the scroll responder on focus to rest the field's bottom 20px above the keyboard's top, after a short wait for the keyboard frame to land.
+- The iOS Done accessory is gone: the stock keyboard's own return key dismisses, and every field already carries returnKeyType done with dismiss on submit. The keyboard contract above states the new truth.
+- The toast rested 32px above the bottom edge, inside the floating bottom bar's space; the snackbar host now rests at 100px. The native grain approximation became a soft white gradient over the card, strongest at the top edge, closer to the noise the previews draw.
 - Tutorial side, same round: lesson code cards show the bare minimum complete code with lines broken for visibility (the standing rule, recorded in the tutorial round notes), and a lesson's best practice may now carry real code: an optional tipCode field renders as a code block inside the tip card, in the same format as the lesson's Code block. Lesson 6's best practice is the first user, with the spread add and the fat-arrow filter written out.
 
 ## The keyboard lift, calculated (2026-11-19, version 0.3.2)
 
-The 0.3.1 lift failed on Bigyan's phone: a slight scroll, and the field stayed hidden. Its fault was timing, not intent: it waited a fixed 120ms and asked the legacy scroll responder to measure, before the keyboard frame was final, while KeyboardAvoidingView was still resizing the scroll box, and a field near the end of the content could run out of scrollable room entirely. The responder call is gone. RgScreen now owns the whole calculation. It learns the keyboard's final height from the keyboard events (keyboardWillShow and keyboardWillChangeFrame on iOS, keyboardDidShow on Android), keeps the current scroll offset from its own scroll events, and when a field reports focus through the scroll context, it measures that field in the window with measureInWindow. The overlap is the field's bottom minus the resting line (window height minus keyboard height minus the same 20px gap), and the screen scrolls to its current offset plus exactly that overlap. While the keyboard is up, the content container carries a bottom inset equal to the keyboard height, so the scroll always has room to land. The lift runs twice per keyboard frame, once as the layout lands and once after it settles; the second pass measures again and corrects any remainder, so a clamped first scroll cannot leave the field short. Fields that gain focus while the keyboard is already up lift at once from the known frame. The shell test pins the new contract and the absence of the old call.
+The 0.3.1 lift failed in device testing: a slight scroll, and the field stayed hidden. Its fault was timing, not intent: it waited a fixed 120ms and asked the legacy scroll responder to measure, before the keyboard frame was final, while KeyboardAvoidingView was still resizing the scroll box, and a field near the end of the content could run out of scrollable room entirely. The responder call is gone. RgScreen now owns the whole calculation. It learns the keyboard's final height from the keyboard events (keyboardWillShow and keyboardWillChangeFrame on iOS, keyboardDidShow on Android), keeps the current scroll offset from its own scroll events, and when a field reports focus through the scroll context, it measures that field in the window with measureInWindow. The overlap is the field's bottom minus the resting line (window height minus keyboard height minus the same 20px gap), and the screen scrolls to its current offset plus exactly that overlap. While the keyboard is up, the content container carries a bottom inset equal to the keyboard height, so the scroll always has room to land. The lift runs twice per keyboard frame, once as the layout lands and once after it settles; the second pass measures again and corrects any remainder, so a clamped first scroll cannot leave the field short. Fields that gain focus while the keyboard is already up lift at once from the known frame. The shell test pins the new contract and the absence of the old call.
 
 ## The no-silent-drops wave (2026-11-18, version 0.3.0)
 
@@ -1621,7 +1618,7 @@ Regression tests live in `tests/silent-drops.test.ts`. The catalog gained the th
 
 ## The logo round (2026-11-18)
 
-The project has a logo: the Split Shield, picked by Bigyan from the mockup page (direction 09, his own idea). One shield split in two: the top half is Angular red with a white R, the bottom half is dark with the cyan React atom. The master artwork is assets/logo.svg in this repo; assets/logo.png is its 512 px render for the README header (npm does not render SVG in READMEs, GitHub does, so the README uses the PNG and both files carry the same drawing).
+The project has a logo: the Split Shield. One shield split in two: the top half is Angular red with a white R, the bottom half is dark with the cyan React atom. The master artwork is assets/logo.svg in this repo; assets/logo.png is its 512 px render for the README header (npm does not render SVG in READMEs, GitHub does, so the README uses the PNG and both files carry the same drawing).
 
 In code the mark is a brand mark, not an icon: `BRAND_MARKS` in packages/ui/src/icons.ts holds its SVG markup as the single source, next to ICON_PATHS. `<icon name="logo">` validates like any icon name (ICON_NAMES includes brand names, and the catalog lists it), but it draws in its own colours: the `color` attribute does not recolour it, and any size passes through unsnapped and unwarned, because a brand mark is a picture, sized like an image, while the 20/24/28 scale governs glyphs. RgIcon renders it with react-native-svg's SvgXml; the preview's static paint and interactive runtime draw the same markup, so the preview stays a promise. The icons example grid shows it with its label, like every other name.
 
@@ -1633,7 +1630,7 @@ The scaffold now has two modes, decided by where the CLI itself lives. In the ch
 
 ## The rename round (2026-11-18, version 0.2.0)
 
-The project is renamed to rangular-framework, everywhere, because the bare name `rangular` was already taken on npm (an abandoned 2014 AngularJS module) and the rangular-* family is owned by someone else. The packages are now `@rangular-framework/cli`, `@rangular-framework/compiler`, `@rangular-framework/runtime` and `@rangular-framework/ui`; generated code imports the new scope, so this is a breaking change and takes the 0.2.0 bump. The CLI package installs two commands: `rangular-framework` (canonical) and `rg` (the short everyday form, so `rg new` works the way `ng new` does; the scaffold subcommand is still `init`, as in `rangular init <name> --app`). The GitHub repos move to bigyanchap/rangular-framework and bigyanchap/rangular-framework-tutorial. Prose keeps the standing form: "the Rangular framework". Nothing else about the language, the catalog or the generated shape changes.
+The project was renamed to rangular-framework in version 0.2.0, because the bare name `rangular` was already taken on npm (an abandoned 2014 AngularJS module) and the rangular-* family is owned by someone else. The packages became `@rangular-framework/cli`, `@rangular-framework/compiler`, `@rangular-framework/runtime` and `@rangular-framework/ui`; generated code imports the new scope, so this was a breaking change and took the 0.2.0 bump. At that time the CLI installed two commands, `rangular-framework` and the short form `rg`; in version 1.0.2 the short form was replaced by `rangular`, which is the command current versions install beside `rangular-framework`.
 
 ## The wash and buttons round (2026-11-18, version 0.1.9)
 
@@ -1769,11 +1766,10 @@ One framework fix from the tutorial's phone retest: the search variant of `<inpu
   (import from `@angular/common/http`, as in Angular). It is registered
   in the generated container under its class token.
 - The runtime client wraps `fetch` and parses responses as JSON.
-  `get(url)` returns an **Observable-lite**: `{ subscribe(next?, error?) }`
-  returning `{ unsubscribe() }`. No operators, no `pipe`, no retry,
-  anything richer is not supported yet. The writing verbs ride the
-  same shape (0.6.5): `post(url, body)` and `put(url, body)` send
-  the body as JSON, `delete(url)` sends no body.
+  `get(url)` returns a real RxJS Observable, so the full RxJS
+  surface (operators, Subjects, `pipe`) is available, exactly as
+  in Angular. `post(url, body)` and `put(url, body)` send the body
+  as JSON, and `delete(url)` sends no body.
 - **The one supported component-side shape** is:
   `this.http.get(url).subscribe((data) => { this.field = data; });`,
   a block-bodied arrow whose statements assign component fields (which

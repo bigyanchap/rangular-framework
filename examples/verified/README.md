@@ -1,12 +1,6 @@
-# Recipe: Verified, an app the gate passes clean
+# Recipe: Verified, an app that passes every check
 
-**Intent**: A tiny settings page written to pass `rangular verify` with
-nothing to report: strict build, doctor, tests and render, all
-clean. It is the smallest example of the verification contract in
-[docs/VERIFICATION.md](../../docs/VERIFICATION.md): every handler
-names a real method, every prop exists in the catalog, every style
-value sits on its scale, and the one deliberate palette choice is
-declared where a reviewer can see it.
+**Intent**: A tiny settings page written to pass `rangular verify` with nothing to report. That command runs a strict build, the doctor checks (style and usage rules), the tests and a render check. It is the smallest example of the verification contract in [docs/VERIFICATION.md](../../docs/VERIFICATION.md): every handler names a real method, every prop exists in the catalog, every style value sits on its scale, and the one deliberate palette choice is declared where a reviewer can see it.
 
 **Source**
 

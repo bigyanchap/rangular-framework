@@ -120,13 +120,13 @@ The generated `RgOption` and `RgRadio` elements are declarations, not screens. `
 - **Material correspondence:** `switch` mirrors `mat-slide-toggle`, `checkbox` mirrors `mat-checkbox`, `switcher` mirrors `mat-button-toggle-group` with `mat-button-toggle` style choices, and `radio-group` with `radio` mirrors `mat-radio-group` with `mat-radio-button`. The source stays Angular in shape. Only the rendering target changes.
 - **Change events carry the next value:** switch and checkbox emit a boolean. Switcher and radio group emit the chosen declaration's `value`. Templates call a method with `$event`; the method assigns the parameter to the field. Template handlers do not contain assignment expressions.
 - **Switch motion:** the knob only ever moves toward its target. The React Native primitive uses a plain linear timing move, never a spring, so it cannot overshoot or bounce back. The preview uses the same rule in CSS: a linear transition between the two end positions.
-- **The switcher is view state, not routing.** It changes the `view` field and the panels below use `*ngIf` on that field. It does not change screens, URLs or history. Routing arrives separately in Stage 9.
+- **The switcher is view state, not routing.** It changes the `view` field and the panels below use `*ngIf` on that field. It does not change screens, URLs or history.
 - **Disabled state:** put `[disabled]` on `switch` or `checkbox` when the control must not respond. The value stays as it is and no change event fires.
-- **Text size proof:** the radio group changes `size`, the chosen value is printed, and exactly one sample line renders. Each sample line carries a class whose font size is on the type scale. In the generated app the StyleSheet class applies. In the preview, component class styles are not painted, the same known preview limit already documented for day-plan-row, so the visible proof in the preview is the chosen value and which sample line is present.
+- **Text size proof:** the radio group changes `size`, the chosen value is printed, and exactly one sample line renders. Each sample line carries a class whose font size is on the type scale. In the generated app the StyleSheet class applies. In the preview, component class styles are not painted, so the visible check in the preview is the chosen value and which sample line is present.
 
 **Common mistakes**
 
 - **Writing an assignment in the template.** `(change)="wifiOn = $event"` is not the Rangular pattern. Write `(change)="onWifi($event)"` and assign `this.wifiOn = value` inside `onWifi`.
 - **Putting an option or radio outside its group.** `<option>` belongs inside `<switcher>` and `<radio>` belongs inside `<radio-group>`. Any other nesting earns a `GEN_CONTROL_NESTING` warning with a fix line.
-- **Using the switcher as a router.** If the choice should open a different screen, wait for routing in Stage 9. Use the switcher only when the same screen changes its visible panel.
+- **Using the switcher as a router.** If the choice should open a different screen, use routing instead. Use the switcher only when the same screen changes its visible panel.
 - **Free standing labels inside a group.** A switcher contains only option declarations and a radio group contains only radio declarations. Put headings and help text outside the group.

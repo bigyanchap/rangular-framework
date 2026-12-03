@@ -86,11 +86,11 @@ import { RgAppbar, RgIcon, RgScreen } from '@rangular-framework/ui';
 - **App side requirement.** `RgIcon` renders through react-native-svg. That library ships inside Expo Go and is a standard part of Expo and React Native projects, so a generated app needs nothing unusual, but it is a real dependency of the generated app and it is named here so nobody is surprised by it.
 - **Icons are static.** An icon has no events and no state. Put it next to text in a row (a `div` with `flex-direction: row`, as in the usage strip) rather than inside a button: a button's children render as one text label today, so an icon inside a button would not draw as an icon. A tappable icon row is a row with a `(click)` handler.
 - **A tappable icon is an `<icon-button>`.** It takes the same `name`, `size` and `color`, carries a 48 square touch target, and accepts `(click)` and `routerLink`. It is the right block for one clear symbol sized action, Back above all: `<icon-button name="chevron-left" routerLink="/home"></icon-button>`. An unknown static name is the same `GEN_ICON_UNKNOWN` error. If the action needs words, use a `<button>`; if it does nothing when tapped, draw neither.
-- **Preview note.** The preview paints component class styles only in the generated app, not in its own stylesheet (the known preview limit documented in the settings recipe), so in the preview the set cells stack in a simple column. The drawings, sizes and colours are the real ones in both.
+- **Preview note.** The preview does not paint component class styles in its own stylesheet; that is a preview limit. So in the preview the set cells stack in a simple column. The drawings, sizes and colours are the real ones in both.
 
 **Common mistakes**
 
 - **Inventing a name.** `<icon name="rocket">` does not draw a rocket, it fails the build with `GEN_ICON_UNKNOWN`. If the icon is not in the set, the name is wrong.
-- **Expecting project icons.** There is no way to register your own path data yet. Custom project icons are planned after Stage 7 as a register-your-own path set; today the curated set is the whole set.
-- **Reaching for a font character.** Characters like a drawn tick or a hamburger glyph depend on the device font and are exactly what this stage removed. If a shape exists in the set, use `<icon>`.
+- **Expecting project icons.** There is no way to register your own path data yet. Custom project icons are planned as a register-your-own path set; the curated set is the whole set for now.
+- **Reaching for a font character.** Characters like a drawn tick or a hamburger glyph depend on the device font and are exactly what the icon set replaced. If a shape exists in the set, use `<icon>`.
 - **Free sizes.** `size="22"` compiles, but with a warning, and the app draws 20. Stay on the scale: 20, 24, 28.

@@ -1,6 +1,6 @@
 # Recipe: Shared inbox, one service, two components, lifecycle
 
-**Intent**: The Stage 2 inbox, rebuilt on a shared `MailService`: the parent screen renders the mail list from the service, a child `<unread-badge>` shows the unread count from the *same* service instance, and "Mark all read" updates both at once. The badge also demonstrates `ngOnInit`.
+**Intent**: An inbox built on a shared `MailService`: the parent screen renders the mail list from the service, a child `<unread-badge>` shows the unread count from the same service instance, and "Mark all read" updates both at once. The badge also demonstrates `ngOnInit`.
 
 **Source**
 
@@ -130,7 +130,7 @@ export default function SharedInbox() {
 - **A service is a real class.** `@Injectable({ providedIn: 'root' })` classes compile to classes extending the runtime's `ReactiveService`. Fields and methods keep `this.`, service methods are translated with the same subset as component methods, but assignments stay assignments.
 - **Reactivity is a version counter.** Every assignment to a service field inside a service method gets a `this.__notify()` after it. Components that inject the service subscribe with `useSyncExternalStore` over the service's version, so a notify re-renders every subscribed component, parent and badge alike. The singleton lives in a module-level `__container` in the generated file; registrations are dependency-ordered (a service's dependencies register before it).
 - **Constructor DI is parameter properties only.** `constructor(private mail: MailService)` resolves the token from the declared type. Services may inject services. An unknown token is a `DI_UNKNOWN_TOKEN` error naming the fix. Constructor *bodies* of components are not translated, do setup in `ngOnInit`.
-- **Lifecycle:** `ngOnInit()` → a call inside `useEffect(..., [])`; `ngOnDestroy()` → that effect's cleanup. In the preview, a component's ngOnInit runs once when its instance is first created (child instances persist across re-renders, keyed by their position in the template); the static first paint deliberately shows pre-init state.
+- **Lifecycle:** `ngOnInit()` → a call inside `useEffect(..., [])`; `ngOnDestroy()` → that effect's cleanup. In the preview, a component's ngOnInit runs once when its instance is first created (child instances persist across re-renders, keyed by their position in the template); the preview's first static render deliberately shows the state from before `ngOnInit` runs.
 - **HttpClient is a token like any other** (not used in this example): `constructor(private http: HttpClient)` injects the runtime client, registered in the same container. The supported call shape is `this.http.get(url).subscribe((data) => { this.field = data; });`, a block-bodied arrow whose statements assign fields. In the preview, HttpClient is a stub whose `get()` never emits (no network in previews).
 - In the preview, both components and the badge share one live service object: tap "Mark all read" in `preview.html` and the badge count and the unread dots update together.
 

@@ -1,6 +1,6 @@
-# Recipe: Path Shell, the Option A app frame
+# Recipe: Path Shell, a learning path app frame
 
-**Intent**: One screen that proves the Option A round together: a screen that fades its content out under the pinned bar (`fade`), a flat tint app bar with no seam against the status area, carrying a menu, two actions (search and a saved shortcut) and a thin progress line at its bottom edge, a drawer whose current place is a selected pill row, lesson rows that read as a path (a green check tile for a done lesson, a blue tile for the current one), and a bottom tab bar whose selected icon sits in a pill, pinned by the screen even though it is declared inside the page.
+**Intent**: One screen shows a learning path frame together: a screen that fades its content out under the pinned bar (`fade`), a flat tint app bar with no seam against the status area, carrying a menu, two actions (search and a saved shortcut) and a thin progress line at its bottom edge, a drawer whose current place is a selected pill row, lesson rows that read as a path (a green check tile for a done lesson, a blue tile for the current one), and a bottom tab bar whose selected icon sits in a pill, pinned by the screen even though it is declared inside the page.
 
 **Source**
 
@@ -33,7 +33,7 @@ export class PathShellComponent {
 - `actionIcon` and `actionIcon2` compile to the two right side icon buttons, wired to `(action)` and `(action2)`.
 - `[progress]` compiles to the 3px line at the bar's bottom edge, filled to the bound percent.
 - `[selected]` on a row compiles to the filled pill that marks the current place in a drawer.
-- A named `avatarTone` (`blue`, `purple`, `red`, `green`, `amber`) paints the row's tile in that pair; `varied` keeps the hash pick.
+- A named `avatarTone` (`blue`, `purple`, `red`, `green`, `amber`) paints the row's tile in that colour pair; `varied` picks a pair from the row's label, so the same label always gets the same colours.
 - `<bottom-nav>` compiles to `RgBottomNav`; inside a screen it registers into the screen's bottom slot and pins under the scroll, wherever in the page it is declared.
 
 **Rules used**

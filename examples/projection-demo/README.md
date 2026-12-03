@@ -82,8 +82,8 @@ Projection is React's children prop, which is the same idea Angular expresses wi
 
 **Rules used**
 
-- **One default slot in v1.** A child template may place a single `<ng-content></ng-content>`; everything written inside the component's tag in the parent lands there, in order.
-- **Multi-slot projection is not in v1.** An `<ng-content select="...">` earns a `PROJECTION_SELECT_UNSUPPORTED` warning and behaves as the default slot: all children land there regardless of the select.
+- **One default slot in this version.** A child template may place a single `<ng-content></ng-content>`; everything written inside the component's tag in the parent lands there, in order.
+- **Multi-slot projection is not supported in this version.** An `<ng-content select="...">` earns a `PROJECTION_SELECT_UNSUPPORTED` warning and behaves as the default slot: all children land there regardless of the select.
 - **Content with no slot is not rendered.** If the child template has no `<ng-content>`, children written inside its tag in the parent go nowhere, the same as Angular.
 - **Scope stays with the writer.** Projected content evaluates in the parent's fields and methods, not the child's, in the app and in the preview alike.
 - **Preview parity**: the preview composes the same way, writing the parent's nodes into the child's tree at the `<ng-content>` position.
