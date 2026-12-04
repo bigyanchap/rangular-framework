@@ -68,10 +68,10 @@ Polish is a system, not luck: simple blocks compile to pre-polished
 npm install -g @rangular-framework/cli@latest
 
 # Create your app: init installs and aligns its packages itself
-rangular init my-app --app
+rangular init my-first-app --app
 
 # Go into the app and run it, then scan the QR code with Expo Go
-cd my-app
+cd my-first-app
 npx expo start
 ```
 
@@ -194,14 +194,14 @@ With the compiler built (`npm install && npm test` in the clone),
 scaffold a real Expo app:
 
 ```sh
-node dist/packages/cli/src/cli.js init my-app --app
-cd apps/my-app
+node dist/packages/cli/src/cli.js init my-first-app --app
+cd apps/my-first-app
 npm install
 npx expo start
 ```
 
 Scan the QR code with Expo Go. A bare name creates the app in the
-checkout's `apps/` folder; an explicit path (`init ../my-app --app`)
+checkout's `apps/` folder; an explicit path (`init ../my-first-app --app`)
 is used as given. The app depends on `@rangular-framework/ui` and
 `@rangular-framework/runtime` through `file:` specifiers pointing at this
 checkout, carries the Expo SDK 58 pin set, and its starter component
