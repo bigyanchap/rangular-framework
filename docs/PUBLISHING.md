@@ -28,14 +28,13 @@ keeps the story readable):
     npm publish --workspace @rangular-framework/compiler
     npm publish --workspace @rangular-framework/cli
 
-The CLI package carries a small postinstall script
-(`packages/cli/postinstall.js`) that prints one short note with
-the maintainer's channels after a global install, and
-`rangular init` prints the same note at the end of a scaffold.
-npm hides install script output on current versions, so init is
-where most developers see it. The script only prints: it reads
-nothing and writes nothing. The text of both is pinned by
-tests/publish.test.ts.
+The CLI package carries no install script. `rangular init`
+prints one short note with the maintainer's channels at the end
+of a scaffold. The note used to also print from a postinstall
+script; npm 12 blocks install scripts by default and earlier
+versions hide their output, so the script was removed in 1.2.1
+and init is where developers see the note. The text of the note
+is pinned by tests/publish.test.ts.
 
 ## Verify the publish
 

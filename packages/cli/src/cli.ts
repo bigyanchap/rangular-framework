@@ -1547,11 +1547,11 @@ function fileDepOf(fromDir: string, toDir: string): string {
  * keeps a fresh app passing expo-doctor as the table moves.
  * Alignment never fails the init.
  */
-/** The maintainer note: printed at the end of every init, in the
- *  same words the CLI package's postinstall script prints after an
- *  install. npm hides install script output on current versions, so
- *  init is where most developers actually see it. The wording is
- *  pinned by tests/publish.test.ts; change both places together. */
+/** The maintainer note: printed at the end of every init. It used
+ *  to also print from a postinstall script; npm 12 blocks install
+ *  scripts by default and earlier versions hide their output, so
+ *  init is the channel that reaches developers. The wording is
+ *  pinned by tests/publish.test.ts. */
 function printMaintainerNote(): void {
   console.log(`
 You are all set. Rangular is ready.

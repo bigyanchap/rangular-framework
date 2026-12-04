@@ -62,12 +62,15 @@ test('published CLI: bin target is compiled output with a shebang', () => {
   assert.equal(cliPkg.dependencies.typescript, '^5.9.0', 'the CLI carries the compiler runtime dependency');
 });
 
-test('published CLI: the install note prints the maintainer channels', () => {
-  assert.equal(cliPkg.scripts.postinstall, 'node postinstall.js', 'the CLI declares the install note');
-  assert.ok(cliPkg.files.includes('postinstall.js'), 'the note script ships in the tarball');
+test('published CLI: no install script; init prints the maintainer note', () => {
+  // npm 12 blocks install scripts by default, so the CLI carries
+  // none: the postinstall note script was removed in 1.2.1, and
+  // the maintainer note lives at the end of init, the channel
+  // that reaches developers on every npm version.
+  assert.equal(cliPkg.scripts.postinstall, undefined, 'the CLI declares no postinstall script');
+  assert.ok(!cliPkg.files.includes('postinstall.js'), 'no note script ships in the tarball');
+  assert.ok(!fs.existsSync(path.join(ROOT, 'packages', 'cli', 'postinstall.js')), 'the postinstall file is gone');
   assert.ok(cliPkg.files.includes('assets'), 'the font assets ship in the tarball');
-  const noteRun = spawnSync(process.execPath, [path.join(ROOT, 'packages', 'cli', 'postinstall.js')], { encoding: 'utf8' });
-  assert.equal(noteRun.status, 0, 'the note script runs clean');
   const lines = [
     'You are all set. Rangular is ready.',
     'New versions, new lessons and fixes are announced here first:',
@@ -76,11 +79,6 @@ test('published CLI: the install note prints the maintainer channels', () => {
     'LinkedIn: https://www.linkedin.com/in/bigyanchap/',
     'Built and maintained by Bigyan Chapagain. Issues and ideas are welcome.',
   ];
-  for (const line of lines) {
-    assert.ok(noteRun.stdout.includes(line), `the note carries: ${line}`);
-  }
-  // npm hides install script output on current versions, so init
-  // prints the same note where developers actually see it.
   const { cliJs, work } = installCli();
   const appInit = run(cliJs, ['init', 'note-app', '--app'], work);
   assert.equal(appInit.status, 0, appInit.stderr);

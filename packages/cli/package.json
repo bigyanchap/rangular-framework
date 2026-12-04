@@ -7,19 +7,17 @@
   "license": "Apache-2.0",
   "main": "dist/cli/src/cli.js",
   "name": "@rangular-framework/cli",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "dependencies": {
     "typescript": "^5.9.0",
     "rxjs": "^7.8.2"
   },
   "files": [
     "dist",
-    "postinstall.js",
     "assets"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.publish.json",
-    "postinstall": "node postinstall.js",
     "prepack": "npm run build"
   },
   "publishConfig": {
