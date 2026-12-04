@@ -51,6 +51,31 @@ The scaffolded app must carry caret-range dependencies on the
 framework packages (published mode), and `rangular build` must compile
 its starter. Then remove the scratch app.
 
+## Init-time alignment (since 1.2.0)
+
+`rangular init --app` no longer stops at writing files: it runs
+`npm install` in the new app and then `npx expo install --fix`,
+aligning the app against Expo's own version table for its SDK,
+the only self-updating source of that table. The scaffold's
+pinned specs are the starting point, not the final word, so a
+fresh app starts life aligned instead of drifting behind the
+table until expo-doctor complains. Alignment never fails the
+init: on any error (no network, an npm failure, an expo
+failure) init prints that alignment was skipped and why, leaves
+the app exactly as written with its pinned specs, and still
+exits as a successful init. When alignment ran, the printed
+steps say the app is installed and aligned and the remaining
+step is `npx expo start`; when it was skipped, the steps stay
+the classic install steps. The environment variable
+`RANGULAR_SKIP_ALIGN` skips the step entirely: the framework's
+test suite sets it so its init runs stay offline and assert the
+pinned specs exactly, and it is the offline switch for anyone
+scaffolding without a network. For the publish check above this
+means the stranger app arrives already installed and aligned:
+run `npx expo-doctor` in it expecting 20/20 before the
+server-boot check, and treat the `npm install` line in the
+steps as the idempotent no-op it now is.
+
 The `npx expo start` step above is a gate, not a formality. Start
 the dev server and confirm the app actually loads: scan the QR code
 with Expo Go, or fetch the manifest the server answers with, and see

@@ -1,6 +1,6 @@
 {
   "name": "rangular-framework",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "tags": [
     {
       "tag": "div",
@@ -729,6 +729,22 @@
         },
         {
           "name": "style",
+          "type": "any"
+        },
+        {
+          "name": "textGradient",
+          "type": "any"
+        },
+        {
+          "name": "from",
+          "type": "any"
+        },
+        {
+          "name": "via",
+          "type": "any"
+        },
+        {
+          "name": "to",
           "type": "any"
         }
       ]
@@ -2862,7 +2878,7 @@
     },
     {
       "code": "GEN_FIELD_REREAD",
-      "meaning": "A method assigns a field, reads it, then assigns it again; the read sees the value from before the method ran, not the assigned value."
+      "meaning": "A method assigns a field, reads it, then assigns it again; or a method assigns a field and then calls a helper method that reads it. Either way the read sees the value from before the method ran, not the assigned value."
     },
     {
       "code": "GEN_TIMER_STALE",
@@ -2987,6 +3003,10 @@
     {
       "code": "GEN_GRADIENT_STOP",
       "meaning": "A <gradient> stop (from, via, to) is not a hex colour or a colour role name; the stop was dropped and the theme gradient stop is used instead."
+    },
+    {
+      "code": "GEN_TEXT_GRADIENT",
+      "meaning": "A text element (h1, h2, h3, p, span, label) carries text-gradient with no from and no to stop (an error: the flag is dropped and the text renders in its normal colour), or carries from, via or to stops without text-gradient (a warning: the stops have no effect and are dropped). Gradient text paints the letters with a gradient through the from, via and to stops, each a hex colour or a colour role name."
     },
     {
       "code": "GEN_CHART_TYPE",

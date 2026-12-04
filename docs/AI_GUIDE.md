@@ -1417,6 +1417,21 @@ stand out from their rows.
   backdrop; if two gradients bleed, the last one registered
   paints the page.
 
+- **Gradient text.** A text element (h1, h2, h3, p, span,
+  label) can carry the same stop contract as a surface: the
+  `text-gradient` flag plus `from`, `via` and `to` stops paints
+  the letters themselves with the gradient, diagonal like the
+  surface fill. It compiles to the `textGradient` prop on
+  `RgText`, which renders the text through a masked view over
+  the shared gradient fill; a gradient span compiles to RgText
+  too, so gradient text always stands on its own line, never
+  inline inside another text run. The flag with no `from` and
+  no `to` is a `GEN_TEXT_GRADIENT` error and the flag is
+  dropped; stops without the flag are a `GEN_TEXT_GRADIENT`
+  warning and the stops are dropped; a bad stop is the
+  `GEN_GRADIENT_STOP` error, the surface rule. The preview
+  paints the same stops as a CSS gradient clipped to the text.
+
 - **The gradient pinned app bar.** `<appbar tone="gradient">`
   turns the pill into a full width gradient band with light
   foreground. `pin` lifts the bar out of the scroll: the bar
@@ -1967,8 +1982,10 @@ binding names a method the component does not have, `GEN_UNKNOWN_PROP`
 of its catalog props (child components are checked the same way,
 against their declared @Input fields), and `GEN_FIELD_REREAD`
 (warning) when a component method assigns a field, reads it, and
-assigns it again, because the read sees the value from before the
-method ran; carry the value in a local const and assign once. The
+assigns it again, or assigns a field and then calls a helper
+method that reads it, because the read sees the value from before
+the method ran; carry the value in a local const and assign once,
+or pass the new value to the helper as an argument. The
 runtime prevention guards add: `GEN_TIMER_STALE` (warning) for a
 `setInterval` or `setTimeout` created in ngOnInit or the
 constructor whose callback reads a field (the callback reads the

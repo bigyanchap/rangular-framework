@@ -11,13 +11,13 @@ AI-driven software factories with rigorous verification at every
 step.** **Structured like Angular. Compiled light like React
 Native.**
 
-**Current version: 1.1.2** (the four packages on npm under
+**Current version: 1.2.0** (the four packages on npm under
 @rangular-framework: cli, compiler, runtime, ui).
 
 **What you can count on**
 
 - Mobile Apps Development with AI agents is more deterministic now.
-- Nothing fails silently: 88 coded diagnostics, each with a written fix.
+- Nothing fails silently: 89 coded diagnostics, each with a written fix.
 - A handler that names a missing method is a compile error.
 - A prop that does not exist is a compile error, with the near match named.
 - A state read that would see a stale value is named before it ships.
@@ -992,7 +992,7 @@ card at bottom centre, dark in both themes, with a subtle grain
 Native, which has no texture asset, a five percent white sheen
 and a hairline border approximate it, recorded in
 docs/AI_GUIDE.md). The catalog now stands at 76 tags, 70
-primitives and 88 diagnostic codes.
+primitives and 89 diagnostic codes.
 
 ## v1 is complete
 

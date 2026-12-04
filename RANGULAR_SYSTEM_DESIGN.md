@@ -11,9 +11,9 @@ docs/AI_GUIDE.md; the guardrails are in
 GUARDRAILS_FOR_VIBECODING.md; what the framework refuses to
 do, and why, is in docs/BY_DESIGN.md.
 
-State of the system as written: version 1.1.2. The generated
+State of the system as written: version 1.2.0. The generated
 catalog holds 76 template tags, 70 primitives, 79 icons and
-88 diagnostic codes.
+89 diagnostic codes.
 
 ## 1. What Rangular is
 
@@ -476,7 +476,7 @@ code, a severity (error or warning), a message that states
 the consequence, and a written fix. Codes are never
 renamed or reused once shipped; that stability promise is
 what lets an AI agent, a CI job and a human all key on the
-same names. The current registry holds 88 codes.
+same names. The current registry holds 89 codes.
 
 **Validation before generation.** A closure in the
 generator walks the template AST and checks, among others:
@@ -628,7 +628,7 @@ device.
 
 ---
 
-Written against framework version 1.1.2, catalog 88
+Written against framework version 1.2.0, catalog 89
 diagnostic codes, repository
 github.com/bigyanchap/rangular-framework. License:
 Apache 2.0.

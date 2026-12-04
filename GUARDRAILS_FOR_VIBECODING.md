@@ -73,7 +73,7 @@ file every scaffolded app ships.
 
 Each of these is a coded diagnostic. The code is a stable
 contract: once shipped, a code is never renamed or reused for a
-different meaning. The full catalog holds 88 codes; these are
+different meaning. The full catalog holds 89 codes; these are
 the ones that stand between a vibe coder and a silent runtime
 failure.
 
@@ -108,14 +108,21 @@ The trap: a method assigns a field, reads it, and assigns it
 again. The read sees the value from before the method ran, not
 the value just assigned, because a component field is a render
 snapshot. The method looks correct and computes with stale
-data.
+data. The same trap hides one call away: a method assigns a
+field and then calls a helper method that reads it, with no
+second assignment anywhere. The helper runs with the same
+snapshot, so its read is stale too.
 
 The guardrail: the compiler walks each component method in
-order and names the pattern. The check follows the pattern
+order and names both patterns. The check follows the pattern
 inside if and else branches, and one level into a helper method
-the method calls, because the helper runs with the same
-snapshot. The fix: carry the fresh value in a local variable
-and assign the field once.
+the method calls: a read of a just-assigned field inside the
+helper warns at once (since 1.2.0), with no second assignment
+needed. A helper that writes the field before reading it stays
+silent, and so does a value passed to the helper as an
+argument. The fix: carry the fresh value in a local variable
+and assign the field once, or pass the new value to the helper
+as an argument instead of reading the field inside it.
 
 ### A timer that reads the first render forever: `GEN_TIMER_STALE` (warning)
 

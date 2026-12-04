@@ -14,7 +14,7 @@ done when the gate is clean.
 
 ## The layers
 
-1. **Compile-time diagnostics.** 88 codes, registered in
+1. **Compile-time diagnostics.** 89 codes, registered in
    `DIAGNOSTIC_CODES` in the compiler and listed in the catalog.
    They cover template structure, unknown elements and icons,
    unknown props on known elements (`GEN_UNKNOWN_PROP`), event
