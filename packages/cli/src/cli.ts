@@ -254,44 +254,55 @@ const WELCOME_TS = `import { Component } from '@angular/core';
  * The welcome page: the framework logo over the dawn wash, the
  * positioning lines, and one button into the samples. The wash
  * is a <gradient> carrying its own stops (from, via, to) with
- * bleed, so its fill covers the whole screen behind the page;
- * the panel is a plain white section floating on the wash, and
- * every line carries its own colour, because text on a
+ * bleed, so its fill covers the whole screen behind the page,
+ * and the stops sit close in hue so the wash changes gradually.
+ * A plain white panel floats on the wash, content sized and
+ * hugging its stack (the screen's own content padding is the
+ * frame at the sides). The panel carries extra margin at the
+ * top and the bottom: the screen content already pads 12 at
+ * the top and 24 at the bottom beyond the safe area insets,
+ * so the panel's 16 and 8 bring the card's clearance from the
+ * safe area to 28 above and 32 below, clear of the notch and
+ * of the Android navigation and gesture area. The whole stack
+ * sits centred in the panel: the brand mark, large, a spaced
+ * capitals eyebrow, then the brand name alone in Cabin Medium
+ * (the font bundled with the app, loaded by App.tsx), painted
+ * by the maroon gradient text stops. Under the tagline a thin
+ * gradient rule divides the pitch from the three positioning
+ * lines, each line carrying its own colour, because text on a
  * gradient reads as on-primary unless a style says otherwise.
- * The title is two lines of gradient text in Cabin Medium (the
- * font bundled with the app, loaded by App.tsx): "Welcome to"
- * in an obsidian gradient, then "Rangular" larger in a maroon
- * gradient, each line an h1 carrying the text-gradient flag and
- * its own stops.
  */
 @Component({
   selector: 'app-welcome',
   templateUrl: './welcome.component.html',
   styles: [\`,
-    /* doctor: allow-hex (the dawn wash and the panel ink are the deliberate brand palette) */
-    .panel { background-color: #ffffff; border-radius: 20px; padding: 24px; gap: 12px; }
+    /* doctor: allow-hex (the dawn wash, the panel ink and the divider stops are the deliberate brand palette) */
+    .panel { background-color: #ffffff; border-radius: 20px; margin-top: 16px; margin-bottom: 8px; padding: 32px; gap: 16px; }
     .logo-row { align-items: center; }
-    .title-top { font-family: Cabin-Medium; font-size: 20px; font-weight: 500; text-align: center; }
-    .title-brand { font-family: Cabin-Medium; font-size: 32px; font-weight: 500; text-align: center; }
-    .tag { font-size: 20px; font-weight: 700; color: #1f1f1f; text-align: center; }
-    .line { font-size: 14px; color: #3c4043; text-align: center; }
+    .eyebrow { font-size: 14px; font-weight: 600; color: #707a88; letter-spacing: 5px; text-align: center; }
+    .brand { font-family: Cabin-Medium; font-size: 32px; font-weight: 500; text-align: center; }
+    .tag { font-size: 24px; font-weight: 600; color: #14161a; line-height: 32px; text-align: center; }
+    .divider-row { align-items: center; margin-top: 8px; margin-bottom: 8px; }
+    .divider { width: 66px; height: 4px; border-radius: 9999px; padding: 0px; }
+    .line { font-size: 16px; line-height: 24px; color: #4d5766; text-align: center; }
   \`],
 })
 export class WelcomeComponent {}
 `;
 
 const WELCOME_HTML = `<section>
-  <gradient bleed from="#fbcfe8" via="#c7d2fe" to="#bae6fd">
+  <gradient bleed from="#f7cde9" via="#d9dcf9" to="#bdeefb">
     <section class="panel">
-      <section class="logo-row"><icon name="logo" size="76"></icon></section>
-      <h1 class="title-top" text-gradient from="#4b4b55" via="#101014" to="#000000">Welcome to</h1>
-      <h1 class="title-brand" text-gradient from="#a52a3a" via="#c0272d" to="#7e1220">Rangular</h1>
+      <section class="logo-row"><icon name="logo" size="94"></icon></section>
+      <p class="eyebrow">WELCOME TO</p>
+      <h1 class="brand" text-gradient from="#a52a3a" via="#c0272d" to="#7e1220">Rangular</h1>
       <p class="tag">Write Angular,</p>
       <p class="tag">Ship React Native.</p>
+      <section class="divider-row"><gradient class="divider" from="#a78bfa" via="#8498fa" to="#60a5fa"></gradient></section>
       <p class="line">The first framework built for vibe coding, for iOS and Android apps.</p>
       <p class="line">Built for AI-driven software factories with rigorous verification at every step.</p>
       <p class="line">Structured like Angular. Compiled light like React Native.</p>
-      <button routerLink="/samples">Samples</button>
+      <button routerLink="/samples">Explore Examples →</button>
     </section>
   </gradient>
 </section>
