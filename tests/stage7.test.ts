@@ -363,7 +363,7 @@ test('icons preview behaviour: the page runtime draws the same paths as the serv
 
 test('brand mark: the logo name validates and compiles to RgIcon', () => {
   assert.ok(ICON_NAMES.includes('logo'), 'logo is a valid icon name');
-  assert.ok(BRAND_MARKS['logo'].includes('#C81E1E'), 'the mark carries the shield red');
+  assert.ok(BRAND_MARKS['logo'].includes('#d42a35'), 'the mark carries the maroon gradient');
   assert.ok(BRAND_MARKS['logo'].includes('#61DAFB'), 'the mark carries the atom cyan');
   const result = projectWith(`<screen><icon name="logo" size="40"></icon></screen>`);
   assert.deepEqual(result.diagnostics, [], JSON.stringify(result.diagnostics));
@@ -394,6 +394,6 @@ export class BrandComponent {}
   });
   assert.deepEqual(result.diagnostics, [], JSON.stringify(result.diagnostics));
   const page = renderPreview(result.component!, result.ast!);
-  assert.ok(page.includes('#C81E1E'), 'the static paint draws the shield');
+  assert.ok(page.includes('#d42a35'), 'the static paint draws the shield');
   assert.ok(page.includes('BRAND_ICONS'), 'the interactive runtime carries the brand data');
 });

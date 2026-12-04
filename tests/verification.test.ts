@@ -112,7 +112,9 @@ function makeWarnApp(): string {
 }
 
 function runCli(dir: string, args: string[]) {
-  return spawnSync('node', [cliPath, ...args], { cwd: dir, encoding: 'utf8' });
+  // RANGULAR_SKIP_ALIGN keeps init runs offline and the scaffold's
+  // pinned specs exactly as written (init-time alignment, 1.2.0).
+  return spawnSync('node', [cliPath, ...args], { cwd: dir, encoding: 'utf8', env: { ...process.env, RANGULAR_SKIP_ALIGN: '1' } });
 }
 
 test('strict mode: a warning fails the build only under strict', () => {
@@ -600,6 +602,93 @@ test('GEN_FIELD_REREAD reaches one level into a helper the method calls', () => 
   assert.equal(split.diagnostics.some((d) => d.code === 'GEN_FIELD_REREAD'), true, JSON.stringify(split.diagnostics));
   const clean = compile('<p>{{ n }}</p>', 'n = 0; go() { this.bump(); this.n = 1; } bump() { const m = this.n; this.n = m + 1; }');
   assert.equal(clean.diagnostics.some((d) => d.code === 'GEN_FIELD_REREAD'), false, JSON.stringify(clean.diagnostics));
+});
+
+test('GEN_FIELD_REREAD: a helper read right after the assign warns with no second assign (the 2026-11-29 probe)', () => {
+  const probe = compile('<p>{{ n }}</p>', 'n = 0; go() { this.n = 1; this.refresh(); } refresh() { const m = this.n; }');
+  const diags = probe.diagnostics.filter((d) => d.code === 'GEN_FIELD_REREAD');
+  assert.equal(diags.length, 1, JSON.stringify(probe.diagnostics));
+  assert.equal(diags[0].severity, 'warning');
+  assert.match(diags[0].message, /refresh/);
+  assert.match(diags[0].message, /this\.n/);
+});
+
+test('GEN_FIELD_REREAD: the helper shapes that stay silent', () => {
+  const cases = [
+    // The helper reads a different field than the one assigned.
+    'n = 0; m = 0; go() { this.n = 1; this.refresh(); } refresh() { const x = this.m; }',
+    // The helper writes the field before reading it: the read
+    // sees the helper's own value.
+    'n = 0; go() { this.n = 1; this.refresh(); } refresh() { this.n = 2; const x = this.n; }',
+    // The fix shape: the new value travels as an argument, and
+    // the argument read at the call site is not a stale read.
+    'n = 0; go() { this.n = 1; this.refresh(this.n); } refresh(v: number) { const x = v; }',
+    // The helper is called before the assign, not after it.
+    'n = 0; go() { this.refresh(); this.n = 1; } refresh() { const x = this.n; }',
+  ];
+  for (const body of cases) {
+    const result = compile('<p>{{ n }}</p>', body);
+    assert.equal(
+      result.diagnostics.some((d) => d.code === 'GEN_FIELD_REREAD'),
+      false,
+      `${body} -> ${JSON.stringify(result.diagnostics)}`,
+    );
+  }
+});
+
+test('gradient text: the flag and stops reach RgText as props, hex and role alike', () => {
+  const result = compile('<h1 text-gradient from="#a52a3a" via="accent" to="#7e1220">Title</h1>');
+  assert.equal(result.diagnostics.filter((d) => d.severity === 'error').length, 0, JSON.stringify(result.diagnostics));
+  assert.match(result.code!, /<RgText[^>]*textGradient/);
+  assert.match(result.code!, /<RgText[^>]*from="#a52a3a"/);
+  assert.match(result.code!, /<RgText[^>]*via="accent"/);
+  assert.match(result.code!, /<RgText[^>]*to="#7e1220"/);
+});
+
+test('gradient text: the flag with no from and no to is a GEN_TEXT_GRADIENT error and the flag is dropped', () => {
+  const result = compile('<p text-gradient>Words</p>');
+  const diag = result.diagnostics.find((d) => d.code === 'GEN_TEXT_GRADIENT');
+  assert.ok(diag, JSON.stringify(result.diagnostics));
+  assert.equal(diag.severity, 'error');
+  assert.doesNotMatch(result.code!, /textGradient/);
+});
+
+test('gradient text: stops without the flag warn GEN_TEXT_GRADIENT and the stops are dropped', () => {
+  const result = compile('<p from="#a52a3a" to="#7e1220">Words</p>');
+  const diag = result.diagnostics.find((d) => d.code === 'GEN_TEXT_GRADIENT');
+  assert.ok(diag, JSON.stringify(result.diagnostics));
+  assert.equal(diag.severity, 'warning');
+  assert.doesNotMatch(result.code!, /from="#a52a3a"/);
+  assert.doesNotMatch(result.code!, /to="#7e1220"/);
+});
+
+test('gradient text: a bad stop with the flag is a GEN_GRADIENT_STOP error and the stop is dropped', () => {
+  const result = compile('<h2 text-gradient from="sunset" to="#7e1220">Title</h2>');
+  const diag = result.diagnostics.find((d) => d.code === 'GEN_GRADIENT_STOP');
+  assert.ok(diag, JSON.stringify(result.diagnostics));
+  assert.equal(diag.severity, 'error');
+  assert.match(diag.message, /<h2>/);
+  assert.doesNotMatch(result.code!, /from="sunset"/);
+  assert.match(result.code!, /textGradient/);
+});
+
+test('gradient text: a gradient span compiles to RgText, a plain span stays Text', () => {
+  const grad = compile('<span text-gradient from="#0b57d0" to="#4285f4">Words</span>');
+  assert.equal(grad.diagnostics.filter((d) => d.severity === 'error').length, 0, JSON.stringify(grad.diagnostics));
+  assert.match(grad.code!, /<RgText[^>]*textGradient/);
+  const plain = compile('<p>Hello <span>big</span> world</p>');
+  assert.doesNotMatch(plain.code!, /<RgText[^>]*textGradient/);
+});
+
+test('gradient text: the compiled title space opens the following run as an explicit space', () => {
+  // The device case behind the 1.2.0 parser move: the space
+  // between "Welcome to" and the brand span must survive as a
+  // leading {' '} on the following piece, never as a trailing
+  // literal the renderers eat.
+  const result = compile('<h1>Welcome to <span class="red">Rangular</span></h1>');
+  assert.equal(result.diagnostics.filter((d) => d.severity === 'error').length, 0, JSON.stringify(result.diagnostics));
+  assert.ok(result.code!.includes("{' '}Rangular"), result.code!);
+  assert.ok(!result.code!.includes('Welcome to '), result.code!);
 });
 
 test('gradient stops: from, via and to reach RgGradient as props, hex and role alike', () => {

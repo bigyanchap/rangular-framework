@@ -284,17 +284,24 @@ export const ICON_PATHS: Record<string, string[]> = {
  * (RgIcon in the app, both preview layers) draws from this one
  * source, the same rule the icon paths follow.
  *
- * `logo` is the Rangular framework's own mark, the Split Shield
- * (picked 2026-11-18): the top half is the Angular shield in red
- * with a white R, the bottom half is dark with the React atom in
- * cyan. The master artwork lives at assets/logo.svg in the repo.
+ * `logo` is the Rangular framework's own mark (redrawn
+ * 2026-12-04): the shield's top half is a maroon radial gradient,
+ * the bottom half an obsidian gradient with a soft gloss, the R
+ * is the true Cabin Medium glyph drawn as a path, and the React
+ * atom sits in cyan on the dark half. The master artwork lives
+ * at assets/logo.svg in the repo.
  */
 export const BRAND_MARK_VIEWBOX = '0 0 100 100';
 export const BRAND_MARKS: Record<string, string> = {
-  logo: '<path d="M50 3 L87 13 V47 C87 71 71 85 50 97 C29 85 13 71 13 47 V13 Z" fill="#0F172A"/>'
-    + '<path d="M50 3 L87 13 V50 H13 V13 Z" fill="#C81E1E"/>'
-    + '<path d="M50 3 L87 13 V50 H50 Z" fill="#A41212" opacity=".55"/>'
-    + '<path d="M34 42 V18 H52 C59 18 63.5 22 63.5 28 C63.5 32.2 61 35.4 56.5 36.6 L64 42 H53 L47 33.5 H42 V42 Z M42 30.5 H50.5 C53 30.5 54.5 29.2 54.5 27.2 C54.5 25.2 53 24 50.5 24 H42 Z" fill="white"/>'
+  logo: '<defs><linearGradient id="obs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2b31"/><stop offset="0.4" stop-color="#121216"/><stop offset="1" stop-color="#000000"/></linearGradient>'
+    + '<radialGradient id="mar" gradientUnits="userSpaceOnUse" cx="50" cy="29" r="52"><stop offset="0" stop-color="#d42a35"/><stop offset="0.55" stop-color="#9c1420"/><stop offset="1" stop-color="#4a050d"/></radialGradient>'
+    + '<radialGradient id="gloss" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>'
+    + '<radialGradient id="atomGlow" gradientUnits="userSpaceOnUse" cx="50" cy="66" r="30"><stop offset="0" stop-color="#2e3138"/><stop offset="1" stop-color="#2e3138" stop-opacity="0"/></radialGradient>'
+    + '<clipPath id="bottomClip"><path d="M13 50 L87 50 L87 47 C87 71 71 85 50 97 C29 85 13 71 13 47 Z"/></clipPath></defs>'
+    + '<path d="M50 3 L87 13 V47 C87 71 71 85 50 97 C29 85 13 71 13 47 V13 Z" fill="url(#obs)"/>'
+    + '<path d="M50 3 L87 13 V50 H13 V13 Z" fill="url(#mar)"/>'
+    + '<g clip-path="url(#bottomClip)"><rect x="13" y="50" width="74" height="47" fill="url(#atomGlow)"/><ellipse cx="50" cy="58" rx="46" ry="10" fill="url(#gloss)" opacity="0.20"/></g>'
+    + '<path d="M157 0V1400H636Q782 1400 890.5 1354.5Q999 1309 1059.0 1215.0Q1119 1121 1119 975Q1119 827 1055.5 732.5Q992 638 878 583L1193 0H938L660 535Q657 535 655.0 535.0Q653 535 650 535H381V0ZM381 724H606Q755 724 823.5 791.0Q892 858 892 969Q892 1084 824.0 1147.5Q756 1211 610 1211H381Z" fill="#ffffff" transform="translate(37.46 41.00) scale(0.01857 -0.01857)"/>'
     + '<circle cx="50" cy="68" r="2.6" fill="#61DAFB"/>'
     + '<ellipse cx="50" cy="68" rx="17" ry="6.5" fill="none" stroke="#61DAFB" stroke-width="1.8"/>'
     + '<ellipse cx="50" cy="68" rx="17" ry="6.5" fill="none" stroke="#61DAFB" stroke-width="1.8" transform="rotate(60 50 68)"/>'

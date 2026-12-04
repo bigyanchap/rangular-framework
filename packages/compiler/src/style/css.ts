@@ -3,7 +3,7 @@ import { Diagnostic, warning } from '../diagnostics';
 
 /** RN style properties Rangular's CSS subset supports in Stage 0+1. */
 const SUPPORTED = new Set([
-  'color', 'backgroundColor', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight',
+  'color', 'backgroundColor', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight',
   'letterSpacing', 'textAlign', 'margin', 'marginTop', 'marginBottom', 'marginLeft',
   'marginRight', 'marginHorizontal', 'marginVertical', 'padding', 'paddingTop',
   'paddingBottom', 'paddingLeft', 'paddingRight', 'paddingHorizontal',
@@ -155,7 +155,7 @@ export function parseCss(cssText: string): ParsedCss {
         const rawValue = decl.slice(colon + 1).trim();
         const prop = camelCase(rawProp);
         if (!SUPPORTED.has(prop)) {
-          diagnostics.push(warning('CSS_UNSUPPORTED', `Unsupported CSS property '${rawProp}' in '${selector}', dropped`, undefined, undefined, `Remove '${rawProp}' or use a supported property (color, background-color, font-size, font-weight, margin/padding, border-radius, border-width/color, opacity, flex, flex-direction, align-items, justify-content, gap, width/height)`));
+          diagnostics.push(warning('CSS_UNSUPPORTED', `Unsupported CSS property '${rawProp}' in '${selector}', dropped`, undefined, undefined, `Remove '${rawProp}' or use a supported property (color, background-color, font-family, font-size, font-weight, margin/padding, border-radius, border-width/color, opacity, flex, flex-direction, align-items, justify-content, gap, width/height)`));
           continue;
         }
         styleObj[prop] = snapValue(prop, rawProp, convertValue(rawValue), diagnostics);

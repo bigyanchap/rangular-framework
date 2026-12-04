@@ -37,6 +37,15 @@ function runBuild(dir: string, args: string[]) {
   return spawnSync('node', [cliPath, 'build', ...args], { cwd: dir, encoding: 'utf8' });
 }
 
+test('--version, -v and version each print the CLI version alone and exit 0 (1.2.0)', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'packages', 'cli', 'package.json'), 'utf8'));
+  for (const form of ['--version', '-v', 'version']) {
+    const run = spawnSync('node', [cliPath, form], { encoding: 'utf8' });
+    assert.equal(run.status, 0, `${form}: ${run.stderr}`);
+    assert.equal(run.stdout.trim(), pkg.version, `${form} prints the version number alone`);
+  }
+});
+
 test('build with no arguments compiles src/app.component.ts to src/AppRoot.tsx', () => {
   const dir = makeApp();
   const run = runBuild(dir, []);

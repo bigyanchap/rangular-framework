@@ -754,7 +754,7 @@ test('preview behaviour: masonry carries its class, and the server paint covers 
 test('scaffold regression: init --app writes both picker packages as required dependencies', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rangular-s15-picker-'));
   const appDir = path.join(tmp, 'picker-app');
-  const run = spawnSync(process.execPath, [cliPath, 'init', appDir, '--app'], { cwd: ROOT, encoding: 'utf8' });
+  const run = spawnSync(process.execPath, [cliPath, 'init', appDir, '--app'], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, RANGULAR_SKIP_ALIGN: '1' } });
   assert.equal(run.status, 0, run.stderr);
   const pkg = JSON.parse(fs.readFileSync(path.join(appDir, 'package.json'), 'utf8'));
   assert.equal(pkg.dependencies['expo-image-picker'], '~58.0.10',

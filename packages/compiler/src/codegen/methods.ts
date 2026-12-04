@@ -151,7 +151,14 @@ export function analyzeMutatedFields(component: MethodHost): Set<string> {
  * round, 2026-11-29, point 9): the helper runs with the caller's
  * render snapshot, so an assign in the caller, a read in the
  * helper and an assign in the helper is the same trap split across
- * the call. Deeper chains and recursion are not followed.
+ * the call. Deeper chains and recursion are not followed. Since
+ * 1.2.0 the helper read warns on its own, with no second assign
+ * needed: a helper called right after an assign reads the field
+ * as the value from before the method ran, so the read itself is
+ * the trap (the probe case of 2026-11-29: assign, call a helper
+ * that reads, done). A helper that writes the field before
+ * reading it stays silent, and a value passed to the helper as an
+ * argument is the fix the warning names.
  */
 export function analyzeFieldRereads(component: MethodHost): Diagnostic[] {
   const fieldNames = new Set(component.fields.map((f) => f.name));
@@ -167,9 +174,25 @@ export function analyzeFieldRereads(component: MethodHost): Diagnostic[] {
     type FieldState = { assigned: boolean; readSince: boolean; flagged: boolean };
     let state = new Map<string, FieldState>();
     const snapshot = (m: Map<string, FieldState>): Map<string, FieldState> => new Map([...m].map(([k, v]) => [k, { ...v }]));
+    // The helper-call window: while the walk is inside a helper
+    // expanded from a direct call, the fields already assigned at
+    // the call are pending, and a read of one inside the helper
+    // warns at once (see the note above). helperName is null
+    // outside any expansion.
+    let helperName: string | null = null;
+    let helperPending = new Set<string>();
     const onRead = (name: string): void => {
       const s = state.get(name);
       if (s?.assigned) s.readSince = true;
+      if (helperName !== null && s && helperPending.has(name) && !s.flagged) {
+        s.flagged = true;
+        diagnostics.push(warning(
+          'GEN_FIELD_REREAD',
+          `Method '${method.name}' assigns this.${name} and then calls ${helperName}(), which reads this.${name}; the read sees the value from before the method ran, not the assigned value`,
+          undefined, undefined,
+          `Pass the new value to ${helperName} as an argument instead of reading this.${name} inside it, or assign this.${name} after the ${helperName}() call`,
+        ));
+      }
     };
     const onWrite = (name: string): void => {
       const s = state.get(name) ?? { assigned: false, readSince: false, flagged: false };
@@ -185,6 +208,9 @@ export function analyzeFieldRereads(component: MethodHost): Diagnostic[] {
       s.assigned = true;
       s.readSince = false;
       state.set(name, s);
+      // A write inside the helper before its read settles the
+      // field: the read then sees the helper's own value.
+      helperPending.delete(name);
     };
     const walk = (node: ts.Node, depth = 0): void => {
       if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) return;
@@ -196,7 +222,13 @@ export function analyzeFieldRereads(component: MethodHost): Diagnostic[] {
         const body = callee && callee.name !== method.name ? bodiesByName.get(callee.name) : undefined;
         if (callee && body) {
           for (const arg of node.arguments) walk(arg, depth);
+          const outerHelper = helperName;
+          const outerPending = helperPending;
+          helperName = callee.name;
+          helperPending = new Set([...state.entries()].filter(([, s]) => s.assigned).map(([f]) => f));
           for (const s of body) walk(s, depth + 1);
+          helperName = outerHelper;
+          helperPending = outerPending;
           return;
         }
       }
@@ -209,11 +241,16 @@ export function analyzeFieldRereads(component: MethodHost): Diagnostic[] {
         // writes on any single path still flags.
         walk(node.expression, depth);
         const entry = snapshot(state);
+        const entryPending = new Set(helperPending);
         walk(node.thenStatement, depth);
         const afterThen = snapshot(state);
+        const pendingThen = new Set(helperPending);
         state = entry;
+        helperPending = new Set(entryPending);
         if (node.elseStatement) walk(node.elseStatement, depth);
         const afterElse = snapshot(state);
+        const pendingElse = new Set(helperPending);
+        helperPending = new Set([...pendingThen, ...pendingElse]);
         const merged = new Map<string, FieldState>();
         for (const name of new Set([...afterThen.keys(), ...afterElse.keys()])) {
           const a = afterThen.get(name);

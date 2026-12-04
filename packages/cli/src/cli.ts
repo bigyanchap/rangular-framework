@@ -9,6 +9,7 @@
  *   rangular init <dir> [--app]
  *   rangular doctor <component.ts> [--json] [--routes <file>]
  *   rangular verify [<component.ts>] [--json] [--routes <file>] [--no-strict]
+ *   rangular --version
  *
  * --routes names the routes file (Stage 9); without it the compiler
  * auto-discovers a sibling app.routes.ts next to the component.
@@ -39,6 +40,7 @@ import {
   renderPreview,
   runDoctor,
 } from '../../compiler/src/index';
+import { alignApp, streamingRunner } from './align';
 
 function fail(message: string): never {
   console.error(`rangular: ${message}`);
@@ -125,6 +127,7 @@ const USAGE = [
   '  rangular doctor <component.ts> [--json] [--routes <file>] [--strict | --no-strict]',
   '  rangular verify [<component.ts>] [--json] [--routes <file>] [--no-strict]',
   '  rangular fix [<component.ts>] [--json] [--routes <file>]',
+  '  rangular --version',
 ].join('\n');
 
 /**
@@ -188,6 +191,26 @@ function cliVersion(root: string, checkout: boolean): string {
   return '0.3.1';
 }
 
+/**
+ * A file the CLI package ships beside its code (packages/cli/assets
+ * in the checkout, <package>/assets in the published tarball: the
+ * Cabin Medium font and its license, copied into every scaffolded
+ * app). Both layouts are tried, checkout first from this file's
+ * compiled home in dist/packages/cli/src, published from
+ * dist/cli/src inside the package.
+ */
+function cliAssetPath(name: string): string | undefined {
+  const candidates = [
+    path.resolve(__dirname, '..', '..', '..', 'assets', name),
+    path.resolve(__dirname, '..', '..', '..', '..', 'packages', 'cli', 'assets', name),
+    path.resolve(__dirname, '..', '..', 'assets', name),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return undefined;
+}
+
 const STARTER_TS = `import { Component } from '@angular/core';
 
 /**
@@ -235,6 +258,11 @@ const WELCOME_TS = `import { Component } from '@angular/core';
  * the panel is a plain white section floating on the wash, and
  * every line carries its own colour, because text on a
  * gradient reads as on-primary unless a style says otherwise.
+ * The title is two lines of gradient text in Cabin Medium (the
+ * font bundled with the app, loaded by App.tsx): "Welcome to"
+ * in an obsidian gradient, then "Rangular" larger in a maroon
+ * gradient, each line an h1 carrying the text-gradient flag and
+ * its own stops.
  */
 @Component({
   selector: 'app-welcome',
@@ -243,8 +271,8 @@ const WELCOME_TS = `import { Component } from '@angular/core';
     /* doctor: allow-hex (the dawn wash and the panel ink are the deliberate brand palette) */
     .panel { background-color: #ffffff; border-radius: 20px; padding: 24px; gap: 12px; }
     .logo-row { align-items: center; }
-    .title { font-size: 32px; font-weight: 700; color: #1f1f1f; text-align: center; }
-    .red { color: #b3261e; }
+    .title-top { font-family: Cabin-Medium; font-size: 20px; font-weight: 500; text-align: center; }
+    .title-brand { font-family: Cabin-Medium; font-size: 32px; font-weight: 500; text-align: center; }
     .tag { font-size: 20px; font-weight: 700; color: #1f1f1f; text-align: center; }
     .line { font-size: 14px; color: #3c4043; text-align: center; }
   \`],
@@ -256,8 +284,10 @@ const WELCOME_HTML = `<section>
   <gradient bleed from="#fbcfe8" via="#c7d2fe" to="#bae6fd">
     <section class="panel">
       <section class="logo-row"><icon name="logo" size="76"></icon></section>
-      <h1 class="title">Welcome to <span class="red">Rangular</span></h1>
-      <p class="tag">Write Angular, Ship React Native.</p>
+      <h1 class="title-top" text-gradient from="#4b4b55" via="#101014" to="#000000">Welcome to</h1>
+      <h1 class="title-brand" text-gradient from="#a52a3a" via="#c0272d" to="#7e1220">Rangular</h1>
+      <p class="tag">Write Angular,</p>
+      <p class="tag">Ship React Native.</p>
       <p class="line">The first framework built for vibe coding, for iOS and Android apps.</p>
       <p class="line">Built for AI-driven software factories with rigorous verification at every step.</p>
       <p class="line">Structured like Angular. Compiled light like React Native.</p>
@@ -315,7 +345,7 @@ const SAMPLES_HTML = `<section>
     <section class="sample-row">
       <section class="sample-ic"><icon name="check" color="primary"></icon></section>
       <section class="sample-main">
-        <h3>Todo list</h3>
+        <h3>To do list</h3>
         <p class="muted">A task list with priorities, descriptions and deadlines. Add from the plus at the top, edit or delete from the three dots on a card, and tick tasks off as you go. Your tasks stay on this device.</p>
       </section>
       <section class="sample-chev"><icon name="chevron-right" color="primary"></icon></section>
@@ -661,7 +691,7 @@ export class TodoSampleComponent {
 `;
 
 const TODO_SAMPLE_HTML = `<section>
-  <appbar pin tone="tint" title="Todo list" back (back)="goBack()" actionIcon="plus" (action)="openAdd()"></appbar>
+  <appbar pin tone="tint" title="To do list" back (back)="goBack()" actionIcon="plus" (action)="openAdd()"></appbar>
   <section class="chips-row">
     <section class="chip" [class.chip-on]="filter === 'all'" (click)="pickFilter('all')">
       <p class="chip-text" [class.chip-text-on]="filter === 'all'">All · {{ totalCount }}</p>
@@ -1488,6 +1518,23 @@ function fileDepOf(fromDir: string, toDir: string): string {
  * SDK's published compatibility set; they were not installed or
  * device-verified from this environment, and the app README
  * says so.
+ *
+ * Two more required dependencies joined in 1.2.0, on the same
+ * rule: @react-native-masked-view/masked-view 0.3.2, which RgText
+ * imports to paint gradient text (the text-gradient flag), and
+ * expo-font ~58.0.12, which the generated App entry uses to load
+ * the bundled Cabin Medium font (assets/fonts/Cabin-Medium.ttf,
+ * copied from the CLI package's own assets with its OFL license)
+ * before the first frame, so the welcome title renders in Cabin
+ * Medium rather than a fallback face. Metro resolves literal
+ * imports at bundle time, so both are required dependencies of
+ * any app built on @rangular-framework/ui, not options.
+ *
+ * After the files are written, init installs the app and aligns
+ * it against Expo's version table (see align.ts): the pins above
+ * are the scaffold's starting point, and the alignment is what
+ * keeps a fresh app passing expo-doctor as the table moves.
+ * Alignment never fails the init.
  */
 /** The maintainer note: printed at the end of every init, in the
  *  same words the CLI package's postinstall script prints after an
@@ -1544,6 +1591,22 @@ function initApp(dirArg: string): void {
     fs.writeFileSync(target, content);
   };
 
+  // The bundled font: Cabin Medium and its OFL license ship inside
+  // the CLI package and are copied into every app, so the welcome
+  // title's face is the app's own asset, never a system font. A
+  // CLI install missing them is incomplete; say so and stop,
+  // the way a starter that does not compile stops below.
+  const fontSource = cliAssetPath('Cabin-Medium.ttf');
+  const licenseSource = cliAssetPath('OFL.txt');
+  if (!fontSource || !licenseSource) {
+    console.error('rangular: this CLI install is incomplete: the bundled font assets (Cabin-Medium.ttf, OFL.txt) are missing from the CLI package, so the app cannot be scaffolded honestly. Reinstall @rangular-framework/cli.');
+    process.exit(1);
+  }
+  const fontsDir = path.join(appDir, 'assets', 'fonts');
+  fs.mkdirSync(fontsDir, { recursive: true });
+  fs.copyFileSync(fontSource, path.join(fontsDir, 'Cabin-Medium.ttf'));
+  fs.copyFileSync(licenseSource, path.join(fontsDir, 'OFL.txt'));
+
   write('package.json', JSON.stringify({
     name: appName,
     version: '1.0.0',
@@ -1563,8 +1626,10 @@ function initApp(dirArg: string): void {
         ? fileDepOf(appDir, path.join(repoRoot, 'packages', 'ui'))
         : `^${cliVersion(repoRoot, checkout)}`,
       '@react-native-async-storage/async-storage': '2.2.0',
+      '@react-native-masked-view/masked-view': '0.3.2',
       expo: '~58.1.1',
       'expo-document-picker': '~58.0.5',
+      'expo-font': '~58.0.12',
       'expo-haptics': '~58.0.8',
       'expo-image-picker': '~58.0.10',
       react: '19.3.0',
@@ -1627,6 +1692,7 @@ module.exports = config;
     compilerOptions: { strict: true },
   }, null, 2) + '\n');
   write('App.tsx', `import React from 'react';
+import { useFonts } from 'expo-font';
 import AppRoot from './src/AppRoot';
 
 // Hardware back (Android) and Rangular routing: the compiled root
@@ -1635,7 +1701,17 @@ import AppRoot from './src/AppRoot';
 // button that navigates where the user came from); the app README's
 // "Back behaviour" section states exactly what works and what does
 // not. Nothing is wired here that is not real.
+//
+// The bundled Cabin Medium font loads before the first frame: the
+// welcome title is set in it, and rendering once in a fallback face
+// and swapping would flash the title. The font file is local, so
+// the hold is a fraction of a second; until it lands, the app
+// renders nothing.
 export default function App() {
+  const [fontsLoaded] = useFonts({
+    'Cabin-Medium': require('./assets/fonts/Cabin-Medium.ttf'),
+  });
+  if (!fontsLoaded) return null;
   return <AppRoot />;
 }
 `);
@@ -1818,11 +1894,35 @@ ${fitBullet}
 - \`expo-haptics\` is required the same way: \`RgSwitch\` requires
   it lazily to answer a toggle with a haptic when a switch carries
   the \`haptic\` attribute. Keep it even if no switch uses it.
+- \`@react-native-masked-view/masked-view\` is required the same
+  way: \`RgText\` imports it to paint gradient text (the
+  \`text-gradient\` flag on a text element). Keep it even if no
+  text uses the flag yet.
+- \`expo-font\` loads the bundled Cabin Medium font
+  (\`assets/fonts/Cabin-Medium.ttf\`, with its OFL license beside
+  it) before the first frame, so the welcome title renders in
+  Cabin Medium instead of a fallback face. The font is the app's
+  own asset; no system font is assumed.
 - \`react-native-safe-area-context\` is required the same way:
   \`RgScreen\` imports its provider and inset hook directly to
   pad the screen by the phone's real safe-area insets on both
   platforms. Keep it even though no template names it.
 ${metroBullet}
+
+## Alignment at scaffold time
+
+When \`rangular init --app\` created this app, it tried to install
+the dependencies and align them with Expo's own version table
+for this SDK, by running \`npm install\` and then
+\`npx expo install --fix\` in this folder. Expo's table is the
+only self-updating source of the right versions, and the
+scaffold's pinned versions drift behind it over time. If the
+alignment step could not run (no network, for example), the app
+kept the pinned versions exactly as scaffolded, and init still
+succeeded: run \`npm install\` and then \`npx expo install --fix\`
+yourself when you are back online. Setting the environment
+variable \`RANGULAR_SKIP_ALIGN\` skips the step entirely, which
+is what the framework's own test suite does to stay offline.
 
 ## Back behaviour
 
@@ -1847,10 +1947,32 @@ not run in the environment that wrote this scaffold; your first
   if (checkout && isBareName && !process.cwd().startsWith(repoRoot)) {
     console.log(`Note: a bare name places the app under the Rangular repo's apps folder (${appDir}), not the current directory.`);
   }
-  console.log('Steps to run:');
-  console.log(`  1. cd ${appDir}`);
-  console.log('  2. npm install');
-  console.log('  3. npx expo start');
+  // Init-time alignment (1.2.0): install the app and align it
+  // against Expo's version table, so a fresh app starts life
+  // passing expo-doctor instead of carrying pins that drifted
+  // behind the table. Alignment never fails the init: on any
+  // error the app stays exactly as written above and the steps
+  // below stay the classic ones. RANGULAR_SKIP_ALIGN turns the
+  // step off (the test suite sets it, so its runs stay offline
+  // and the pinned specs stay exactly as asserted).
+  const skipAlign = process.env.RANGULAR_SKIP_ALIGN !== undefined;
+  const outcome = skipAlign ? null : alignApp(appDir, streamingRunner, (line) => console.log(line));
+  if (outcome?.status === 'aligned') {
+    console.log('The app is installed and its dependencies are aligned with Expo\'s version table for this SDK.');
+    console.log('Steps to run:');
+    console.log(`  1. cd ${appDir}`);
+    console.log('  2. npx expo start');
+  } else {
+    if (skipAlign) {
+      console.log('Alignment skipped: RANGULAR_SKIP_ALIGN is set. The app is exactly as scaffolded, with the pinned versions in its package.json.');
+    } else if (outcome) {
+      console.log(`Alignment skipped: ${outcome.reason}. The app is exactly as scaffolded, with the pinned versions in its package.json.`);
+    }
+    console.log('Steps to run:');
+    console.log(`  1. cd ${appDir}`);
+    console.log('  2. npm install');
+    console.log('  3. npx expo start');
+  }
   printMaintainerNote();
 }
 
@@ -2036,6 +2158,12 @@ function startWatch(target: string, out: string, routesSpecifier: string | undef
 function main(): void {
   const args = process.argv.slice(2);
   const command = args[0];
+
+  if (command === '--version' || command === '-v' || command === 'version') {
+    const root = rgRepoRoot();
+    console.log(cliVersion(root, isCheckoutRoot(root)));
+    return;
+  }
 
   if (command === 'catalog') {
     const outDir = option(args, '--out') ?? '.';

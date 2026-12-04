@@ -52,6 +52,45 @@ test('a space between text and an inline element inside a text block survives', 
   assert.equal(textOf(spans), 'one two');
 });
 
+test('the kept boundary space attaches to the start of the following run (1.2.0)', () => {
+  // React Native drops a space at the end of a text piece where
+  // the next piece begins (the 1.1.2 welcome title rendered
+  // "toRangular" on device while the compiled text held the
+  // space), so the kept space now opens the following element's
+  // first run instead of closing the preceding one. textOf above
+  // still reads the same line; these pins hold WHERE the space
+  // lives.
+  const h1 = firstElement('<h1>Welcome to <span class="red">Rangular</span></h1>');
+  const lead = h1.children[0];
+  assert.equal(lead.type, 'text');
+  if (lead.type === 'text') {
+    assert.deepEqual(lead.parts.map((p) => (p.type === 'static' ? p.value : '')), ['Welcome to']);
+  }
+  const span = h1.children[1] as ElementNode;
+  const spanText = span.children[0];
+  assert.equal(spanText.type, 'text');
+  if (spanText.type === 'text') {
+    assert.deepEqual(spanText.parts.map((p) => (p.type === 'static' ? p.value : '')), [' Rangular']);
+  }
+  // The element-to-element case moves the same way.
+  const spans = firstElement('<p><span>one</span> <span>two</span></p>');
+  const second = spans.children[1] as ElementNode;
+  const secondText = second.children[0];
+  assert.equal(secondText.type, 'text');
+  if (secondText.type === 'text') {
+    assert.deepEqual(secondText.parts.map((p) => (p.type === 'static' ? p.value : '')), [' two']);
+  }
+  // A following element with no text run (an icon) keeps the
+  // space on the preceding run's end: there is no following
+  // piece for it to join.
+  const withIcon = firstElement('<p>Hello <icon name="home"></icon></p>');
+  const before = withIcon.children[0];
+  assert.equal(before.type, 'text');
+  if (before.type === 'text') {
+    assert.deepEqual(before.parts.map((p) => (p.type === 'static' ? p.value : '')), ['Hello ']);
+  }
+});
+
 test('layout whitespace in containers is still trimmed away', () => {
   // Outside a text block nothing changes: edge whitespace in a
   // section is layout, and whitespace between two cards never

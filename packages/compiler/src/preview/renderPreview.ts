@@ -1258,6 +1258,21 @@ export function renderPreview(component: ComponentInfo, ast: TemplateRoot, data:
     if (isScreenEl) screenDepth--;
     const title = bound(el, 'title', scope) ?? '';
     const dirStyle = directiveStyleAttr(el, scope);
+    // Gradient text (1.2.0): the text-gradient flag on a text
+    // element paints its letters with the gradient in the app
+    // (RgText through a masked view); the preview paints the same
+    // stops with a CSS gradient clipped to the text. Static stops
+    // only, like the <gradient> case below: a bound stop falls
+    // back to the theme stop.
+    let textStyle = dirStyle;
+    if (['h1', 'h2', 'h3', 'p', 'span', 'label'].includes(el.tag)
+      && (el.booleanAttrs.includes('text-gradient') || el.attrs['text-gradient'] !== undefined
+        || el.propBindings.some((b) => b.name === 'text-gradient' || b.name === 'textGradient'))) {
+      const gstop = (v: string | undefined, fallback: string): string =>
+        v === undefined ? fallback : v.startsWith('#') ? v : `var(--role-${kebabRole(v)})`;
+      const decl = `background: linear-gradient(115deg, ${gstop(el.attrs['from'], t.colors.gradientFrom)}, ${gstop(el.attrs['via'], t.colors.gradientVia)} 52%, ${gstop(el.attrs['to'], t.colors.gradientTo)}); -webkit-background-clip: text; background-clip: text; color: transparent;`;
+      textStyle = dirStyle ? dirStyle.replace('style="', `style="${decl} `) : ` style="${decl}"`;
+    }
     switch (el.tag) {
       case 'screen': {
         // A screen inside a screen renders embedded (2026-11-27):
@@ -1318,15 +1333,15 @@ export function renderPreview(component: ComponentInfo, ast: TemplateRoot, data:
         return `<header class="${barCls}">${rowHtml}${inner ? `<div class="appbar-children">${inner}</div>` : ''}</header>` + progHtml;
       }
 
-      case 'h1': return `<h1 class="display"${dirStyle}>${inner}</h1>`;
-      case 'h2': return `<h2 class="heading"${dirStyle}>${inner}</h2>`;
-      case 'h3': return `<h3 class="title"${dirStyle}>${inner}</h3>`;
-      case 'p': return `<p class="body"${dirStyle}>${inner}</p>`;
+      case 'h1': return `<h1 class="display"${textStyle}>${inner}</h1>`;
+      case 'h2': return `<h2 class="heading"${textStyle}>${inner}</h2>`;
+      case 'h3': return `<h3 class="title"${textStyle}>${inner}</h3>`;
+      case 'p': return `<p class="body"${textStyle}>${inner}</p>`;
       case 'code': return `<pre class="code"${dirStyle}>${inner}</pre>`;
-      case 'label': return `<span class="label"${dirStyle}>${inner}</span>`;
+      case 'label': return `<span class="label"${textStyle}>${inner}</span>`;
       case 'span': {
         const cls = el.attrs['class'];
-        return cls ? `<span class="${escapeHtml(cls)}"${dirStyle}>${inner}</span>` : `<span${dirStyle}>${inner}</span>`;
+        return cls ? `<span class="${escapeHtml(cls)}"${textStyle}>${inner}</span>` : `<span${textStyle}>${inner}</span>`;
       }
       case 'card': return `<section class="card"${dirStyle}>${inner}</section>`;
       case 'gradient': {
@@ -2615,6 +2630,31 @@ function __attr(el, name, scope) {
   var b = __binding(el, name, scope);
   if (b !== undefined) return b;
   return el.attrs[name];
+}
+function __gradText(el, scope, nodes) {
+  // Gradient text (1.2.0): the text-gradient flag in any written
+  // form paints the node's letters with the gradient, the live
+  // mirror of the static renderer's clipped CSS gradient. A stop
+  // resolves bound first, then static; an absent stop falls back
+  // to the theme stop, stop by stop.
+  var has = el.booleanAttrs.indexOf('text-gradient') !== -1 || el.attrs['text-gradient'] !== undefined;
+  if (!has) {
+    for (var i = 0; i < el.propBindings.length; i++) {
+      if (el.propBindings[i].name === 'text-gradient' || el.propBindings[i].name === 'textGradient') { has = true; break; }
+    }
+  }
+  if (!has || !nodes.length) return nodes;
+  var gstop = function (v, fb) {
+    if (v === undefined || v === null) return fb;
+    v = String(v);
+    return v.charAt(0) === '#' ? v : 'var(--role-' + __kebabRole(v) + ')';
+  };
+  var node = nodes[0];
+  node.style.background = 'linear-gradient(115deg, ' + gstop(__attr(el, 'from', scope), 'var(--role-gradient-from)') + ', ' + gstop(__attr(el, 'via', scope), 'var(--role-gradient-via)') + ' 52%, ' + gstop(__attr(el, 'to', scope), 'var(--role-gradient-to)') + ')';
+  node.style.webkitBackgroundClip = 'text';
+  node.style.backgroundClip = 'text';
+  node.style.color = 'transparent';
+  return nodes;
 }
 function __parseNgFor(expr) {
   var segs = expr.split(';').map(function (x) { return x.trim(); }).filter(Boolean);
@@ -6411,16 +6451,16 @@ function __buildCore(el, scope, path, form) {
       return [bar];
     }
 
-    case 'h1': return wrap('h1', 'display');
-    case 'h2': return wrap('h2', 'heading');
-    case 'h3': return wrap('h3', 'title');
-    case 'p': return wrap('p', 'body');
+    case 'h1': return __gradText(el, scope, wrap('h1', 'display'));
+    case 'h2': return __gradText(el, scope, wrap('h2', 'heading'));
+    case 'h3': return __gradText(el, scope, wrap('h3', 'title'));
+    case 'p': return __gradText(el, scope, wrap('p', 'body'));
     case 'code': return wrap('pre', 'code');
-    case 'label': return wrap('span', 'label');
+    case 'label': return __gradText(el, scope, wrap('span', 'label'));
     case 'span': {
       var sp = wrap('span', '');
       if (el.attrs['class']) sp[0].className = el.attrs['class'];
-      return sp;
+      return __gradText(el, scope, sp);
     }
     case 'card': {
       var cardEl = wrap('section', 'card');

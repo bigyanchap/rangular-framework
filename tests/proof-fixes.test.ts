@@ -404,7 +404,9 @@ test('catalog: RgScreen lists theme (the prop codegen emits), not the local alia
 // --- Fix 3: the scaffold README command runs as written -------------------------
 
 function runCli(args: string[], cwd: string): { status: number; stdout: string; stderr: string } {
-  const run = spawnSync(process.execPath, [cliPath, ...args], { cwd, encoding: 'utf8' });
+  // RANGULAR_SKIP_ALIGN keeps init runs offline (init-time
+  // alignment, 1.2.0).
+  const run = spawnSync(process.execPath, [cliPath, ...args], { cwd, encoding: 'utf8', env: { ...process.env, RANGULAR_SKIP_ALIGN: '1' } });
   return { status: run.status ?? -1, stdout: run.stdout, stderr: run.stderr };
 }
 

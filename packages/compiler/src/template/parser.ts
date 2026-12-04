@@ -98,6 +98,24 @@ export function parseTemplate(source: string): ParseResult {
   function finishNodes(nodes: TemplateNode[], parentTag: string | undefined): TemplateNode[] {
     const textFlow = parentTag !== undefined && TEXT_FLOW_TAGS.has(parentTag);
     const isWsOnly = (n: TemplateNode): boolean => n.type === 'text' && !!(n as TextNode).wsOnly;
+    // The first text run inside an element, walking the first
+    // child chain down: the run a boundary space moves to when it
+    // leaves the end of the run before the element (see the
+    // boundary pass below for why the space moves at all).
+    const firstTextRun = (el: ElementNode): TextNode | undefined => {
+      let level: TemplateNode[] = el.children;
+      for (;;) {
+        const first = level.find((n) => !isWsOnly(n));
+        if (!first) return undefined;
+        if (first.type === 'text') return first as TextNode;
+        level = (first as ElementNode).children;
+      }
+    };
+    const prependSpace = (text: TextNode): void => {
+      const head = text.parts[0];
+      if (head && head.type === 'static') head.value = ' ' + head.value;
+      else text.parts.unshift({ type: 'static', value: ' ' });
+    };
     const kept: TemplateNode[] = [];
     for (let idx = 0; idx < nodes.length; idx++) {
       const node = nodes[idx];
@@ -106,7 +124,14 @@ export function parseTemplate(source: string): ParseResult {
           const prev = nodes.slice(0, idx).reverse().find((n) => !isWsOnly(n));
           const next = nodes.slice(idx + 1).find((n) => !isWsOnly(n));
           if (prev?.type === 'element' && next?.type === 'element') {
-            kept.push({ type: 'text', parts: [{ type: 'static', value: ' ' }], pos: (node as TextNode).pos });
+            // The space between two inline elements moves into
+            // the following element's first run, the same rule
+            // the tailWs case below follows; only when that
+            // element holds no text run does a standalone space
+            // node stay between them.
+            const run = firstTextRun(next as ElementNode);
+            if (run) prependSpace(run);
+            else kept.push({ type: 'text', parts: [{ type: 'static', value: ' ' }], pos: (node as TextNode).pos });
           }
         }
         continue;
@@ -157,9 +182,24 @@ export function parseTemplate(source: string): ParseResult {
         else text.parts.unshift({ type: 'static', value: ' ' });
       }
       if (text.tailWs && next?.type === 'element') {
-        const tail = text.parts[text.parts.length - 1];
-        if (tail && tail.type === 'static') tail.value += ' ';
-        else text.parts.push({ type: 'static', value: ' ' });
+        // The space attaches to the START of the following
+        // element's first text run, not the end of this one
+        // (1.2.0): React Native drops a space at the end of a
+        // text piece where the next piece begins, so the 1.1.2
+        // shape compiled "Welcome to " and the phone rendered
+        // "Welcome toRangular" while the preview kept the
+        // space. A leading space on the following piece
+        // survives both renderers. When the following element
+        // holds no text run (an icon, an empty span), the space
+        // stays on this run's end, as before: there is no
+        // following piece for it to join.
+        const run = firstTextRun(next as ElementNode);
+        if (run) prependSpace(run);
+        else {
+          const tail = text.parts[text.parts.length - 1];
+          if (tail && tail.type === 'static') tail.value += ' ';
+          else text.parts.push({ type: 'static', value: ' ' });
+        }
       }
       delete text.leadWs;
       delete text.tailWs;

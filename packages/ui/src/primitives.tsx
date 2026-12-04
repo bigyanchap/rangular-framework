@@ -37,6 +37,7 @@ import {
   View,
 } from 'react-native';
 import { Svg, Path, Rect, Circle, Defs, LinearGradient, Stop, Text as SvgText, SvgXml } from 'react-native-svg';
+import MaskedView from '@react-native-masked-view/masked-view';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme as makeTheme } from './tokens';
 import type { Theme } from './tokens';
@@ -2169,16 +2170,36 @@ export function RgCard({ children, style, onPress }: any) {
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
-export function RgText({ children, variant = 'body', style }: any) {
+export function RgText({ children, variant = 'body', style, textGradient, from, via, to }: any) {
   const t = useRgTheme();
   const step = (t.typography as any)[variant] ?? t.typography.body;
+  const textStyle = [{
+    fontSize: step.fontSize, lineHeight: step.lineHeight,
+    fontWeight: step.fontWeight, color: t.colors.text,
+  }, style];
+  if (!textGradient) {
+    return <Text style={textStyle}>{children}</Text>;
+  }
+  // Gradient text (1.2.0): the letters themselves carry the
+  // gradient. A masked view shows the shared gradient fill only
+  // where the glyphs are; an invisible copy of the text gives
+  // the fill the text's exact box, so wrapping and alignment
+  // behave exactly as they do for plain text. The stops follow
+  // the <gradient> contract: a hex colour as written, or a
+  // colour role name against the theme, stop by stop, with the
+  // theme stop as the fallback.
+  const stops = {
+    from: gradientStop(from, t.colors) ?? t.colors.gradientFrom,
+    via: gradientStop(via, t.colors) ?? t.colors.gradientVia,
+    to: gradientStop(to, t.colors) ?? t.colors.gradientTo,
+  };
   return (
-    <Text style={[{
-      fontSize: step.fontSize, lineHeight: step.lineHeight,
-      fontWeight: step.fontWeight, color: t.colors.text,
-    }, style]}>
-      {children}
-    </Text>
+    <MaskedView maskElement={<Text style={textStyle}>{children}</Text>}>
+      <View>
+        <GradientFill stops={stops} />
+        <Text style={[textStyle, { opacity: 0 }]}>{children}</Text>
+      </View>
+    </MaskedView>
   );
 }
 

@@ -98,6 +98,22 @@ export interface TagMapping {
 }
 
 /**
+ * The text tags that accept gradient text (1.2.0): a text-gradient
+ * flag plus from, via and to stops, the <gradient> stop contract
+ * on a text element. The flag and stops compile to the textGradient,
+ * from, via and to props of RgText, which paints the letters with
+ * the gradient. A span is in the set even though it normally
+ * compiles to plain RN Text: a span carrying the flag compiles to
+ * RgText instead (see renderCore).
+ */
+export const TEXT_GRADIENT_TAGS = new Set(['h1', 'h2', 'h3', 'p', 'span', 'label']);
+
+/** True when the element carries the text-gradient flag in any written form. */
+export const carriesTextGradient = (el: ElementNode): boolean =>
+  el.booleanAttrs.includes('text-gradient') || el.attrs['text-gradient'] !== undefined ||
+  el.propBindings.some((b) => b.name === 'text-gradient' || b.name === 'textGradient');
+
+/**
  * The tag -> generated-component contract. Single source of truth:
  * codegen renders from this table and the catalog is generated from it.
  */
@@ -1433,7 +1449,11 @@ class Generator {
         if (mapping?.fromUi && ELEMENT_PROPS[tag]) {
           const allowed = [...ELEMENT_PROPS[tag], ...(ELEMENT_EXTRA_PROPS[tag] ?? []), ...GLOBAL_ATTRS, ...CODEGEN_ATTRS];
           const allowedSet = new Set(allowed);
-          const names = [...Object.keys(node.attrs), ...node.booleanAttrs, ...node.propBindings.map((b) => b.name), ...node.twoWayBindings.map((b) => b.name)];
+          // The author writes the gradient flag kebab-case
+          // (text-gradient); the prop it compiles to is
+          // textGradient, which is what the allowed set holds.
+          const names = [...Object.keys(node.attrs), ...node.booleanAttrs, ...node.propBindings.map((b) => b.name), ...node.twoWayBindings.map((b) => b.name)]
+            .map((n) => (TEXT_GRADIENT_TAGS.has(tag) && n === 'text-gradient' ? 'textGradient' : n));
           for (const name of names) {
             if (name.startsWith('data-') || name.startsWith('aria-')) continue;
             if (name.startsWith('class.')) continue; // [class.x] toggles: GEN_CLASS_BINDING judges the class name
@@ -2150,9 +2170,24 @@ class Generator {
     };
 
     const renderText = (node: TemplateNode & { type: 'text' }, indent: string): string => {
-      const parts = node.parts.map((p) => {
-        if (p.type === 'static') return jsxTextPart(p.value);
-        return `{${codeExpr(p.expression)}}`;
+      const parts = node.parts.map((p, idx) => {
+        if (p.type !== 'static') return `{${codeExpr(p.expression)}}`;
+        // A space at the very start or end of a text run is
+        // emitted as an explicit {' '} expression (1.2.0): JSX
+        // line rules and React Native both eat a literal edge
+        // space at a piece join, which is how the 1.1.2 title
+        // lost its space on device. The parser now attaches a
+        // boundary space to the start of the following run, and
+        // this emission is what lets it survive: {' '} renders
+        // exactly one space in both renderers. Mid-run spaces
+        // stay literal text.
+        let value = p.value;
+        let prefix = '';
+        let suffix = '';
+        if (idx === 0 && value.startsWith(' ')) { prefix = "{' '}"; value = value.slice(1); }
+        if (idx === node.parts.length - 1 && value.length > 0 && value.endsWith(' ')) { suffix = "{' '}"; value = value.slice(0, -1); }
+        if (value === '') return prefix + suffix;
+        return prefix + jsxTextPart(value) + suffix;
       });
       return indent + parts.join('');
     };
@@ -2920,7 +2955,13 @@ class Generator {
       if (el.tag.toLowerCase() === 'spinner') return renderSpinner(el, depth, extraProps);
       const indent = '  '.repeat(depth + 2);
       const lines: string[] = [];
-      const mapping = TAG_MAP[el.tag.toLowerCase()];
+      let mapping = TAG_MAP[el.tag.toLowerCase()];
+      // A span normally compiles to plain RN Text, the inline
+      // element; a span carrying the text-gradient flag needs the
+      // gradient paint, so it compiles to RgText instead (1.2.0).
+      if (el.tag.toLowerCase() === 'span' && carriesTextGradient(el)) {
+        mapping = { component: 'RgText', fromUi: true };
+      }
       const childInfo = !mapping ? this.childBySelector.get(el.tag) : undefined;
       let componentName: string;
       if (mapping) {
@@ -3101,6 +3142,60 @@ class Generator {
           }
         }
       }
+      // Gradient text (1.2.0): a text element carrying the
+      // text-gradient flag paints its letters with a gradient
+      // through its from, via and to stops, the <gradient> stop
+      // contract on a text element. The flag with no from and no
+      // to stop is a GEN_TEXT_GRADIENT error and the flag is
+      // dropped, so the text renders in its normal colour; stops
+      // without the flag are a GEN_TEXT_GRADIENT warning and the
+      // stops are dropped. A bad static stop with the flag is the
+      // GEN_GRADIENT_STOP error, the same rule as <gradient>, and
+      // the stop is dropped. Bound stops pass through and resolve
+      // at runtime, the [color] binding rule.
+      const isTextGradientTag = TEXT_GRADIENT_TAGS.has(el.tag.toLowerCase());
+      let dropTextGradient = false;
+      const dropBoundStops = new Set<string>();
+      if (isTextGradientTag) {
+        const hasFlag = carriesTextGradient(el);
+        const hasFromOrTo = el.attrs['from'] !== undefined || el.attrs['to'] !== undefined
+          || el.propBindings.some((b) => b.name === 'from' || b.name === 'to');
+        const hasStop = hasFromOrTo || el.attrs['via'] !== undefined
+          || el.propBindings.some((b) => b.name === 'via');
+        if (hasFlag && !hasFromOrTo) {
+          diagnostics.push(error(
+            'GEN_TEXT_GRADIENT',
+            `<${el.tag}> carries text-gradient with no from and no to stop; the flag was dropped and the text renders in its normal colour`,
+            el.pos.line, el.pos.column,
+            'Add a from and a to stop, each a hex colour or a colour role name (text-gradient from="#a52a3a" to="#7e1220"), or remove text-gradient',
+          ));
+          dropTextGradient = true;
+        } else if (!hasFlag && hasStop) {
+          diagnostics.push(warning(
+            'GEN_TEXT_GRADIENT',
+            `<${el.tag}> carries gradient stops (from, via, to) without text-gradient; the stops have no effect and were dropped`,
+            el.pos.line, el.pos.column,
+            'Add the text-gradient flag to paint the text with the gradient, or remove the stops',
+          ));
+          for (const s of ['from', 'via', 'to']) { dropStops.add(s); dropBoundStops.add(s); }
+        } else if (hasFlag) {
+          for (const stopName of ['from', 'via', 'to']) {
+            const stopValue = el.attrs[stopName];
+            if (stopValue === undefined) continue;
+            const isHex = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(stopValue);
+            const isRole = Object.prototype.hasOwnProperty.call(colours.light, stopValue);
+            if (!isHex && !isRole) {
+              diagnostics.push(error(
+                'GEN_GRADIENT_STOP',
+                `<${el.tag}> ${stopName} '${stopValue}' is not a hex colour or a colour role; the stop was dropped and the theme gradient stop is used`,
+                el.pos.line, el.pos.column,
+                'Write the stop as a hex colour (from="#fbcfe8") or a colour role name (via="accent")',
+              ));
+              dropStops.add(stopName);
+            }
+          }
+        }
+      }
       for (const [name, value] of Object.entries(el.attrs)) {
         if (name === 'class') continue;
         // A static style attribute is diagnosed by the binding scan
@@ -3115,6 +3210,13 @@ class Generator {
         if (name === 'badge' && dropBadge) continue;
         if (name === 'tooltip' && dropTooltip) continue;
         if (dropStops.has(name)) continue;
+        // The gradient flag written with a value still means the
+        // flag: it compiles to the textGradient prop, never to a
+        // kebab-case attribute on the generated element.
+        if (isTextGradientTag && name === 'text-gradient') {
+          if (!dropTextGradient) props.push('textGradient');
+          continue;
+        }
         // A button's type is forms machinery (Stage 8): type="submit"
         // is consumed by the submit rewrite below, never a prop.
         if (isButtonEl && name === 'type') continue;
@@ -3122,6 +3224,10 @@ class Generator {
       }
       for (const b of el.booleanAttrs) {
         if (consumedByDirective.has(b)) continue;
+        if (isTextGradientTag && b === 'text-gradient') {
+          if (!dropTextGradient) props.push('textGradient');
+          continue;
+        }
         props.push(b);
       }
       for (const p of el.propBindings) {
@@ -3135,6 +3241,13 @@ class Generator {
         if (consumedByDirective.has(p.name)) continue;
         if (p.name === 'badge' && dropBadge) continue;
         if (p.name === 'tooltip' && dropTooltip) continue;
+        if (dropBoundStops.has(p.name)) continue;
+        // A bound gradient flag ([text-gradient] or [textGradient])
+        // compiles to the textGradient prop under its camel name.
+        if (isTextGradientTag && (p.name === 'text-gradient' || p.name === 'textGradient')) {
+          if (!dropTextGradient) props.push(`textGradient={${codeExpr(p.expression)}}`);
+          continue;
+        }
         props.push(`${p.name}={${codeExpr(p.expression)}}`);
       }
       // Form submit (Stage 8): a <button type="submit"> statically

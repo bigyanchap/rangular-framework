@@ -23,6 +23,11 @@ function installCli(): { cliJs: string; work: string } {
   fs.mkdirSync(pkgDir, { recursive: true });
   fs.cpSync(path.join(ROOT, 'packages', 'cli', 'dist'), path.join(pkgDir, 'dist'), { recursive: true });
   fs.copyFileSync(path.join(ROOT, 'packages', 'cli', 'package.json'), path.join(pkgDir, 'package.json'));
+  // The published tarball carries the CLI's assets (the Cabin
+  // Medium font and its license, in the package.json files list)
+  // beside dist; init copies them into every app, so the mirror
+  // copies them too.
+  fs.cpSync(path.join(ROOT, 'packages', 'cli', 'assets'), path.join(pkgDir, 'assets'), { recursive: true });
   // A real npm install hoists the CLI's declared typescript
   // dependency into the same node_modules; mirror that here.
   fs.symlinkSync(
@@ -43,7 +48,10 @@ function installCli(): { cliJs: string; work: string } {
 }
 
 function run(cliJs: string, args: string[], cwd: string) {
-  return spawnSync(process.execPath, [cliJs, ...args], { cwd, encoding: 'utf8' });
+  // RANGULAR_SKIP_ALIGN keeps init runs offline (init-time
+  // alignment, 1.2.0); the published-shape assertions below are
+  // about the files init writes, not the alignment outcome.
+  return spawnSync(process.execPath, [cliJs, ...args], { cwd, encoding: 'utf8', env: { ...process.env, RANGULAR_SKIP_ALIGN: '1' } });
 }
 
 test('published CLI: bin target is compiled output with a shebang', () => {
@@ -57,6 +65,7 @@ test('published CLI: bin target is compiled output with a shebang', () => {
 test('published CLI: the install note prints the maintainer channels', () => {
   assert.equal(cliPkg.scripts.postinstall, 'node postinstall.js', 'the CLI declares the install note');
   assert.ok(cliPkg.files.includes('postinstall.js'), 'the note script ships in the tarball');
+  assert.ok(cliPkg.files.includes('assets'), 'the font assets ship in the tarball');
   const noteRun = spawnSync(process.execPath, [path.join(ROOT, 'packages', 'cli', 'postinstall.js')], { encoding: 'utf8' });
   assert.equal(noteRun.status, 0, 'the note script runs clean');
   const lines = [
