@@ -64,32 +64,21 @@ Polish is a system, not luck: simple blocks compile to pre-polished
 
 
 ```sh
-# 0. Install Node.js 20 or newer from nodejs.org (the LTS line).
-#    It includes npm. The other half of the setup is Expo Go on
-#    your phone, free from its app store.
+# Install the CLI, once (Node 22 or higher; the full guide is INSTALLATION.md)
+npm install -g @rangular-framework/cli@latest
 
-# 1. Install the CLI, once
-npm install -g @rangular-framework/cli
-
-# 2. Create your app (a starter Hello World is inside)
+# Create your app: init installs and aligns its packages itself
 rangular init my-app --app
 
-# 3. Go into the app and install its dependencies
+# Go into the app and run it, then scan the QR code with Expo Go
 cd my-app
-npm install
-
-# 4. Compile: rangular build reads src/app.component.ts and everything
-#    it imports, and writes one React Native file, src/AppRoot.tsx
-rangular build
-
-# 5. Run it, and scan the QR code with Expo Go on your phone
 npx expo start
 ```
 
 From there, development is a short loop: edit the Angular code in
 `src/`, run `rangular build` again, and the app on your phone refreshes.
-Already have an app? Skip steps 2 and 3: `rangular build` in the app
-folder is the whole compile.
+Already have an app? `rangular build` in the app folder is the
+whole compile.
 
 The package installs two command names, `rangular` and
 `rangular-framework`. Both run the same tool. Use whichever

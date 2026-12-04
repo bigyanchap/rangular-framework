@@ -1,83 +1,111 @@
-# Installation and your first app
+# Installing Rangular
 
-The Rangular framework is installed and used the Angular way: install
-the CLI once, create an app with one command, then run it and watch
-it run. In Angular the app runs in a browser; here it runs in Expo
-Go on your phone, which plays the browser's role. The packages are
-live on npm, so the whole journey below runs on a new computer with
-nothing Rangular on it.
+This page takes you from nothing to your first Rangular app running on your phone.
+It assumes no earlier knowledge of Rangular.
 
-## The journey
+## You need
 
-### 0. Prerequisite
+- A computer, Mac or Windows.
+- A phone, iPhone or Android.
+- The phone and the computer on the same Wi-Fi network.
+- About 15 minutes.
 
-Node.js 20 or newer from nodejs.org (the LTS line), which includes
-npm. Also install Expo Go on your phone from its app store.
+## Step 1: Install Node
 
-### 1. Install the CLI
+Rangular runs on Node.
 
-```sh
-npm install -g @rangular-framework/cli
-```
+1. Open a terminal. On a Mac, open the Terminal app. On Windows, open Windows Terminal or Command Prompt.
+2. Check the Node version. Run: node -v
+3. The version must be 22 or higher. Node 24 LTS is the best choice.
+4. If Node is missing or too old, download Node 24 LTS from nodejs.org and install it.
+5. Close the terminal and open it again. This step matters after a new Node install.
+6. Check one more time. Run: node -v
+7. Check that npm came with it. Run: npm -v
+8. If npm shows no version, the Node install is not complete. Install Node again.
 
-This puts two commands on your machine, in every folder: `rangular`,
-the everyday form, and `rangular-framework`, the long form. Both run
-the same tool.
+## Step 2: Install the Rangular CLI
 
-### 2. Create the app
+Pick the one case that matches you.
 
-```sh
-rangular init my-habit-app --app
-```
+**Case A: This is your first Rangular install.**
 
-One command creates the project folder and writes the app. The
-starter inside is a small working app: a welcome page and a
-samples page with three sample pages (a todo list, a smart home
-panel and an alarm), in `src/app.component.ts` with its template
-in `src/app.component.html`, already compiled to `src/AppRoot.tsx`
-and ready to run. Creating does not install the app's
-dependencies; that is the separate step 4, stated plainly so the
-order never surprises anyone.
+1. Run: npm install -g @rangular-framework/cli@latest
+2. Go to Step 3.
 
-### 3. Go into the app
+**Case B: You installed Rangular before and you want the newest version.**
 
-```sh
-cd my-habit-app
-```
+1. Run: npm install -g @rangular-framework/cli@latest
+2. Go to Step 3.
 
-### 4. Install the app's dependencies
+**Case C: You installed Rangular before and you want a clean start.**
 
-```sh
-npm install
-```
+1. Remove the old install. Run: npm uninstall -g @rangular-framework/cli
+2. If npm says the package is not installed, that is fine. Go to the next step.
+3. Check that the removal worked. Run: npm list -g @rangular-framework/cli
+4. The list must be empty.
+5. Install fresh. Run: npm install -g @rangular-framework/cli@latest
+6. Go to Step 3.
 
-### 5. Compile
+## Step 3: Check the install
+
+1. Run: rangular --version
+2. The answer is one version number.
+3. The README of this project shows the current version near the top. Your number must match it.
+4. If the terminal says the command is not found, close the terminal and open it again. Then run the check one more time.
+
+## Step 4: Make your first app
+
+1. Go to the folder where you keep your projects. On a Mac, an example is: cd ~/Projects. On Windows, an example is: cd C:\Projects.
+2. Make the app. Run: rangular init my-first-app --app
+3. The init step creates the app, installs its packages, and aligns them. Wait until it ends. It prints the maintainer note and the steps to run when it is done.
+4. Go into the app folder. Run: cd my-first-app
+5. This step is not optional. The run command in the next step works only inside the app folder.
+
+## Step 5: Run the app on your phone
+
+1. If you do not have Expo Go on your phone, install it now. It is free in the App Store and in the Play Store. Use the latest version.
+2. Start the app. Run: npx expo start
+3. The terminal shows a QR code.
+4. Scan the QR code with Expo Go. On an iPhone, the Camera app can scan it too.
+5. Wait for the first load. The first load builds the app bundle and can take two or three minutes. This is normal.
+6. The welcome page opens on your phone. You are up and running.
+7. Tap Explore Examples to see the sample apps.
+8. To stop the app, press Ctrl and C together in the terminal.
+
+You can also open the my-first-app folder in an editor such as VS Code or Cursor to read the code. The code that describes the screens lives in the src folder.
+
+## If the phone does not load the app
+
+Expo Go can show the message "It is taking longer than it should". Work through these checks in order.
+
+1. Wait once, for a full three minutes. A first load is slow.
+2. Check that the phone and the computer are on the same Wi-Fi network. A phone on mobile data cannot reach the computer.
+3. Look at the address in the terminal, under the QR code. It must be an address on your Wi-Fi network, the address of your computer. If it shows a different network, connect the computer to the same Wi-Fi as the phone.
+4. Stop the app with Ctrl and C. Run npx expo start again. Scan the new QR code.
+5. If the app still does not load, restart Expo Go on the phone and scan again.
+
+## Making changes to your app
+
+The app you created arrives already compiled: `init` wrote
+`src/AppRoot.tsx` for you, which is why it could run straight away.
+That file is the compiled form of your source, and it is not a file
+you edit.
+
+Your source is `src/app.component.ts`, its template
+`src/app.component.html`, and everything they import. When you
+change any of them, compile again:
 
 ```sh
 rangular build
 ```
 
-The starter arrives compiled, so this first run proves the loop:
-`rangular build` reads `src/app.component.ts` and everything it imports,
-and writes one React Native file, `src/AppRoot.tsx`. From here on,
-this is the step that turns every edit into app code.
+Run it inside the app folder. `rangular build` reads
+`src/app.component.ts` and everything it imports, and writes the
+compiled result to `src/AppRoot.tsx`. Expo then refreshes the app
+on your phone with the new code.
 
-### 6. Run it
-
-```sh
-npx expo start
-```
-
-Expo prints a QR code in the terminal. Scan it with Expo Go and
-the starter app is on your phone.
-
-### 7. Make the first edit
-
-Open `src/app.component.html`, change the greeting, save, run
-`rangular build` again, and the phone refreshes. Expo alone does not
-recompile Angular source; `rangular build` is the compile step, and the
-loop is edit, build, look. That is the whole loop: write Angular,
-run native.
+Expo on its own does not recompile your source. The loop for every
+change is: edit, build, look.
 
 ## Naming a project
 
@@ -86,11 +114,9 @@ separate naming step and no prompt.
 
 1. Give a bare name, like `rangular init my-habit-app --app`, and the
    project is created in a folder of that name where you stand.
-   (Inside a checkout of the framework repo, a bare name lands in
-   the checkout's `apps/` folder instead.) Or give an explicit
-   path, like `rangular init ../my-habit-app --app`, and the project is
-   created exactly there; the last part of the path becomes the
-   name.
+   Or give an explicit path, like `rangular init ../my-habit-app --app`,
+   and the project is created exactly there; the last part of the
+   path becomes the name.
 2. A bare name may use letters, digits, dot, underscore and hyphen.
    No spaces, no slashes, and `.` or `..` are refused. Breaking the
    rule stops with an error (`CLI_INIT_UNSAFE`) that shows the fix.
@@ -117,11 +143,12 @@ separate naming step and no prompt.
    in `app.json` to match. Nothing in the generated code carries
    the project name, so no recompile is needed for a rename.
 
-## The clone route
+## Working from a clone (for framework development)
 
-The npm route above is the way the framework is meant to be used.
-Working from a clone of this repo is for developing the framework
-itself, and the steps map one to one:
+If you only want to build apps with Rangular, you do not need this
+section: the npm route above is the way the framework is meant to
+be used. Working from a clone of this repo is for developing the
+framework itself, and the steps map one to one:
 
 ```sh
 git clone https://github.com/bigyanchap/rangular-framework.git
@@ -130,41 +157,42 @@ npm install
 npm test
 node dist/packages/cli/src/cli.js init my-app --app
 cd apps/my-app
-npm install
 npx expo start
 ```
 
-The clone form differs only in the command prefix and the landing
-folder: a bare name lands in the checkout's `apps/` folder, and the
-app depends on the framework packages by `file:` paths into the
-checkout instead of by version ranges from npm. Components are
-recompiled with `rangular build` in the app folder either way, as the
-created app's own README spells out.
+`npm test` builds the CLI into `dist/`, which is why the init
+command above runs from there. Two things differ from the npm
+route. A bare name lands in the checkout's `apps/` folder instead
+of where you stand. And the app depends on the framework packages
+by `file:` paths into the checkout instead of by version ranges
+from npm, so the app always runs your local framework code. As on
+the npm route, `init` installs the app's packages itself, and
+components are recompiled with `rangular build` in the app folder
+either way.
 
-## What the created app carries
+## What your app contains
 
 The create command writes the app's whole dependency set into its
 `package.json`; there is nothing else to install by hand.
 Dependencies: `@rangular-framework/ui` and
 `@rangular-framework/runtime` (version ranges from npm, or `file:`
-paths in the clone route), `expo ~58.0.0`, `react 19.3.0`,
+paths on the clone route), `expo ~58.1.1`, `react 19.3.0`,
 `react-native 0.88.1`, `react-native-svg 15.16.0`,
-`react-native-safe-area-context ~5.6.0`,
+`react-native-safe-area-context ~5.11.1`,
 `expo-image-picker ~58.0.10`, `expo-document-picker ~58.0.5`,
-`expo-haptics ~58.0.8` and `rxjs ^7.8.2`. Dev dependencies:
-`@babel/core`, `babel-preset-expo ~58.0.0` and
-`typescript ~5.9.2`. Both picker packages are required, not
-extras: the file picker in `@rangular-framework/ui` names them in
-`require` calls, and Metro resolves every such call when an app
-bundles, so an app missing either one does not bundle at all. An
-app assembled by hand around a copied `@rangular-framework/ui`
-must add `react-native-svg` and both pickers itself, for the same
-reason.
+`expo-haptics ~58.0.8`, `expo-font ~58.0.12`,
+`@react-native-masked-view/masked-view 0.3.2`,
+`@react-native-async-storage/async-storage 2.2.0` and
+`rxjs ^7.8.2`. Dev dependencies: `@babel/core ^7.25.2`,
+`@types/react ~19.3.0`, `babel-preset-expo ~58.0.0` and
+`typescript ~6.0.3`.
 
-The written `package.json` also carries an `overrides` block
-pinning `@expo/cli` and `@expo/metro-config`. Expo's 58.0.x patch
-family currently resolves fresh to a pair that cannot run
-together, and the pins hold the combination the tutorial app runs
-on, proven by a fresh scaffold, install and bundle. Leave the
-block in place; it comes out when a later Expo patch family
-resolves consistently again.
+Both picker packages are required, not extras: the file picker in
+`@rangular-framework/ui` names them in `require` calls, and Metro
+resolves every such call when an app bundles, so an app missing
+either one does not bundle at all. The same holds for
+`react-native-svg` and `@react-native-masked-view/masked-view`,
+which the UI package's components draw with directly. An app
+assembled by hand around a copied `@rangular-framework/ui` must
+add `react-native-svg`, the masked view package and both pickers
+itself, for the same reason.
