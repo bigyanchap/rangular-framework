@@ -73,6 +73,11 @@ rangular init my-first-app --app
 # Go into the app and run it, then scan the QR code with Expo Go
 cd my-first-app
 npx expo start
+
+If that's blocked by firewalls in your computer,
+try running using:
+
+npx expo start --tunnel
 ```
 
 From there, development is a short loop: edit the Angular code in

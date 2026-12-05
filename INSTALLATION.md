@@ -69,9 +69,11 @@ Pick the one case that matches you.
 3. The terminal shows a QR code.
 4. Scan the QR code with Expo Go. On an iPhone, the Camera app can scan it too.
 5. Wait for the first load. The first load builds the app bundle and can take two or three minutes. This is normal.
-6. The welcome page opens on your phone. You are up and running.
-7. Tap Explore Examples to see the sample apps.
-8. To stop the app, press Ctrl and C together in the terminal.
+6. If the building of app in expo go fails, it could be because of the firewall in your computer. Press Ctrl and C to stop and then, try running it using:
+npx expo start --tunnel
+7. If succeeded, the welcome page opens on your phone. You are up and running.
+8. Tap Explore Examples to see the sample apps.
+9. To stop the app, press Ctrl and C together in the terminal.
 
 You can also open the my-first-app folder in an editor such as VS Code or Cursor to read the code. The code that describes the screens lives in the src folder.
 
