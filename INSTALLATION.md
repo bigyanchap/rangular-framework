@@ -258,12 +258,30 @@ it is already done.
 4. Rebuild. Run: rangular build
 5. Check. Run: rangular verify
 
-## What can go wrong
+## Troubleshooting issues and fixes
 
 A brand new computer rarely has problems. They appear on
 a computer that already has a working life with Node, where
 earlier projects have left their own installs, tools, and
-settings behind. The common ones are below.
+settings behind. The common ones are below, starting with one
+that lives in the Wi-Fi and has nothing to do with the computer
+at all.
+
+**The phone and the computer are on different Wi-Fi
+broadcasts.** One router often broadcasts two networks, one at
+2.4 GHz and one at 5 GHz, with names that differ only at the
+end, such as home_2.4 and home_5. Expo loads the app over the
+local network, so the laptop and the phone must be on the same
+broadcast. On different broadcasts, both devices show a good
+connection, yet the phone cannot reach the computer and the
+app never loads. Check the Wi-Fi name on both devices and put
+them on the same one. One broadcast can also keep its own
+devices apart, the way a guest network does. If both devices
+are already on the same broadcast and the app still does not
+load, move both to the other broadcast and try again. When the
+network cannot be changed, the tunnel in Step 5 goes around
+the local network and loads the app through the internet
+instead.
 
 **The wrong Node version runs.** If node -v shows an unexpected
 version, your computer may carry several Node.js installs, added
