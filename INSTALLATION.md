@@ -196,3 +196,61 @@ which the UI package's components draw with directly. An app
 assembled by hand around a copied `@rangular-framework/ui` must
 add `react-native-svg`, the masked view package and both pickers
 itself, for the same reason.
+
+## Updating Rangular
+
+When a new Rangular version comes out, update the CLI first,
+then update your app. Do the parts in order. Skip a step if
+it is already done.
+
+### Update the CLI
+
+1. Run: npm install -g @rangular-framework/cli@latest
+2. Check the version. Run: rangular --version
+3. The answer must show the new version number. The README
+   of this project shows the current version near the top.
+   Your number must match it.
+4. If you use npx instead of a global install, write
+   npx @rangular-framework/cli@latest in place of the word
+   rangular in every step below.
+
+### Update the app
+
+1. Save your work first. Commit the app to git.
+2. Open the app folder in a terminal.
+3. Update the framework packages. Run:
+   npm update @rangular-framework/ui @rangular-framework/runtime
+4. The version ranges in package.json start with ^. The ^
+   range allows every new 1.x version. You do not edit
+   package.json by hand.
+5. If step 3 does not move the version, run:
+   npm install @rangular-framework/ui@latest @rangular-framework/runtime@latest
+6. If your app was created before 1.2.0, add the packages
+   that version made required. Run:
+   npx expo install @react-native-masked-view/masked-view expo-font
+7. The masked view package is required. The 1.2.0 interface
+   imports it directly. Without it, the app does not bundle.
+   Apps created with 1.2.0 or later already have both
+   packages, so skip this step for them.
+8. Align the app with Expo. Run: npx expo install --fix
+
+### Rebuild and check
+
+1. Rebuild the app with the new compiler. Run: rangular build
+2. The command compiles src/app.component.ts into
+   src/AppRoot.tsx. Do not edit AppRoot.tsx by hand.
+3. Check the app. Run: rangular verify
+4. Verify must pass. It must show no errors and no warnings.
+5. Run the app. Run: npx expo start
+6. Open the app on the phone. Check the main screens.
+
+### New starter pieces
+
+1. An update moves the framework packages only. New starter
+   pieces do not flow into an old app. The 1.2.0 welcome page
+   and the Cabin font are starter pieces.
+2. To adopt a new starter piece, create a fresh app with the
+   new CLI in a scratch folder.
+3. Copy the piece from the fresh app into your app.
+4. Rebuild. Run: rangular build
+5. Check. Run: rangular verify
