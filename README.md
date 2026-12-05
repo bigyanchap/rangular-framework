@@ -11,7 +11,7 @@ AI-driven software factories with rigorous verification at every
 step.** **Structured like Angular. Compiled light like React
 Native.**
 
-**Current version: 1.2.2** (the four packages on npm under
+**Current version: 1.2.3** (the four packages on npm under
 @rangular-framework: cli, compiler, runtime, ui).
 
 **What you can count on**
