@@ -57,9 +57,10 @@ Pick the one case that matches you.
 
 1. Go to the folder where you keep your projects. On a Mac, an example is: cd ~/Projects. On Windows, an example is: cd C:\Projects.
 2. Make the app. Run: rangular init my-first-app --app
-3. The init step creates the app, installs its packages, and aligns them. Wait until it ends. It prints the maintainer note and the steps to run when it is done.
-4. Go into the app folder. Run: cd my-first-app
-5. This step is not optional. The run command in the next step works only inside the app folder.
+3. Run: npm install
+4. The init step creates the app, installs its packages, and aligns them. Wait until it ends. It prints the maintainer note and the steps to run when it is done.
+5. Go into the app folder. Run: cd my-first-app
+6. This step is not optional. The run command in the next step works only inside the app folder.
 
 ## Step 5: Run the app on your phone
 
