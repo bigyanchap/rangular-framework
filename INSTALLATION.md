@@ -254,3 +254,54 @@ it is already done.
 3. Copy the piece from the fresh app into your app.
 4. Rebuild. Run: rangular build
 5. Check. Run: rangular verify
+
+## What can go wrong
+
+A brand new computer rarely has problems. They appear on
+a computer that already has a working life with Node, where
+earlier projects have left their own installs, tools, and
+settings behind. The common ones are below.
+
+**The wrong Node version runs.** If node -v shows an unexpected
+version, your computer may carry several Node.js installs, added
+one project at a time, and the version managers those projects
+brought with them. A per-folder version file, such as .nvmrc,
+can also make the version change from one folder to the next.
+Windows uses the first matching node.exe on PATH; check
+with where.exe node. On macOS, use which -a node. If the first
+path points to the wrong install, select the version you want with
+your version manager, remove stale Node paths, then close and
+reopen your terminal (and editor) before checking again with
+node -v and node -p "process.execPath". Keep the old version until
+the new one works.
+
+**You are not on the latest version.** The README of this project
+shows the current version near the top. The command
+rangular --version shows the version installed on your computer.
+If the two differ, your computer is running an older install. The
+Updating Rangular section above gives the update steps.
+
+**Version conflicts on your own laptop.** An earlier try can
+leave a global Rangular install behind, and other projects leave
+their own global tools and Node versions. More than one Rangular
+can exist on one computer: a global npm install, copies fetched
+by npx, and apps that carry their own framework packages in their
+folders. Each app uses the packages in its own folder, so an
+updated CLI does not change an existing app, and an old app does
+not change the CLI. When a command behaves like an older version,
+check which install the terminal resolves, as the Node item above
+describes, and check the version written in the app folder's
+package.json.
+
+**Environment variables and PATH.** PATH decides which node, npm,
+and rangular the terminal runs. Its entries are left behind by
+old installers and by versions that were later uninstalled, and
+two version managers can compete for the same shell, since each
+one works by adjusting PATH. A change to PATH or to a version
+manager takes effect in a new terminal, and an editor keeps the
+environment it started with, so restart the editor too. If
+rangular is not recognized after a successful install, the
+terminal is usually older than the install: close it and open a
+new one. If the command is still missing, check the global install
+with npm list -g @rangular-framework/cli, or run the CLI without a
+global install as npx @rangular-framework/cli@latest.
