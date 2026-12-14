@@ -233,7 +233,7 @@ Done means: a clean branch list that any contributor can act on in one pass.
 
 ## Playbook 12: Authoring a Skill
 
-For a new agent skill, a recipe card, or a change to the AI layer in `docs/AI_GUIDE.md`, `AGENTS.md`, or `llms.txt`.
+For a new agent skill, a recipe card, or a change to the AI layer in `docs/AI_GUIDE.md`, `docs/ai-guide/`, `AGENTS.md`, or `llms.txt`.
 
 1. Keep only prose that changes a decision. When in doubt, delete.
 2. Validate the result: names, descriptions, referenced files, and links all check out. Add a test case if the skill is structural.

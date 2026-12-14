@@ -8,8 +8,9 @@ hand (it uses the TypeScript compiler API).
 
 **Before writing any Rangular source, read the delta tables in
 [docs/AI_GUIDE.md](docs/AI_GUIDE.md)**, Rangular looks like Angular
-but is a subset of it, and it is not React. The machine-readable list of
-everything you may use is [catalog.md](catalog.md) / `catalog.json`.
+but is a subset of it, and it is not React. The list of everything you may
+use is [catalog.md](catalog.md): read that file. `catalog.json` is the same
+catalog for tools, not for agents.
 
 **Work in this repo follows [docs/PLAYBOOK.md](docs/PLAYBOOK.md).**
 Name the playbook (Feature, Bug Fix, Refactoring, and so on) before you
@@ -22,222 +23,57 @@ the playbook.
 
 | Path | What lives there |
 |---|---|
-| `packages/compiler/src/` | The compiler: template parser (`template/`), `@Component` extractor (`class/`), CSS subset (`style/`), RN code generator (`codegen/`), HTML preview renderer (`preview/`), catalog generator (`catalog.ts`), pipeline (`compile.ts`) |
-| `packages/cli/src/cli.ts` | The `rangular` CLI: `build` (with `--json`, `--source-map`), `ast`, `preview`, `catalog`, `watch`, `init` (with `--app` for the Expo scaffold), `doctor` (the polish linter lives in `packages/compiler/src/doctor.ts`), `verify` (the one gate: strict build, doctor, the app's tests, a render check) and `fix` (the mechanical fixes live in `packages/compiler/src/fix.ts`) |
-| `packages/runtime/src/index.ts` | Pure TypeScript helpers for generated apps: `EventEmitter`, `signal()`, `Container`, `ReactiveService` (the base class generated services extend), `HttpClient` (a small Observable-like wrapper over fetch), `pipe()`, the forms classes (`Validators`, `validateValue`, `FormControl`, `FormGroup`, `FormArray`, `FormBuilder`), the routing classes (`matchRoute`, `RgNavigator`, `Router`, `ActivatedRoute`), and the snackbar service (`SnackBar`, `SnackBarRef`). |
-| `packages/ui/src/tokens.ts` | Rangular Material design tokens (pure TS, part of the build) |
-| `packages/ui/src/icons.ts` | The curated icon set (Stage 7): name to SVG path data (24 by 24 viewBox), the size scale and the default size; the single source the compiler validates against, the catalog generates from, and both renderers draw |
-| `packages/ui/src/datetime.ts` | Date and time helpers for the picker (Stage 10): ISO parsing and composition, leap correct month lengths, wheel specifications and display formatting; pure TS, part of the build, mirrored by the preview page runtime and parity-tested against it |
-| `packages/ui/src/primitives.tsx` | React Native primitives (`RgScreen`, `RgAppbar`, `RgCard`, `RgButton`, `RgText`, `RgList`, `RgRow`, `RgFab`, `RgSwitch`, `RgCheckbox`, `RgSwitcher`, `RgOption`, `RgRadioGroup`, `RgRadio`, `RgIcon`, `RgInput`, `RgOutlet`, `RgSheet`, `RgDialog`, `RgActions`, `RgSnackbar`, `RgDateTimePicker`, `RgTabs`, `RgTab`, `RgAccordion`, `RgPanel`, `RgTable`, `RgColumn`, `RgSlider`, `RgProgressBar`, `RgSpinner`, `RgChips`, `RgChip`, `RgMenu`, `RgMenuItem`, `RgDrawer`, `RgSelect`, `RgStepper`, `RgStep`, `RgGridList`, `RgGridTile`, `RgTree`, `RgTreeNode`, `RgDivider`, `RgBottomNav`, `RgNavItem`, `RgSkeleton`, `RgRowAction`, `RgRating`, `RgOtp`, `RgFilePicker`, `RgColorPicker`, `RgEditor`, `RgCarousel`, `RgTimeline`, `RgTimelineItem`, `RgCalendar`, `RgAvatar`, `RgAvatarGroup`, `RgEmptyState`, `RgChart`, `RgImage`, `RgLightbox`, `RgBreadcrumbs`, `RgCrumb`, `RgCode`) plus the theme context (`RgThemeProvider`, `useRgTheme`); all colours come from the active theme. This is shipped source for generated apps, deliberately excluded from this repo's `tsc` build. |
-| `packages/ui/src/mask.ts`, `packages/ui/src/chart.ts`, `packages/ui/src/palette.ts` | Stage 15 pure helpers: the input mask engine (pattern language 9/A/star, the masked string is the value), the chart geometry engine (bar/line/pie shape models shared by the app and both preview renderers), and the fixed data colour palette (charts and the colour picker; data colours, not theme tokens). The preview page runtime mirrors mask and chart; parity tests pin the mirrors |
-| `packages/compiler/src/class/parseRoutes.ts` | The Stage 9 routes file reader: finds the exported `Routes` array literal and turns each entry into a route definition, with `GEN_ROUTE_UNSUPPORTED` for guards, resolvers, lazy loading and child routes |
-| `packages/compiler/src/template/pipes.ts` | The Stage 12 canonical built-in pipe implementations (date, number, percent, currency, slice, keyvalue, async snapshot), shared by the template evaluator; the runtime `pipe()` and the preview page mirror them and are parity-tested against this file |
-| `packages/compiler/src/class/parseDirective.ts` | The Stage 12 attribute directive extractor: reads a `@Directive` class's `ngOnInit` or setter body and extracts the supported `this.el.nativeElement.style.<prop> = <expr>` assignments, or reports why the body is outside the subset (`DIR_UNSUPPORTED`) |
-| `examples/hello/`, `examples/counter/`, `examples/inbox/`, `examples/profile/`, `examples/favourite/`, `examples/shared-inbox/`, `examples/showcase/`, `examples/day-plan-row/`, `examples/settings/`, `examples/icons/`, `examples/signup-form/`, `examples/profile-form/`, `examples/mini-mail/`, `examples/reminder/`, `examples/mailbox-pro/`, `examples/pipes-demo/`, `examples/directives-demo/`, `examples/projection-demo/`, `examples/app-shell/`, `examples/explorer/`, `examples/feed/`, `examples/forms-plus/`, `examples/insights/`, `examples/code-block/`, `examples/sqlite-notes/`, `examples/team-form/`, `examples/builder-form/` | Tiny single-capability examples, each with a recipe-card `README.md`, golden generated `.tsx`, `preview.html` and a `styles.snapshot.json` style golden (profile is the proof-test example, written from these docs alone; favourite = child components, shared-inbox = services, dependency injection and lifecycle, showcase = tokens, theming and snapping, day-plan-row = one real day-plan row taken from a real app screen, settings = controls: switch, checkbox, switcher, radio group, icons = the icon set: the full set with labels, sizes and colour roles, signup-form = template-driven forms: ngModel, validators, refs, submit, profile-form = reactive forms: FormGroup, formControlName, mini-mail = routing: shell, outlet, routes file, routerLink, ActivatedRoute params, reminder = pickers and overlays: iOS wheel datetime picker, bottom sheet, dialog, SnackBar with Undo, mailbox-pro = data display: tabs, accordion and panels, table, autocomplete, slider, progress bar and spinner, chips, badges, pipes-demo = pipes: built-ins tour plus a custom @Pipe, directives-demo = attribute directives: the highlight directive, static and bound, projection-demo = content projection: a panel child with an ng-content slot, app-shell = frame pieces: drawer, menu, stepper, divider, explorer = data pieces: select, tree, grid list, sortable paged table, tooltip, feed = pull to refresh, infinite scroll, skeleton, swipe row actions, bottom navigation, forms-plus = input mask, rating, OTP, carousel, file picker, insights = breadcrumbs, avatar group, charts, calendar, timeline, image and lightbox, editor, colour picker, masonry, empty state, code-block = the code block, a dark editor surface with a monospace face, sqlite-notes = the supported database pattern: one root service owns expo-sqlite, screens bind to its fields, team-form = FormArray dynamic rows inside a FormGroup, builder-form = FormBuilder-built form trees with tuples and a nested array, verified = the verification gate example: a settings page that passes rangular verify clean, its recipe card teaches TPL_HANDLER, GEN_UNKNOWN_PROP, GEN_FIELD_REREAD, the runtime prevention codes (GEN_TIMER_STALE, GEN_DEEP_MUTATION, GEN_LIST_CONTRACT_CLASH, GEN_LIST_DUPLICATE, GEN_NAV_UNDECLARED, GEN_ROUTER_NO_OUTLET) and strict mode). |
-| `tests/` | `node:test` suites covering the parser, expressions, codegen, methods, runtime, tokens, and the catalog and AI layer, plus suites for child components, services and HttpClient, token completeness, the primitives hex guard, CSS snapping, per-file diagnostics, source maps, watch mode, init, doctor, style snapshot goldens and preview parity, the controls and their nesting, the icon set, forms and their diagnostics, routing, the SnackBar and the date and time helpers, pickers and overlays, data display, built-in and custom pipes, attribute directives, content projection, the Expo app scaffold, stack sections and app bar furniture, the frame and data pieces (menu, drawer, select, stepper, grid list, tree, divider, tooltip, table sorting and pagination), and the beyond Angular pieces (bottom navigation, refresh and end-reached events, skeleton, swipe row actions, file picker, input mask, rating, OTP, carousel, timeline, calendar, avatars, empty state, charts, editor, image and lightbox, colour picker, breadcrumbs, masonry mode). Preview behaviour is tested through a DOM shim. |
-| `docs/` | `PINPOINT_MAP.md` (design map), `LEARNING_LIST.md` (the list of 77 Angular topics the framework set out to cover), `BLOCK_DIAGRAM.md` (architecture), `UI_POLISH.md` (polish system), `AI_GUIDE.md` (AI-facing layer + delta tables), `THIRD_PARTY.md` (using third-party libraries that are not built in: template tags, wrapper components, services), `FAQs.md` (the public questions and answers), `VERIFICATION.md` (the verification contract), `BENCHMARK.md` (the two-toolchain comparison), `VIBE_CODING.md` (the loop for a person directing an AI), `FOR_TEAMS.md` (the adoption brief for companies), `BY_DESIGN.md` (what the framework does not do, by design, and what to do instead), `ROADMAP.md` (the plan for framework stages 6 to 12), `PLAYBOOK.md` (how work gets done: the named playbooks, the tutorial app as integration test, phone mode verification), `PUBLISHING.md` (the npm release runbook). |
-| `catalog.json`, `catalog.md` | GENERATED from the code by `rangular catalog`, never hand-edit |
+| `packages/compiler/src/` | Compiler: template parser (`template/`), `@Component` extractor (`class/`), CSS subset (`style/`), code generator (`codegen/`), preview renderer (`preview/`), catalog (`catalog.ts`), pipeline (`compile.ts`), doctor (`doctor.ts`), fixes (`fix.ts`). Key files: `class/parseRoutes.ts` (routes reader), `template/pipes.ts` (canonical built-in pipes; runtime and preview mirror them, parity-tested), `class/parseDirective.ts` (directive extractor) |
+| `packages/cli/src/cli.ts` | The `rangular` CLI: `build`, `ast`, `preview`, `catalog`, `watch`, `init` (`--app` for the Expo scaffold), `doctor`, `verify`, `fix` |
+| `packages/runtime/src/index.ts` | Helpers for generated apps: `EventEmitter`, `signal()`, DI, `HttpClient`, `pipe()`, forms, routing, snackbar |
+| `packages/ui/src/primitives.tsx` | RN primitives (list in `catalog.md`) plus theme context. Shipped source, excluded from this repo's `tsc` build; colours from the active theme |
+| `packages/ui/src/` (`tokens.ts`, `icons.ts`, `datetime.ts`, `mask.ts`, `chart.ts`, `palette.ts`) | Pure TypeScript helpers in the build: tokens, icon set (single source for compiler, catalog, both renderers), picker date/time, input mask, chart geometry, data palette. Preview mirrors datetime, mask, chart; parity tests pin them |
+| `examples/<name>/` | Tiny single-capability examples: recipe card, golden `.tsx`, `preview.html`, style snapshot. `profile/` is the proof test; `verified/` teaches the gate |
+| `tests/` | `node:test` suites for every area above; preview tested through a DOM shim |
+| `docs/` | Design and process docs; see the where-to-read map below |
+| `catalog.json`, `catalog.md` | GENERATED by `rangular catalog`, never hand-edit |
 | `llms.txt` | AI-readable index of the whole repo |
-| `GUARDRAILS_FOR_VIBECODING.md` | Every guardrail in one place: the compile-time codes and the runtime preventions, with the trap and the fix for each; the first read for an AI agent starting work |
-| `RANGULAR_SYSTEM_DESIGN.md` | The system design record, written for framework engineers: the transpiler pipeline, the render model, the three reactivity models, the screen and scroll architecture, the preview parity system, verification as a subsystem, and the decisions, trade-offs and known limits |
+| `GUARDRAILS_FOR_VIBECODING.md` | Every guardrail: compile-time codes and runtime preventions, trap and fix for each |
+| `RANGULAR_SYSTEM_DESIGN.md` | System design record: pipeline, render model, reactivity, parity, verification, limits |
 
 ## Commands
 
 ```sh
 npm install
 npm test            # tsc build, then node --test over dist/tests/*.test.js
-
-# Compile one component (Angular -> React Native TSX)
-node dist/packages/cli/src/cli.js build examples/counter/counter.component.ts --out examples/counter/counter.component.tsx
-
-# Same, machine-readable: one JSON object on stdout ({ ok, outFile?, diagnostics[] })
-node dist/packages/cli/src/cli.js build examples/counter/counter.component.ts --out /tmp/counter.tsx --json
-
-# Print a template AST
-node dist/packages/cli/src/cli.js ast examples/hello/hello.component.html
-
-# Render the interactive dev preview
-node dist/packages/cli/src/cli.js preview examples/counter/counter.component.ts --out examples/counter/preview.html
-
-# Regenerate the catalog after changing tags, primitives, tokens or diagnostics
-node dist/packages/cli/src/cli.js catalog --out .
-
-# Compile with a block level source map (writes <out>.map + the sourceMappingURL comment)
-node dist/packages/cli/src/cli.js build examples/counter/counter.component.ts --out /tmp/counter.tsx --source-map
-
-# Recompile on every save (component, template and imports; Ctrl+C stops)
-node dist/packages/cli/src/cli.js watch examples/counter/counter.component.ts --out /tmp/counter.tsx
-
-# Scaffold a starter project (refuses a non-empty directory)
-node dist/packages/cli/src/cli.js init my-app
-
-# Polish linter: hex colours, off-scale values, loose text, tap targets
-node dist/packages/cli/src/cli.js doctor examples/showcase/showcase.component.ts
-
-# The one gate: strict build, doctor, the app's tests, a render check
-node dist/packages/cli/src/cli.js verify
-
-# Apply the mechanical fixes (snapped values, dead styles, near-match prop renames)
-node dist/packages/cli/src/cli.js fix
+node dist/packages/cli/src/cli.js build <component.ts> --out <file.tsx> --json
+node dist/packages/cli/src/cli.js preview <component.ts> --out preview.html
+node dist/packages/cli/src/cli.js catalog --out .   # after tag, primitive, token or code changes
+node dist/packages/cli/src/cli.js init my-app       # starter; add --app for a real Expo app
+node dist/packages/cli/src/cli.js doctor <component.ts>
+node dist/packages/cli/src/cli.js verify            # one gate: strict build, doctor, tests, render check
+node dist/packages/cli/src/cli.js fix               # mechanical fixes
 ```
 
-## Forms (Stage 8), the short version
+`ast`, `watch` and `build --source-map` also exist; see the tooling guide.
 
-- `<input>` is the one text entry block (`RgInput`). `[(ngModel)]`
-  works on `<input>` only and binds a plain field; anywhere else it
-  is a `GEN_NGMODEL_TARGET` error. Validators are attributes
-  (`required`, `minlength`, `maxlength`, `email`, `pattern`);
-  `type="email"` does not validate, the `email` attribute does.
-- `#name="ngModel"` refs expose `valid` / `invalid` / `touched` /
-  `errors` to template expressions only. `<form (submit)>` plus a
-  `<button type="submit">` is the whole form element; there is no
-  NgForm. Full detail in the Forms section of docs/AI_GUIDE.md.
-- Reactive forms: a field initialised with `new FormGroup(...)`,
-  `new FormControl(...)` or `new FormArray(...)` (imported from
-  `@angular/forms` in source), or built by an injected `FormBuilder`
-  (`this.fb.group(...)`, the builder is a built-in token like
-  `HttpClient`), is a stable ref-held instance of the runtime
-  classes, bound with `[formGroup]` and `formControlName`. Do not
-  assign such a field in a method. `[formControlName]` (binding
-  form) works only as a row index inside a `formArrayName`
-  container; anywhere else it warns.
+## Where to read
 
-## Routing (Stage 9), the short version
+Read the guide core first, then only the topic file your question needs:
 
-- **One discovery rule.** The routes file is `app.routes.ts` next to
-  the root component, or the file named by the CLI `--routes` flag
-  (build, preview, watch, doctor). It is read whenever it exists;
-  using an outlet, a routerLink or a Router/ActivatedRoute injection
-  without one is a `GEN_ROUTES_MISSING` error.
-- The mirrored Angular form is the modern standalone one:
-  `export const routes: Routes = [...]`, the array `provideRouter`
-  consumes. There is no `RouterModule.forRoot` form, because there
-  are no NgModules. Route components are ordinary components the
-  routes file imports; the root component hosts the one
-  `<router-outlet>` (the `RgOutlet` primitive).
-- `routerLink` (string or `[routerLink]` array form) belongs on
-  tappable blocks (`button`, `row`, `fab`), never on component tags.
-  `ActivatedRoute` and `Router` are built-in injections like
-  `HttpClient`. Same-component parameter changes remount in v1.
-  Guards, resolvers, lazy loading, child routes and
-  `routerLinkActive` are not supported; full detail in the Routing
-  section of docs/AI_GUIDE.md.
-
-## Pickers and overlays (Stage 10), the short version
-
-- **The picker is the iOS wheel picker on both platforms.** This is a fixed product rule set by the project maintainer: `<datetime-picker>` opens a bottom sheet with wheels, never a calendar grid and never an Android style dialog. Modes are `date`, `time` and `datetime` (the default);
-  Done emits the ISO string through `(change)`, Cancel discards.
-  Unknown modes are `GEN_PICKER_MODE`; a `minuteInterval` other
-  than 1 or 5 warns `GEN_PICKER_INTERVAL` and snaps.
-- **MatBottomSheet and MatDialog are declarative here.** Write
-  `<sheet [open]="x" (close)="closeSheet()">` and
-  `<dialog [open]="x" (close)="closeDialog()" title="...">`;
-  children render inside the panel, dialog buttons usually sit in
-  an `<actions>` row, and a backdrop tap emits `(close)`. No
-  `[open]` means statically open plus a `GEN_OVERLAY_OPEN` warning.
-- **Event bindings never hold assignments.** `(close)="x = false"`
-  is not supported anywhere: the expression grammar has no
-  assignment operator. Codegen warns `GEN_EVENT_ASSIGNMENT` and
-  drops the binding. Call a method and assign inside it.
-- **SnackBar is a component built-in.** Inject `SnackBar` in a
-  component and call `open(message, actionLabel?, durationMs?)`
-  (default 4000). The statement form is the supported action
-  subscription: `const ref = this.snack.open('Deleted', 'Undo');`
-  then `ref.onAction(() => { ... });`. A service injecting
-  `SnackBar` gets `DI_UNKNOWN_TOKEN`. Full detail in the Pickers
-  and overlays section of docs/AI_GUIDE.md.
-
-## Data display (Stage 11), the short version
-
-- **Tabs own content, the switcher does not.** `<tabs [index]
-  (change)>` with `<tab label="...">` children follows the Stage 6
-  controls contract; each tab's children render only while it is
-  selected. Reach for `<switcher>` when the swap is yours to write
-  with `*ngIf`. Misplaced declarations warn `GEN_CONTROL_NESTING`.
-- **Panels are self-managed; `[expanded]` is a seed.** Tap toggles,
-  `(toggle)` emits the next boolean. `<accordion>` around direct
-  panels is single-open (the first seeded open panel starts open);
-  the coordination is injected by the group primitive, templates
-  stay plain panels.
-- **Table columns are names, not templates.** `<table [data]>` with
-  `<column name="count" header="Messages">`; `name` matches
-  matColumnDef and React reserves `key` (accepted as an alias).
-  Missing name is `GEN_TABLE_COLUMN`. Empty data shows nothing
-  unless the table carries `emptyText`. No sorting or pagination.
-- **Autocomplete is `[options]` plus `(optionSelected)` on
-  `<input>`.** String options only, filtered by case-insensitive
-  substring while focused; a pick writes back through ngModel and
-  emits the chosen string. No object options, no `displayWith`.
-- **Slider, progress, spinner.** Slider snaps to `step` and clamps
-  to `min`/`max`, emitting on release and on tap; static
-  `min >= max` errors `GEN_SLIDER_RANGE`, `step <= 0` warns and
-  uses 1. Progress values clamp (`GEN_PROGRESS_RANGE` when
-  statically out of range); `mode="indeterminate"` is a static 40
-  percent bar in the preview. The spinner draws one shared SVG arc
-  and its `size` rides the icon scale (`GEN_SPINNER_SIZE`).
-- **Chips and badge.** `<chip icon removable (remove)>` in a
-  `<chips>` row; remove a chip with a filter assignment in a
-  method (`this.filters = this.filters.filter(...)` compiles),
-  add with a spread or concat assignment
-  (`this.filters = [...this.filters, name]`). List state changes
-  by assignment in general: `push`, `pop` and `shift` written as
-  plain statements on a field translate to setter calls, the
-  other array mutation methods warn `METHOD_UNSUPPORTED`.
-  `badge` is an attribute on `<button>`, `<row>` and `<icon>`
-  only; 0 or empty renders nothing, above 99 renders `99+`, other
-  hosts warn `GEN_BADGE_HOST`. Full detail in the Data display
-  section of docs/AI_GUIDE.md.
-
-## Pipes, directives, projection and the app scaffold (Stage 12), the short version
-
-- **Pipes are three-way identical.** Built-ins live canonically in
-  `packages/compiler/src/template/pipes.ts`; the runtime `pipe()` and
-  the preview page mirror them, and a parity test runs one table
-  through all three. Change one, change all three, or the test fails.
-  A custom `@Pipe` class resolves through imports like a child or a
-  service; an unregistered name is a `PIPE_UNKNOWN` error. The
-  `async` pipe in generated code is a state slot plus an effect per
-  distinct streamed expression (captured at mount).
-- **Directives are compile time only.** The subset is `@Input`
-  fields, an injected `ElementRef`, and `ngOnInit` or setter bodies
-  of `this.el.nativeElement.style.<prop> = <expr>` assignments,
-  extracted by `class/parseDirective.ts` and folded into the host's
-  style. Anything else warns `DIR_UNSUPPORTED`. There is no runtime
-  directive object; do not invent one.
-- **Projection is one default slot.** `<ng-content>` compiles to the
-  React `children` prop; projected content keeps the parent's scope.
-  A `select` attribute warns `PROJECTION_SELECT_UNSUPPORTED`.
-- **`init --app` scaffolds a real Expo app**: bare names land in
-  `<repoRoot>/apps/`, explicit paths are used as given, `file:` deps
-  are computed relative to the checkout's packages, the starter is
-  compiled into `src/AppRoot.tsx` during init, and the docs state
-  plainly that no device run was verified. Plain `init` is unchanged.
-
-## Beyond Angular (Stage 15), the short version
-
-- **The declaration pattern holds.** `nav-item` in `bottom-nav`,
-  `row-action` in `row`, `timeline-item` in `timeline`, `avatar`
-  in `avatar-group`, `crumb` in `breadcrumbs`; declarations render
-  nothing alone and misuse warns `GEN_CONTROL_NESTING`. Every new
-  control sits in the codegen control list, so its `(change)`
-  handler receives `$event`.
-- **Scrollers take events.** `[refreshing]`, `(refresh)` and
-  `(endReached)` live on `RgScreen` and `RgList`; the screen pins
-  a direct `RgBottomNav` child under its ScrollView.
-- **Engines are shared and mirrored.** Mask and chart geometry
-  live in `packages/ui/src/mask.ts` and `chart.ts`; the preview
-  page runtime mirrors them in plain JS and parity tests pin the
-  mirrors. Data colours live in `palette.ts`, never in
-  `primitives.tsx` (the hex guard).
-- **The picker needs both Expo modules installed.** `RgFilePicker`
-  requires expo-image-picker and expo-document-picker inside its
-  tap handler, so the native call happens at tap time, but Metro
-  resolves every literal require at bundle time: both packages are
-  required dependencies of any app using `@rangular-framework/ui`, and the
-  scaffold writes both into the app's `package.json`. The recipe
-  card states the app-side requirement.
-- **`DOC_IMG_SIZE` is live.** Stage 15 added the `<image>` tag,
-  so the doctor now enforces declared width and height on it.
+| Question | Read |
+|---|---|
+| What may I write? Tags, props, events, tokens, codes | [catalog.md](catalog.md) |
+| Guarded mistakes and the fix for each code | [GUARDRAILS_FOR_VIBECODING.md](GUARDRAILS_FOR_VIBECODING.md) |
+| Expressions, pipes, RxJS, signals, directives, projection | [ai-guide/language.md](docs/ai-guide/language.md) |
+| Block composition, controls, icons | [ai-guide/blocks-controls-icons.md](docs/ai-guide/blocks-controls-icons.md) |
+| Forms: ngModel, validators, reactive forms, FormArray, FormBuilder | [ai-guide/forms.md](docs/ai-guide/forms.md) |
+| Routing: routes file, outlet, routerLink, ActivatedRoute, Router | [ai-guide/routing.md](docs/ai-guide/routing.md) |
+| Datetime picker, sheet, dialog, SnackBar, event assignment rule | [ai-guide/pickers-overlays.md](docs/ai-guide/pickers-overlays.md) |
+| Tabs, accordion, table, autocomplete, slider, chips, badge | [ai-guide/data-display.md](docs/ai-guide/data-display.md) |
+| Child components, services and DI, third-party imports, HttpClient | [ai-guide/components-services.md](docs/ai-guide/components-services.md), [THIRD_PARTY.md](docs/THIRD_PARTY.md) |
+| Theming, tokens, CSS subset, snapping, polish | [ai-guide/theming.md](docs/ai-guide/theming.md), [UI_POLISH.md](docs/UI_POLISH.md) |
+| Stage 14 and 15 pieces: menu, drawer, select, stepper, bottom nav, charts, editor, rest | [ai-guide/beyond-angular.md](docs/ai-guide/beyond-angular.md) |
+| CLI, diagnostics, doctor, verify, fix, Expo scaffold | [ai-guide/tooling.md](docs/ai-guide/tooling.md), [VERIFICATION.md](docs/VERIFICATION.md) |
+| Why a dated UI or version round behaves as it does | [ai-guide/ui-rounds.md](docs/ai-guide/ui-rounds.md), [ai-guide/version-rounds.md](docs/ai-guide/version-rounds.md) |
+| How work gets done: playbooks, tutorial test, phone mode | [docs/PLAYBOOK.md](docs/PLAYBOOK.md) |
+| Design, architecture, roadmap, FAQs, publishing, by-design limits | [PINPOINT_MAP.md](docs/PINPOINT_MAP.md), [BLOCK_DIAGRAM.md](docs/BLOCK_DIAGRAM.md), [LEARNING_LIST.md](docs/LEARNING_LIST.md), [ROADMAP.md](docs/ROADMAP.md), [FAQs.md](docs/FAQs.md), [PUBLISHING.md](docs/PUBLISHING.md), [BY_DESIGN.md](docs/BY_DESIGN.md) |
+| A working copy of one capability | The matching `examples/<name>/README.md`, indexed in [llms.txt](llms.txt) |
 
 ## Golden rules
 

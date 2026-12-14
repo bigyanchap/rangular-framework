@@ -37,6 +37,7 @@ import {
   parseTemplate,
   printAst,
   renderCatalogMarkdown,
+  renderScaffoldAgentsMarkdown,
   renderPreview,
   runDoctor,
 } from '../../compiler/src/index';
@@ -1638,13 +1639,13 @@ function initApp(dirArg: string): void {
         : `^${cliVersion(repoRoot, checkout)}`,
       '@react-native-async-storage/async-storage': '2.2.0',
       '@react-native-masked-view/masked-view': '0.3.2',
-      expo: '~58.1.1',
+      expo: '~58.1.3',
       'expo-document-picker': '~58.0.5',
       'expo-font': '~58.0.12',
       'expo-haptics': '~58.0.8',
       'expo-image-picker': '~58.0.10',
       react: '19.3.0',
-      'react-native': '0.88.1',
+      'react-native': '0.88.2',
       'react-native-safe-area-context': '~5.11.1',
       'react-native-svg': '15.16.0',
       rxjs: '^7.8.2',
@@ -1821,44 +1822,10 @@ the generated app behaves.`;
   needs no special layout.`;
 
   write('rangular.json', '{\n  "strict": true\n}\n');
-  write('AGENTS.md', `# Building this app with an AI assistant
-
-This is a Rangular app: Angular-style components in src/, compiled to
-React Native by the Rangular compiler, run by Expo.
-
-Rules the compiler enforces:
-
-- One structural directive per element: *ngIf or *ngFor, never both.
-- Methods hold only expression statements, returns, ifs and const
-  declarations. No loops; use map, forEach, filter and reduce.
-  No new Date() in methods; use Date.now() and civil date math.
-- Styles use the supported subset and the design scales: spacing
-  4 8 12 16 20 24 32, radius 8 12 16 20 full, font sizes
-  12 14 16 20 24 32. Off-scale values snap with a warning.
-- Every element and every prop must exist in the framework catalog.
-  When unsure, check the catalog before writing the code.
-- A template event binding must name a method the component has.
-- Nothing fails silently. An unsupported construct produces a coded
-  diagnostic with a fix. Read the fix and apply it; do not work
-  around a diagnostic.
-
-The verify loop:
-
-1. Run: rangular verify
-   One gate: strict build, doctor, the app tests and a render
-   check. Strict mode is on in this app (rangular.json), so
-   warnings fail. Nothing is dropped or snapped quietly.
-2. Fix every diagnostic it names. Read the fix and apply it.
-3. Run rangular verify again. Only a clean run means the work is done.
-
-The full guide lives in the framework repo at docs/AI_GUIDE.md.
-
-Before writing code, read the guardrails in the framework repo
-at GUARDRAILS_FOR_VIBECODING.md:
-https://github.com/bigyanchap/rangular-framework/blob/main/GUARDRAILS_FOR_VIBECODING.md
-They name the mistakes rapid coding makes, and the code that
-catches each one.
-`);
+  // The agent brief: generated from the catalog data (tag set and
+  // diagnostic codes) at init time, never a hand-kept copy, so it
+  // cannot drift from the compiler. See renderScaffoldAgentsMarkdown.
+  write('AGENTS.md', renderScaffoldAgentsMarkdown());
   write('README.md', `# ${appName}
 
 A real Expo app scaffolded by the Rangular framework (Stage 12). You write
@@ -1937,8 +1904,9 @@ is what the framework's own test suite does to stay offline.
 
 ## Back behaviour
 
-The starter ships with a router (see the routing section of the
-repo's docs/AI_GUIDE.md): navigation inside the app is complete,
+The starter ships with a router (see the routing topic file,
+docs/ai-guide/routing.md, in the framework repo): navigation
+inside the app is complete,
 routerLink and the Router service work, and every page carries a
 back control that navigates to its parent page explicitly. The
 Android hardware back button is not wired to the Rangular
@@ -2090,6 +2058,10 @@ Doctor reports polish problems (raw hex colours, off-scale values,
 loose text, small tap targets) with the fix for each.
 `);
   fs.writeFileSync(path.join(dir, '.gitignore'), 'node_modules\ndist\n');
+  // The same generated agent brief the Expo scaffold carries: plain
+  // init also creates a project folder a coding agent will work in,
+  // and the loop and guardrails are the same in both shapes.
+  fs.writeFileSync(path.join(dir, 'AGENTS.md'), renderScaffoldAgentsMarkdown());
   console.log(`Created a starter Rangular project in ${dirArg}`);
   console.log(`Build it: node dist/packages/cli/src/cli.js build ${dirArg}/src/app.component.ts --out ${dirArg}/src/app.component.tsx`);
   printMaintainerNote();
