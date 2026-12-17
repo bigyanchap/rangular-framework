@@ -213,3 +213,145 @@ export function renderCatalogMarkdown(catalog: Catalog): string {
   lines.push('');
   return lines.join('\n');
 }
+
+/**
+ * The AGENTS.md written into every scaffolded app by `rangular init`
+ * (both the Expo scaffold and plain init), generated at init time
+ * from the same data the catalog is generated from: the tag list
+ * comes from TAG_MAP and the code list from DIAGNOSTIC_CODES, so
+ * this file cannot drift from the compiler. A scaffolded app
+ * carries no other guardrail file, so this is the whole brief a
+ * coding agent gets: what Rangular is, the build and verify loop,
+ * the subset rules that bite, every diagnostic code on one short
+ * line, and where to read more. The budget is hard: under 9,000
+ * bytes total, enforced by tests/scaffold-agents.test.ts, which is
+ * why each code line carries a shortened form of the catalog
+ * meaning. The diagnostic itself prints the full meaning and a
+ * concrete fix, and the generated file says to apply that fix.
+ */
+export function renderScaffoldAgentsMarkdown(
+  catalog?: Pick<Catalog, 'tags' | 'diagnostics'>,
+): string {
+  const tags = catalog?.tags ?? Object.keys(TAG_MAP).map((tag) => ({ tag }));
+  const diagnostics = catalog?.diagnostics
+    ?? Object.entries(DIAGNOSTIC_CODES).map(([code, meaning]) => ({ code, meaning }));
+  const lines: string[] = [];
+  lines.push('# Building this app with an AI assistant');
+  lines.push('');
+  lines.push('Rangular compiles Angular-style TypeScript (@Component classes,');
+  lines.push('templates, dependency injection, services) to React Native .tsx');
+  lines.push('for Expo. It is a subset of Angular, not all of it, and not');
+  lines.push('React. Nothing fails silently: an unsupported construct produces');
+  lines.push('a coded diagnostic with a fix. Apply it; do not work around it.');
+  lines.push('');
+  lines.push('## The verify loop');
+  lines.push('');
+  lines.push('1. Edit source in src/ (component .ts, template .html).');
+  lines.push('2. Run `rangular build`, then look at the app on a phone (Expo Go).');
+  lines.push('3. Run `rangular verify` before calling work done: one gate');
+  lines.push('   (strict build, doctor, tests, render check). Only clean is done.');
+  lines.push('4. `src/AppRoot.tsx` is generated: never edit it or any');
+  lines.push('   generated .tsx by hand. Change source, rebuild.');
+  lines.push('');
+  lines.push('## Rules that bite');
+  lines.push('');
+  lines.push('- No DOM, no browser APIs. Templates use only the fixed tags below.');
+  lines.push('- No separate CSS files: styles live inside @Component,');
+  lines.push('  snapped to the design scales; colour roles, not hex.');
+  lines.push('- One structural directive per element (*ngIf or *ngFor); nest.');
+  lines.push('- Event bindings call methods, never assignments:');
+  lines.push('  `(click)="save()"`, not `(click)="open = false"`. The method');
+  lines.push('  must exist on the component; assign inside it.');
+  lines.push('- Methods: statements, returns, ifs, consts. No loops (map,');
+  lines.push('  filter, reduce), no new Date() (Date.now(), civil math).');
+  lines.push('  Assign new lists/objects to fields; never mutate insides.');
+  lines.push('- Forms only in supported shapes: [(ngModel)] on <input> to a');
+  lines.push('  plain field, validators as attributes, or reactive');
+  lines.push('  [formGroup] with formControlName.');
+  lines.push('- Routing only in its supported shape: src/app.routes.ts, one');
+  lines.push('  <router-outlet> in the root, routerLink on tappable blocks.');
+  lines.push('  No guards, resolvers, lazy loading or child routes.');
+  lines.push('- <datetime-picker> is an iOS wheel picker on both platforms:');
+  lines.push('  bottom sheet with wheels, never a calendar or Android dialog.');
+  lines.push('');
+  lines.push(`Fixed tags (${tags.length}): ${tags.map((t) => t.tag).join(' ')}.`);
+  lines.push('Other capitalised/dashed tags are app components; check tag');
+  lines.push('props in catalog.md before writing one.');
+  lines.push('');
+  lines.push('## Diagnostic codes');
+  lines.push('');
+  lines.push(`All ${diagnostics.length} codes, shortened from the catalog. Each diagnostic`);
+  lines.push('prints its full meaning and a fix: line; apply that fix.');
+  lines.push('');
+  for (const d of diagnostics) {
+    lines.push(`- ${d.code}: ${shortenDiagnosticMeaning(d.meaning)}`);
+  }
+  lines.push('');
+  lines.push('## Read more');
+  lines.push('');
+  lines.push('Framework repo (github.com/bigyanchap/rangular-framework):');
+  lines.push('catalog.md (every tag, prop, icon, token, code),');
+  lines.push('GUARDRAILS_FOR_VIBECODING.md (traps and fixes), docs/AI_GUIDE.md');
+  lines.push('(the guide core; the full subset lives in the topic files');
+  lines.push('under docs/ai-guide/, one file per topic).');
+  lines.push('');
+  return lines.join('\n');
+}
+
+/**
+ * One short line from a catalog meaning: the first clause (before
+ * the first semicolon or sentence end), filler phrases dropped,
+ * then cut to fit the scaffold budget. A cut at a comma keeps a
+ * complete clause; any other cut ends with an ellipsis, and an
+ * opening bracket left unclosed by the cut is dropped with the
+ * words after it. The full meaning stays in catalog.md and in the
+ * diagnostic output, so nothing here is the only copy.
+ */
+function shortenDiagnosticMeaning(meaning: string): string {
+  let s = meaning;
+  let capitalise = false;
+  if (s.startsWith('Doctor: ')) {
+    s = s.slice('Doctor: '.length);
+    capitalise = true;
+  }
+  s = s.split(';')[0];
+  const sentenceEnd = s.indexOf('. ');
+  if (sentenceEnd > 0) s = s.slice(0, sentenceEnd);
+  const article = s.match(/^(A|An|The|a|an|the) /);
+  if (article) {
+    s = s.slice(article[0].length);
+    capitalise = true;
+  }
+  s = s
+    .replace(/ in (a|the|one) template/g, '')
+    .replace(/ in this (version|compilation)/g, '')
+    .replace(/ in the generated (code|component)/g, '')
+    .replace(/ in one compilation/g, '')
+    .replace(/\.$/, '')
+    .trim();
+  // Capitalise a plain first word, but leave camelCase names such
+  // as ngModel and formControlName exactly as the catalog spells
+  // them.
+  if (capitalise && /^[a-z]/.test(s) && !/^[a-z]+[A-Z]/.test(s)) {
+    s = s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  const cap = 48;
+  if (s.length > cap) {
+    const cut = s.slice(0, cap);
+    const comma = cut.lastIndexOf(',');
+    if (comma >= 38) {
+      s = cut.slice(0, comma);
+    } else {
+      const space = cut.lastIndexOf(' ');
+      const head = (space > 20 ? cut.slice(0, space) : cut)
+        .replace(/[,:(]$/, '')
+        .replace(/ (and|or|the|a|an|to|of|in|on|with|that|is|are)$/, '');
+      s = `${head}...`;
+    }
+    const open = s.lastIndexOf('(');
+    if (open > 0 && !s.slice(open).includes(')')) {
+      s = s.slice(0, open).replace(/[, ]+$/, '');
+    }
+  }
+  return s;
+}

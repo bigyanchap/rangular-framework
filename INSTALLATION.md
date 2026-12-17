@@ -179,8 +179,8 @@ The create command writes the app's whole dependency set into its
 `package.json`; there is nothing else to install by hand.
 Dependencies: `@rangular-framework/ui` and
 `@rangular-framework/runtime` (version ranges from npm, or `file:`
-paths on the clone route), `expo ~58.1.1`, `react 19.3.0`,
-`react-native 0.88.1`, `react-native-svg 15.16.0`,
+paths on the clone route), `expo ~58.1.3`, `react 19.3.0`,
+`react-native 0.88.2`, `react-native-svg 15.16.0`,
 `react-native-safe-area-context ~5.11.1`,
 `expo-image-picker ~58.0.10`, `expo-document-picker ~58.0.5`,
 `expo-haptics ~58.0.8`, `expo-font ~58.0.12`,
@@ -224,8 +224,10 @@ it is already done.
 3. Update the framework packages. Run:
    npm update @rangular-framework/ui @rangular-framework/runtime
 4. The version ranges in package.json start with ^. The ^
-   range allows every new 1.x version. You do not edit
-   package.json by hand.
+   range allows new versions with the same first number.
+   You do not edit package.json by hand. If the newest
+   version has a new first number, the update in step 3
+   does not bring it in, and step 5 installs it by name.
 5. If step 3 does not move the version, run:
    npm install @rangular-framework/ui@latest @rangular-framework/runtime@latest
 6. If your app was created before 1.2.0, add the packages

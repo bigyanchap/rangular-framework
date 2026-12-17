@@ -579,9 +579,9 @@ test('scaffold: init --app at an explicit path writes a real Expo app around gen
   assert.ok(run.stdout.includes('3. npx expo start'), 'step 3 is npx expo start');
   const pkg = JSON.parse(fs.readFileSync(path.join(appDir, 'package.json'), 'utf8'));
   assert.equal(pkg.name, 'my-app');
-  assert.equal(pkg.dependencies['expo'], '~58.1.1');
+  assert.equal(pkg.dependencies['expo'], '~58.1.3');
   assert.equal(pkg.dependencies['react'], '19.3.0');
-  assert.equal(pkg.dependencies['react-native'], '0.88.1');
+  assert.equal(pkg.dependencies['react-native'], '0.88.2');
   assert.equal(pkg.dependencies['react-native-svg'], '15.16.0');
   assert.equal(pkg.dependencies['expo-image-picker'], '~58.0.10');
   assert.equal(pkg.dependencies['expo-document-picker'], '~58.0.5');

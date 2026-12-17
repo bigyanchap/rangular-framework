@@ -126,7 +126,7 @@ Tutorial repo (rangular-tutorial):
 - The tutorial README's line naming the framework version.
 
 Dated stage-history records (the stage sections of the README,
-the round headings in docs/AI_GUIDE.md, the FAQs) keep the
+the round headings in docs/ai-guide/, the FAQs) keep the
 version that was current when they were written. They are
 history, not statements of the current version, and stay as
 written.

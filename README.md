@@ -11,7 +11,7 @@ AI-driven software factories with rigorous verification at every
 step.** **Structured like Angular. Compiled light like React
 Native.**
 
-**Current version: 1.2.3** (the four packages on npm under
+**Current version: 2.0.0** (the four packages on npm under
 @rangular-framework: cli, compiler, runtime, ui).
 
 **What you can count on**
@@ -217,12 +217,16 @@ and Expo reloads.
 
 What the scaffold installs for you, in full: the created app's
 `package.json` carries `@rangular-framework/ui` and `@rangular-framework/runtime`
-(through `file:` specifiers to this checkout), `expo ~58.0.0`,
-`react 19.3.0`, `react-native 0.88.1`, `react-native-svg 15.16.0`,
-`expo-image-picker ~58.0.10` and `expo-document-picker ~58.0.5`,
-with `@babel/core`, `babel-preset-expo ~58.0.0` and
-`typescript ~5.9.2` as dev dependencies. You install nothing else
-by hand. If you ever copy `@rangular-framework/ui` into an existing app
+(through `file:` specifiers to this checkout),
+`@react-native-async-storage/async-storage 2.2.0`,
+`@react-native-masked-view/masked-view 0.3.2`, `expo ~58.1.3`,
+`expo-document-picker ~58.0.5`, `expo-font ~58.0.12`,
+`expo-haptics ~58.0.8`, `expo-image-picker ~58.0.10`, `react 19.3.0`,
+`react-native 0.88.2`, `react-native-safe-area-context ~5.11.1`,
+`react-native-svg 15.16.0` and `rxjs ^7.8.2`, with
+`@babel/core ^7.25.2`, `@types/react ~19.3.0`,
+`babel-preset-expo ~58.0.0` and `typescript ~6.0.3` as dev
+dependencies. You install nothing else by hand. If you ever copy `@rangular-framework/ui` into an existing app
 yourself instead of scaffolding, add `react-native-svg` and both
 picker packages to that app yourself: the UI primitives name them
 in `require` calls, and Metro resolves every such call when the
@@ -310,8 +314,9 @@ flowchart TB
 - [docs/UI_POLISH.md](docs/UI_POLISH.md), how generated UI stays
   polished: tokens only, pre-polished primitives, compiler defaults,
   visual proof.
-- [docs/AI_GUIDE.md](docs/AI_GUIDE.md), the AI-facing layer plus
-  the full delta tables (Rangular vs Angular, Rangular vs React).
+- [docs/AI_GUIDE.md](docs/AI_GUIDE.md), the AI guide core: the delta
+  tables (Rangular vs Angular, Rangular vs React) plus a map to the
+  topic files under `docs/ai-guide/`.
 - [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md), how to use third-party
   libraries that are not built in (maps, video, WebView, camera,
   rich text editors): template tags, wrapper components, services,
@@ -342,7 +347,7 @@ through them) **without guessing**, see [docs/AI_GUIDE.md](docs/AI_GUIDE.md):
   files; every capability ships with compiler support + tests + a tiny
   example + a recipe card + a regenerated catalog.
 - **[llms.txt](llms.txt)**, one AI-readable index of every doc, example
-  and package, including the 6-step "how to build a screen" loop.
+  and package.
 - **[catalog.md](catalog.md) / `catalog.json`**, every tag, event,
   primitive prop, token scale and diagnostic code, **generated from the
   code** by `rangular catalog` (a test fails if the committed catalog is stale):
@@ -695,8 +700,7 @@ for the app. `FormArray` rows
 (`formArrayName` plus a bound `[formControlName]` row index) and
 the `FormBuilder` built-in injection complete the forms surface;
 group-level validators and async validators are not built. The full
-boundary list is the Forms section of
-[docs/AI_GUIDE.md](docs/AI_GUIDE.md).
+boundary list is in the [Forms guide](docs/ai-guide/forms.md).
 
 ## Stage 9: routing
 
@@ -749,8 +753,8 @@ Make an app below). The
 [mini-mail example](examples/mini-mail/) proves it end to end:
 shell, inbox, a `mail/:id` detail reading its param over the
 shared MailService, and a wildcard page reached through a
-deliberately stale link. The full boundary list is the Routing
-section of [docs/AI_GUIDE.md](docs/AI_GUIDE.md).
+deliberately stale link. The full boundary list is in the
+[Routing guide](docs/ai-guide/routing.md).
 
 ## Stage 10: pickers and overlays
 
@@ -800,8 +804,8 @@ bar and then fires the callbacks. The
 [reminder example](examples/reminder/) proves all four pieces
 together: a form with the picker, a sheet holding a repeat radio
 group, a confirm dialog, and Undo on the deleted snackbar. The
-full boundary list is the Pickers and overlays section of
-[docs/AI_GUIDE.md](docs/AI_GUIDE.md).
+full boundary list is in the
+[Pickers and overlays guide](docs/ai-guide/pickers-overlays.md).
 
 ## Stage 11: data display
 
@@ -843,8 +847,8 @@ translator carries. **Badge** is matBadge as an attribute:
 `badge="3"` or `[badge]="unread"` on `<button>`, `<row>` and
 `<icon>` only, an error coloured count dot that hides at 0 and
 caps at `99+`. The [mailbox-pro example](examples/mailbox-pro/)
-exercises all seven on one screen. The full boundary list is the
-Data display section of [docs/AI_GUIDE.md](docs/AI_GUIDE.md).
+exercises all seven on one screen. The full boundary list is in the
+[Data display guide](docs/ai-guide/data-display.md).
 
 ## Stage 12: language completeness and app readiness
 
@@ -897,8 +901,9 @@ values, autocomplete options, badge values, custom pipe names,
 projection children and scaffold paths each fixture-tested clean.
 The full record is in [SECURITY.md](SECURITY.md). The exact limits
 of everything in this
-stage are the Pipes, Attribute directives, Content projection and
-Expo app scaffold sections of [docs/AI_GUIDE.md](docs/AI_GUIDE.md).
+stage are in the [Language guide](docs/ai-guide/language.md) (pipes,
+directives, projection) and the [Tooling guide](docs/ai-guide/tooling.md)
+(Expo app scaffold).
 
 ## Stage 14: the missing Material pieces
 
@@ -984,8 +989,8 @@ SnackBar's default look is now a toast: a translucent black
 card at bottom centre, dark in both themes, with a subtle grain
 (a real SVG noise texture in the HTML previews; in React
 Native, which has no texture asset, a five percent white sheen
-and a hairline border approximate it, recorded in
-docs/AI_GUIDE.md). The catalog now stands at 76 tags, 70
+and a hairline border approximate it, recorded in the
+[tutorial round](docs/ai-guide/ui-rounds.md#the-tutorial-round-2026-11-13)). The catalog now stands at 76 tags, 70
 primitives and 89 diagnostic codes.
 
 ## v1 is complete

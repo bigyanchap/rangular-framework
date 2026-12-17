@@ -51,7 +51,7 @@ test('align: a failed fix reports skipped after a good install', () => {
 test('align: an always-failing runner leaves the app files untouched', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-align-'));
   const pkgPath = path.join(dir, 'package.json');
-  const before = '{\n  "name": "app",\n  "dependencies": { "expo": "~58.1.1" }\n}\n';
+  const before = '{\n  "name": "app",\n  "dependencies": { "expo": "~58.1.3" }\n}\n';
   fs.writeFileSync(pkgPath, before);
   const runner: AlignCommandRunner = () => ({ ok: false, detail: 'offline' });
   const outcome = alignApp(dir, runner, () => {});

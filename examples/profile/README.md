@@ -62,7 +62,7 @@ const toggleFollow = () => {
 
 **Rules used**
 
-- **Toggle pattern:** a boolean field flipped with `this.following = !this.following` inside a method becomes state; the button label is a ternary interpolation, both forms are in the supported expression subset (see "Supported template expressions" in `docs/AI_GUIDE.md`).
+- **Toggle pattern:** a boolean field flipped with `this.following = !this.following` inside a method becomes state; the button label is a ternary interpolation, both forms are in the supported expression subset (see "Supported template expressions" in `docs/ai-guide/language.md`).
 - **Composition is free, like HTML:** a `<row>` and a `<button>` inside a `<card>` need no special permission.
 - **Avatar today is a row feature:** `<row avatar>` draws a circle showing the first character of `[title]`. Using it as the profile header is the current pattern; there is no standalone avatar block yet.
 - **Row lines by count:** a post has two text lines, so they map to `[title]` + `[subtitle]`. The inbox's three-line item (sender / subject / snippet) is the one that also uses `[detail]`.
