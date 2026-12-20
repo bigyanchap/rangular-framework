@@ -42,6 +42,7 @@ import {
   runDoctor,
 } from '../../compiler/src/index';
 import { alignApp, streamingRunner } from './align';
+import { packageManagerSpawnOptions } from './packageManager';
 
 function fail(message: string): never {
   console.error(`rangular: ${message}`);
@@ -2290,7 +2291,7 @@ function main(): void {
         const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf8'));
         if (pkg?.scripts?.test) {
           testsRan = true;
-          const run = spawnSync('npm', ['test', '--silent'], { cwd: pkgDir, encoding: 'utf8', timeout: 300000 });
+          const run = spawnSync('npm', ['test', '--silent'], packageManagerSpawnOptions({ cwd: pkgDir, encoding: 'utf8', timeout: 300000 }));
           testsOk = run.status === 0;
         }
       } catch { testsRan = false; }

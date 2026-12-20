@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { packageManagerSpawnOptions } from './packageManager';
 
 /**
  * Init-time alignment (1.2.0): after `rangular init --app` writes
@@ -28,7 +29,7 @@ export type AlignOutcome =
 
 /** The production runner: the child's own output streams through. */
 export const streamingRunner: AlignCommandRunner = (command, args, cwd) => {
-  const result = spawnSync(command, args, { cwd, stdio: 'inherit' });
+  const result = spawnSync(command, args, packageManagerSpawnOptions({ cwd, stdio: 'inherit' }));
   if (result.error) return { ok: false, detail: result.error.message };
   if (result.status !== 0) return { ok: false, detail: `${command} exited with code ${result.status ?? 'unknown'}` };
   return { ok: true };

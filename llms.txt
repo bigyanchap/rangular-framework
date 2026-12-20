@@ -1,6 +1,6 @@
 # Rangular
 
-> Angular-style classes and templates compile to React Native .tsx. Structured like Angular. Compiled light like React Native. Current version: 2.0.0.
+> Angular-style classes and templates compile to React Native .tsx. Structured like Angular. Compiled light like React Native. Current version: 2.0.1.
 
 ## Start here
 

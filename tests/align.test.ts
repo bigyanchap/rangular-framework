@@ -4,6 +4,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { alignApp, AlignCommandRunner } from '../packages/cli/src/align';
+import { packageManagerSpawnOptions } from '../packages/cli/src/packageManager';
 
 // Init-time alignment (1.2.0): after init writes an app, it runs
 // npm install and then npx expo install --fix in the app folder,
@@ -11,6 +12,27 @@ import { alignApp, AlignCommandRunner } from '../packages/cli/src/align';
 // network: the aligned path runs install before fix, in the app
 // directory; a failure at either step reports skipped with the
 // reason, never throws, and leaves the app's files untouched.
+
+test('package manager spawn: Windows uses the shell for npm.cmd and npx.cmd', () => {
+  const options = packageManagerSpawnOptions(
+    { cwd: '/tmp/some-app', stdio: 'inherit' as const },
+    'win32',
+  );
+  assert.deepEqual(options, {
+    cwd: '/tmp/some-app',
+    stdio: 'inherit',
+    shell: true,
+  });
+});
+
+test('package manager spawn: other platforms keep the exact options', () => {
+  for (const platform of ['darwin', 'linux'] as const) {
+    const base = { cwd: '/tmp/some-app', stdio: 'inherit' as const };
+    const options = packageManagerSpawnOptions(base, platform);
+    assert.equal(options, base, `${platform} receives the original options object`);
+    assert.equal('shell' in options, false, `${platform} does not gain a shell option`);
+  }
+});
 
 test('align: install runs before the fix, both in the app directory', () => {
   const calls: { command: string; args: string[]; cwd: string }[] = [];
