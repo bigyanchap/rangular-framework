@@ -43,6 +43,7 @@ import { theme as makeTheme } from './tokens';
 import type { Theme } from './tokens';
 import { ICON_PATHS, BRAND_MARKS, BRAND_MARK_VIEWBOX } from './icons';
 import { applyMask } from './mask';
+import { overlayKeyOf } from './overlayKey';
 import {
   parseBlocks, serializeBlocks, setBlockKind, toggleBlockDone,
   moveBlock, parseInline,
@@ -1304,25 +1305,6 @@ const RgOverlaySlotContext = createContext<{
   register: (id: string, key: string, node: React.ReactNode) => void;
   clear: (id: string) => void;
 } | null>(null);
-
-/** A content key for an overlay tree: element types and scalar
- * props, walked recursively, so any visible change inside the
- * overlay changes the key and the slotted copy follows it. */
-function overlayKeyOf(node: unknown, depth = 0): string {
-  if (node === null || node === undefined || typeof node === 'boolean') return '';
-  if (typeof node === 'string' || typeof node === 'number') return String(node);
-  if (Array.isArray(node)) return node.map((n) => overlayKeyOf(n, depth)).join(';');
-  if (!React.isValidElement(node) || depth > 6) return '';
-  const el = node as React.ReactElement<any>;
-  const typeName = typeof el.type === 'function'
-    ? ((el.type as any).name ?? 'el')
-    : String(el.type);
-  const scalars = Object.entries(el.props ?? {})
-    .filter(([k, v]) => k !== 'children' && (v === null || ['string', 'number', 'boolean'].includes(typeof v)))
-    .map(([k, v]) => `${k}=${String(v)}`)
-    .join(',');
-  return `${typeName}(${scalars})[${overlayKeyOf(el.props?.children, depth + 1)}]`;
-}
 
 let rgOverlaySeq = 0;
 function useRgOverlay(tree: React.ReactNode, active: boolean): boolean {

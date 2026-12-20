@@ -27,7 +27,7 @@ the playbook.
 | `packages/cli/src/cli.ts` | The `rangular` CLI: `build`, `ast`, `preview`, `catalog`, `watch`, `init` (`--app` for the Expo scaffold), `doctor`, `verify`, `fix` |
 | `packages/runtime/src/index.ts` | Helpers for generated apps: `EventEmitter`, `signal()`, DI, `HttpClient`, `pipe()`, forms, routing, snackbar |
 | `packages/ui/src/primitives.tsx` | RN primitives (list in `catalog.md`) plus theme context. Shipped source, excluded from this repo's `tsc` build; colours from the active theme |
-| `packages/ui/src/` (`tokens.ts`, `icons.ts`, `datetime.ts`, `mask.ts`, `chart.ts`, `palette.ts`) | Pure TypeScript helpers in the build: tokens, icon set (single source for compiler, catalog, both renderers), picker date/time, input mask, chart geometry, data palette. Preview mirrors datetime, mask, chart; parity tests pin them |
+| `packages/ui/src/` (`tokens.ts`, `icons.ts`, `datetime.ts`, `mask.ts`, `chart.ts`, `palette.ts`, `overlayKey.ts`) | Pure TypeScript helpers in the build: tokens, icon set (single source for compiler, catalog, both renderers), picker date/time, input mask, chart geometry, data palette, overlay content key. Preview mirrors datetime, mask, chart; parity tests pin them |
 | `examples/<name>/` | Tiny single-capability examples: recipe card, golden `.tsx`, `preview.html`, style snapshot. `profile/` is the proof test; `verified/` teaches the gate |
 | `tests/` | `node:test` suites for every area above; preview tested through a DOM shim |
 | `docs/` | Design and process docs; see the where-to-read map below |
